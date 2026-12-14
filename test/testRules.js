@@ -904,6 +904,48 @@ const ruleTests = [
         ]
     ],
     [
+        'max-len',
+        "export const a = 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" +
+            "xxxxxxxxxxxxxxxxxxxxxxxxxxx';\n",
+        [
+            '1:1 This line has a length of 141. Maximum allowed is 140.'
+        ]
+    ],
+    [
+        'max-len',
+        "export const a = 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" +
+            "xxxxxxxxxxxxxxxxxxxxxxxxxxx';\r\n",
+        [
+            '1:1 This line has a length of 141. Maximum allowed is 140.'
+        ]
+    ],
+    [
+        'max-len',
+        "export const a = 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" +
+            "xxxxxxxxxxxxxxxxxxxxxxxxxxxx';\n",
+        [
+            '1:1 This line has a length of 142. Maximum allowed is 140.'
+        ]
+    ],
+    [
+        'max-len',
+        "export const a = 1;\t\nexport const b = 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx';\n",
+        []
+    ],
+    [
+        'max-len',
+        "export const a = 1;\nexport const b = '\u{1f600}\u{1f600}\u{1f600}\u{1f600}\u{1f600}\u{1f600}\u{1f600}\u{1f600}" +
+            '\u{1f600}\u{1f600}\u{1f600}\u{1f600}\u{1f600}\u{1f600}\u{1f600}\u{1f600}\u{1f600}\u{1f600}\u{1f600}\u{1f600}' +
+            '\u{1f600}\u{1f600}\u{1f600}\u{1f600}\u{1f600}\u{1f600}\u{1f600}\u{1f600}\u{1f600}\u{1f600}\u{1f600}\u{1f600}' +
+            '\u{1f600}\u{1f600}\u{1f600}\u{1f600}\u{1f600}\u{1f600}\u{1f600}\u{1f600}\u{1f600}\u{1f600}\u{1f600}\u{1f600}' +
+            '\u{1f600}\u{1f600}\u{1f600}\u{1f600}\u{1f600}\u{1f600}\u{1f600}\u{1f600}\u{1f600}\u{1f600}\u{1f600}\u{1f600}' +
+            '\u{1f600}\u{1f600}\u{1f600}\u{1f600}\u{1f600}\u{1f600}\u{1f600}\u{1f600}\u{1f600}\u{1f600}\u{1f600}\u{1f600}' +
+            '\u{1f600}\u{1f600}\u{1f600}\u{1f600}\u{1f600}\u{1f600}\u{1f600}\u{1f600}\u{1f600}\u{1f600}\u{1f600}\u{1f600}' +
+            '\u{1f600}\u{1f600}\u{1f600}\u{1f600}\u{1f600}\u{1f600}\u{1f600}\u{1f600}\u{1f600}\u{1f600}\u{1f600}\u{1f600}' +
+            "\u{1f600}\u{1f600}\u{1f600}\u{1f600}\u{1f600}\u{1f600}\u{1f600}\u{1f600}';\n",
+        []
+    ],
+    [
         'no-async-promise-executor',
         'export const p = new Promise(async (resolve) => { resolve(); });',
         [
@@ -4052,6 +4094,16 @@ const ruleTests = [
         ]
     ],
     [
+        'no-obj-calls',
+        '(() => 1)();',
+        []
+    ],
+    [
+        'no-obj-calls',
+        'x.Math();',
+        []
+    ],
+    [
         'no-prototype-builtins',
         'x.hasOwnProperty("a");',
         [
@@ -4245,6 +4297,36 @@ const ruleTests = [
     [
         'no-return-assign',
         'export function f(a) { return; }',
+        []
+    ],
+    [
+        'no-return-assign',
+        'var a = b = 1;',
+        []
+    ],
+    [
+        'no-return-assign',
+        'export default a = 1;',
+        []
+    ],
+    [
+        'no-return-assign',
+        'export class A { x = a = 1; }',
+        []
+    ],
+    [
+        'no-return-assign',
+        'export const f = () => { var c = a = 1; return c; };',
+        []
+    ],
+    [
+        'no-return-assign',
+        'export function f(a) { return g( a = 1 ); }',
+        []
+    ],
+    [
+        'no-return-assign',
+        'export function f(a) { return g(\n    a = 1\n); }',
         []
     ],
     [
@@ -4939,6 +5021,11 @@ const ruleTests = [
     ],
     [
         'no-tdz',
+        'var a = 1; var a = 2; export {a};',
+        []
+    ],
+    [
+        'no-tdz',
         'x(); let x = () => 1;',
         [
             "1:1 'x' is used before its declaration (temporal dead zone)."
@@ -5476,6 +5563,26 @@ const ruleTests = [
         'export function f() { let a; return () => a; }',
         [
             "1:27 'a' is always 'undefined' because it's never assigned."
+        ]
+    ],
+    [
+        'no-unassigned-vars',
+        'var a; var a; export {a};',
+        [
+            "1:5 'a' is always 'undefined' because it's never assigned.",
+            "1:12 'a' is always 'undefined' because it's never assigned."
+        ]
+    ],
+    [
+        'no-unassigned-vars',
+        'var a; var a = 1; export {a};',
+        []
+    ],
+    [
+        'no-unassigned-vars',
+        'var a; function a() {} export {a};',
+        [
+            "1:17 (parse) Parsing error: Identifier 'a' has already been declared"
         ]
     ],
     [
