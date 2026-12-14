@@ -883,7 +883,19 @@ const validSources = [
     'label: while (a) { label2: { continue label; } }',
     'a: b: c: for (;;) { continue b; }',
     'a: { b: { break a; } }',
-    'class A { #a; m(x, y) { #a in y in x; } }'
+    'class A { #a; m(x, y) { #a in y in x; } }',
+    'export default async function(){}',
+    'export default async\nfunction f(){}',
+    'async (...a) => 1',
+    'async(...a, b)',
+    'async(...a,)',
+    'async (x = [...a, b]) => 1',
+    'async (x = f(...a, b)) => 1',
+    'async (a, ...b) => 1',
+    'async (...a, b)',
+    '[...a, b]',
+    'f(...a, b)',
+    'x = async (...a) => [...a, 1]'
 ];
 
 
@@ -3497,6 +3509,41 @@ const invalidSources = [
         'for (x?.y in z);',
         'Optional chaining cannot appear in left-hand side',
         5
+    ],
+    [
+        "export default async 'function' (){}",
+        "Unexpected token ''function''",
+        21
+    ],
+    [
+        'export default async \\u0066unction(){}',
+        "Unexpected keyword 'function'",
+        21
+    ],
+    [
+        'async (...a, b) => 1',
+        'Comma is not permitted after the rest element',
+        11
+    ],
+    [
+        'async (...a,) => 1',
+        'Comma is not permitted after the rest element',
+        11
+    ],
+    [
+        'async ([...a, b]) => 1',
+        'Comma is not permitted after the rest element',
+        12
+    ],
+    [
+        'async ({a: [...b, c]}) => 1',
+        'Comma is not permitted after the rest element',
+        16
+    ],
+    [
+        'async ([...a,]) => 1',
+        'Comma is not permitted after the rest element',
+        12
     ]
 ];
 

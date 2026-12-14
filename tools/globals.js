@@ -29,8 +29,7 @@ function formatNames(names) {
 }
 
 
-const builtin = Object.keys(globals.builtin);
-const browser = Object.entries(globals.browser).filter(([name]) => !(name in globals.builtin));
+const all = Object.entries({...globals.browser, ...globals.builtin});
 console.log(`\
 // Licensed under the MIT License
 // https://github.com/craigahobbs/fslint/blob/main/LICENSE
@@ -47,22 +46,12 @@ function splitNames(lines) {
 
 
 /**
- * The read-only ECMAScript built-in globals
+ * The read-only ECMAScript built-in and browser globals
  *
  * @type {string[]}
  */
-export const builtinGlobals = splitNames([
-${formatNames(builtin)}
-]);
-
-
-/**
- * The read-only browser globals
- *
- * @type {string[]}
- */
-export const browserGlobals = splitNames([
-${formatNames(browser.filter(([, writable]) => !writable).map(([name]) => name))}
+export const readonlyGlobals = splitNames([
+${formatNames(all.filter(([, writable]) => !writable).map(([name]) => name))}
 ]);
 
 
@@ -71,6 +60,6 @@ ${formatNames(browser.filter(([, writable]) => !writable).map(([name]) => name))
  *
  * @type {string[]}
  */
-export const browserWritableGlobals = splitNames([
-${formatNames(browser.filter(([, writable]) => writable).map(([name]) => name))}
+export const writableGlobals = splitNames([
+${formatNames(all.filter(([, writable]) => writable).map(([name]) => name))}
 ]);`);
