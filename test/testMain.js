@@ -1,0 +1,179 @@
+// Licensed under the MIT License
+// https://github.com/craigahobbs/fslint/blob/main/LICENSE
+
+import {dirname, join} from 'node:path';
+import {globToRegExp, main} from '../lib/main.js';
+import {mkdirSync, mkdtempSync, rmSync, writeFileSync} from 'node:fs';
+import {strict as assert} from 'node:assert';
+import test from 'node:test';
+import {tmpdir} from 'node:os';
+
+
+// Create a temporary directory with files, run the main entry point in it, and return the exit code and output
+function runMain(files, args) {
+    const cwd = mkdtempSync(join(tmpdir(), 'fslint-'));
+    try {
+        for (const [path, content] of Object.entries(files)) {
+            mkdirSync(dirname(join(cwd, path)), {'recursive': true});
+            writeFileSync(join(cwd, path), content);
+        }
+        const output = [];
+        const code = main(args, {cwd, 'log': (line) => output.push(line)});
+        return [code, output.join('\n')];
+    } finally {
+        rmSync(cwd, {'recursive': true});
+    }
+}
+
+
+test('main, help', () => {
+    const [code, output] = runMain({}, ['-h']);
+    assert.equal(code, 0);
+    assert.match(output, /^usage: fslint/);
+    assert.equal(runMain({}, ['--help'])[0], 0);
+});
+
+
+test('main, default options', () => {
+    const output = [];
+    const {log} = console;
+    try {
+        console.log = (line) => output.push(line); // eslint-disable-line no-console
+        assert.equal(main(['--help']), 0);
+    } finally {
+        console.log = log; // eslint-disable-line no-console
+    }
+    assert.match(output.join('\n'), /^usage: fslint/);
+});
+
+
+test('main, usage errors', () => {
+    let [code, output] = runMain({}, []);
+    assert.equal(code, 2);
+    assert.match(output, /^fslint: error: no paths specified\n\nusage: fslint/);
+
+    [code, output] = runMain({}, ['--bad', 'lib']);
+    assert.equal(code, 2);
+    assert.match(output, /^fslint: error: unrecognized argument '--bad'\n\nusage: fslint/);
+
+    [code, output] = runMain({}, ['--ignore-pattern']);
+    assert.equal(code, 2);
+    assert.match(output, /^fslint: error: unrecognized argument '--ignore-pattern'/);
+
+    [code, output] = runMain({}, ['missing.js']);
+    assert.equal(code, 2);
+    assert.equal(output, "fslint: error: no such file or directory 'missing.js'");
+});
+
+
+test('main, no problems', () => {
+    const [code, output] = runMain({'lib/a.js': 'export const a = 1;\n'}, ['lib']);
+    assert.equal(code, 0);
+    assert.equal(output, '');
+});
+
+
+test('main, problems', () => {
+    const files = {
+        'lib/a.js': 'debugger;\n',
+        'lib/sub/b.mjs': 'foo();\n',
+        'lib/c.cjs': 'module.exports = require("x");\n',
+        'lib/d.txt': 'not javascript',
+        'lib/.hidden/e.js': 'debugger;\n',
+        'lib/node_modules/f.js': 'debugger;\n',
+        'g.js': 'let a = ;\n'
+    };
+    let [code, output] = runMain(files, ['lib', 'g.js', 'lib/a.js']);
+    assert.equal(code, 1);
+    assert.equal(output, `\
+g.js:1:9: Parsing error: Unexpected token ';'
+lib/a.js:1:1: Unexpected 'debugger' statement. (no-debugger)
+lib/c.cjs:1:26: Strings must use singlequote. (quotes)
+lib/sub/b.mjs:1:1: 'foo' is not defined. (no-undef)
+
+4 problems`);
+
+    // Single problem
+    [code, output] = runMain(files, ['g.js']);
+    assert.equal(code, 1);
+    assert.equal(output, "g.js:1:9: Parsing error: Unexpected token ';'\n\n1 problem");
+});
+
+
+test('main, ignore pattern', () => {
+    const files = {
+        'lib/a.js': 'debugger;\n',
+        'lib/sub/b.js': 'debugger;\n',
+        'lib/sub/c.js': 'debugger;\n'
+    };
+    let [code, output] = runMain(files, ['--ignore-pattern', 'lib/sub/**', 'lib']);
+    assert.equal(code, 1);
+    assert.equal(output, "lib/a.js:1:1: Unexpected 'debugger' statement. (no-debugger)\n\n1 problem");
+
+    [code, output] = runMain(files, ['--ignore-pattern', '**/a.js', '--ignore-pattern', './lib/sub/?.js', 'lib']);
+    assert.equal(code, 0);
+    assert.equal(output, '');
+});
+
+
+test('main, unresolved imports', () => {
+    const files = {
+        'lib/a.js': `\
+import {b1, b2, bMissing} from './b.js';
+import b from './b.js?query';
+import * as c from './c.js';
+import {cMissing} from './c2.js';
+import {dMissing} from './d.json';
+import {eMissing} from './e.js';
+import {fMissing} from './f.js';
+import {gMissing} from './g.js';
+import {hMissing} from './h.js';
+import {x} from 'package';
+import missing from './missing.js';
+export {b1 as b3, b2, bMissing, b, c, cMissing, dMissing, eMissing, fMissing, gMissing, hMissing, missing, x};
+export * from './missing2.js';
+export {default as bDefault} from './b.js';
+export const loaded = import('./missing3.js');
+export const loaded2 = import(\`./\${b}\`);
+`,
+        'lib/b.js': `\
+export const b1 = 1, {b2, ...b4} = {}, [b5] = [];
+export function b6() {}
+export class B7 {}
+export default b1;
+export {b1 as 'b 8'};
+export * as b9 from './c.js';
+export * as 'b 10' from './c.js';
+`,
+        'lib/c.js': "export * from './b.js';\nexport * from './c2.js';\n",
+        'lib/c2.js': "export * from './c.js';\nexport const c2 = 1;\n",
+        'lib/d.json': '{}',
+        'lib/e.js': "export * from 'package';\n",
+        'lib/f.js': "export * from './missing.js';\n",
+        'lib/g.js': 'syntax error',
+        'lib/h.js': "import {cMissing} from './c.js';\nexport {cMissing};\n"
+    };
+    const [code, output] = runMain(files, ['lib/a.js', 'lib/h.js']);
+    assert.equal(code, 1);
+    assert.equal(output, `\
+lib/a.js:1:17: 'bMissing' is not exported by './b.js'. (no-unresolved-import)
+lib/a.js:4:9: 'cMissing' is not exported by './c2.js'. (no-unresolved-import)
+lib/a.js:9:9: 'hMissing' is not exported by './h.js'. (no-unresolved-import)
+lib/a.js:11:21: Unable to resolve path to module './missing.js'. (no-unresolved-import)
+lib/a.js:13:15: Unable to resolve path to module './missing2.js'. (no-unresolved-import)
+lib/a.js:15:30: Unable to resolve path to module './missing3.js'. (no-unresolved-import)
+lib/h.js:1:9: 'cMissing' is not exported by './c.js'. (no-unresolved-import)
+
+7 problems`);
+});
+
+
+test('globToRegExp', () => {
+    assert.deepEqual(globToRegExp('lib/*.js'), /^lib\/[^/]*\.js$/);
+    assert.deepEqual(globToRegExp('./lib/**/a?.js'), /^lib\/(?:.*\/)?a[^/]\.js$/);
+    assert.deepEqual(globToRegExp('lib/**'), /^lib\/(?:.*\/)?.*$/);
+    assert.ok(globToRegExp('lib/**').test('lib/a/b.js'));
+    assert.ok(globToRegExp('**/*.js').test('a.js'));
+    assert.ok(globToRegExp('**/*.js').test('lib/a.js'));
+    assert.ok(!globToRegExp('lib/*.js').test('lib/a/b.js'));
+});

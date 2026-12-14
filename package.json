@@ -1,0 +1,41 @@
+{
+    "type": "module",
+    "name": "free-es-lint",
+    "version": "0.9.0",
+    "description": "Free ES Lint (fslint) - a zero-dependency JavaScript linter that finds real errors",
+    "keywords": [
+        "lint",
+        "linter",
+        "eslint",
+        "javascript",
+        "static analysis"
+    ],
+    "homepage": "https://github.com/craigahobbs/fslint#readme",
+    "bugs": "https://github.com/craigahobbs/fslint/issues",
+    "license": "MIT",
+    "author": {
+        "name": "Craig A. Hobbs",
+        "email": "craigahobbs@gmail.com",
+        "url": "https://github.com/craigahobbs"
+    },
+    "bin": {
+        "fslint": "bin/fslint.js"
+    },
+    "exports": {
+        ".": "./lib/fslint.js"
+    },
+    "files": [
+        "bin/**/*",
+        "lib/**/*"
+    ],
+    "scripts": {
+        "test": "node --test 'test/**/*.js'"
+    },
+    "devDependencies": {
+        "@eslint/js": "~10.0",
+        "c8": "~12.0",
+        "eslint": "~10.14",
+        "globals": "~17.14",
+        "jsdoc": "~4.0"
+    }
+}
