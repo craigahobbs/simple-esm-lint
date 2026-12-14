@@ -27,7 +27,7 @@ npm install --save-dev free-es-lint
 ## Usage
 
 ```
-usage: fslint [-h] [--ignore-pattern GLOB]... PATH...
+usage: fslint [-h] [--ignore-pattern GLOB]... [--disable RULE]... PATH...
 
 Free ES Lint - find errors in JavaScript files
 
@@ -37,6 +37,7 @@ positional arguments:
 options:
   -h, --help             show this help message and exit
   --ignore-pattern GLOB  ignore files matching the glob pattern (relative to the current directory)
+  --disable RULE         disable a rule
 ```
 
 For example:
@@ -54,7 +55,14 @@ The exit code is 0 if no problems are found, 1 if problems are found, and 2 for 
 
 ### Disabling rules
 
-fslint honors ESLint's directive comments, so existing code works unchanged:
+Use the `--disable` option to turn off a rule for all files:
+
+```
+npx fslint --disable prefer-template lib/
+```
+
+To disable a rule in part of a file, fslint honors ESLint's directive comments, so existing code works
+unchanged:
 
 ```javascript
 // eslint-disable-next-line no-console
@@ -66,7 +74,7 @@ eval(code);
 ```
 
 The `fslint-disable`, `fslint-enable`, `fslint-disable-line`, and `fslint-disable-next-line` forms are
-also supported. fslint reports a directive as unused if it names an fslint rule that reported nothing.
+also supported. fslint reports a directive as unused if it names an enabled fslint rule that reported nothing.
 It silently ignores directives for rules it doesn't have.
 
 
@@ -128,7 +136,8 @@ JavaScript engines do.
 fslint implements the following ESLint rules with the same behavior as ESLint's `js.configs.all`
 configuration in [javascript-build](https://github.com/craigahobbs/javascript-build):
 
-array-callback-return, consistent-return, constructor-super, eqeqeq, for-direction, getter-return,
+array-callback-return, arrow functions allowed), class-methods-use-this, consistent-return,
+constructor-super, dot-notation, eqeqeq, for-direction, func-style (declarations, getter-return,
 max-len (140, tab width 4), no-async-promise-executor, no-caller, no-case-declarations,
 no-compare-neg-zero, no-cond-assign, no-const-assign, no-constant-binary-expression,
 no-constant-condition, no-debugger, no-dupe-class-members, no-dupe-else-if, no-dupe-keys,
@@ -136,14 +145,15 @@ no-duplicate-case, no-duplicate-imports, no-empty, no-empty-character-class, no-
 no-eval, no-ex-assign, no-fallthrough, no-func-assign, no-global-assign, no-implied-eval,
 no-import-assign, no-invalid-regexp, no-invalid-this, no-irregular-whitespace,
 no-misleading-character-class, no-new-func, no-new-native-nonconstructor, no-new-wrappers,
-no-obj-calls, no-prototype-builtins, no-redeclare, no-return-assign, no-self-assign,
-no-self-compare, no-sequences, no-setter-return, no-shadow, no-shadow-restricted-names,
-no-sparse-arrays, no-template-curly-in-string, no-this-before-super, no-throw-literal,
-no-unassigned-vars, no-undef, no-unexpected-multiline, no-unmodified-loop-condition,
-no-unreachable, no-unreachable-loop, no-unsafe-finally, no-unsafe-negation,
-no-unsafe-optional-chaining, no-unused-expressions, no-unused-labels,
+no-obj-calls, no-param-reassign, no-prototype-builtins, no-redeclare, no-return-assign,
+no-self-assign, no-self-compare, no-sequences, no-setter-return, no-shadow,
+no-shadow-restricted-names, no-sparse-arrays, no-template-curly-in-string, no-this-before-super,
+no-throw-literal, no-unassigned-vars, no-undef, no-unexpected-multiline,
+no-unmodified-loop-condition, no-unreachable, no-unreachable-loop, no-unsafe-finally,
+no-unsafe-negation, no-unsafe-optional-chaining, no-unused-expressions, no-unused-labels,
 no-unused-private-class-members, no-unused-vars (`^_` arguments ignored), no-var, prefer-const,
-prefer-promise-reject-errors, quotes (single, avoid escape), require-yield, use-isnan, valid-typeof
+prefer-destructuring, prefer-promise-reject-errors, prefer-template, quotes (single, avoid escape),
+require-yield, sort-imports, use-isnan, valid-typeof
 
 `no-unreachable-loop` does not report `for-in` and `for-of` loops, so the "get the first key"
 idiom (`for (const key in obj) { return key; }`) is allowed.
@@ -151,10 +161,8 @@ idiom (`for (const key in obj) { return key; }`) is allowed.
 
 ### Dropped ESLint rules
 
-fslint leaves out rules that enforce style rather than find errors. These include formatting rules
-(indent, spacing, braces, and commas), naming rules (`id-length`, `camelcase`), and preference rules
-such as `prefer-destructuring`, `prefer-template`, `sort-imports`, `func-style`, `dot-notation`,
-`class-methods-use-this`, `no-param-reassign`, and `no-useless-*`. Use a formatter for formatting.
+fslint leaves out formatting rules (indent, spacing, braces, and commas), naming rules (`id-length`,
+`camelcase`), and the `no-useless-*` rules. Use a formatter for formatting.
 
 
 ## Development

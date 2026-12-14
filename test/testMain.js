@@ -63,6 +63,29 @@ test('main, usage errors', () => {
     [code, output] = runMain({}, ['missing.js']);
     assert.equal(code, 2);
     assert.equal(output, "fslint: error: no such file or directory 'missing.js'");
+
+    [code, output] = runMain({}, ['--disable', 'no-such-rule', 'lib']);
+    assert.equal(code, 2);
+    assert.match(output, /^fslint: error: unknown rule 'no-such-rule'\n\nusage: fslint/);
+});
+
+
+test('main, disable', () => {
+    const files = {
+        'a.js': "debugger;\nexport const b = 1 + 'b'; // eslint-disable-line prefer-template\n"
+    };
+    let [code, output] = runMain(files, ['a.js']);
+    assert.equal(code, 1);
+    assert.equal(output, "a.js:1:1: Unexpected 'debugger' statement. (no-debugger)\n\n1 problem");
+
+    // A directive for a disabled rule is not an unused directive
+    [code, output] = runMain(files, ['--disable', 'prefer-template', 'a.js']);
+    assert.equal(code, 1);
+    assert.equal(output, "a.js:1:1: Unexpected 'debugger' statement. (no-debugger)\n\n1 problem");
+
+    [code, output] = runMain(files, ['--disable', 'no-debugger', 'a.js']);
+    assert.equal(code, 0);
+    assert.equal(output, '');
 });
 
 
@@ -153,7 +176,7 @@ export * as 'b 10' from './c.js';
         'lib/g.js': 'syntax error',
         'lib/h.js': "import {cMissing} from './c.js';\nexport {cMissing};\n"
     };
-    const [code, output] = runMain(files, ['lib/a.js', 'lib/h.js']);
+    const [code, output] = runMain(files, ['--disable', 'sort-imports', 'lib/a.js', 'lib/h.js']);
     assert.equal(code, 1);
     assert.equal(output, `\
 lib/a.js:1:17: 'bMissing' is not exported by './b.js'. (no-unresolved-import)

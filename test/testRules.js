@@ -156,6 +156,187 @@ const ruleTests = [
         []
     ],
     [
+        'class-methods-use-this',
+        'export class A { m() {} }',
+        [
+            "1:18 Expected 'this' to be used by class method 'm'."
+        ]
+    ],
+    [
+        'class-methods-use-this',
+        'export class A { m() { return this; } }',
+        []
+    ],
+    [
+        'class-methods-use-this',
+        'export class A { static m() {} }',
+        []
+    ],
+    [
+        'class-methods-use-this',
+        'export class A { constructor() {} }',
+        []
+    ],
+    [
+        'class-methods-use-this',
+        'export class A { get a() { return 1; } }',
+        [
+            "1:18 Expected 'this' to be used by class getter 'a'."
+        ]
+    ],
+    [
+        'class-methods-use-this',
+        'export class A { set a(v) { x = v; } }',
+        [
+            "1:18 Expected 'this' to be used by class setter 'a'."
+        ]
+    ],
+    [
+        'class-methods-use-this',
+        'export class A { #m() {} n() { this.#m(); } }',
+        [
+            "1:18 Expected 'this' to be used by class private method #m."
+        ]
+    ],
+    [
+        'class-methods-use-this',
+        'export class A { m() { return () => this; } }',
+        []
+    ],
+    [
+        'class-methods-use-this',
+        'export class A { m() { return function () { return this; }; } }',
+        [
+            "1:18 Expected 'this' to be used by class method 'm'."
+        ]
+    ],
+    [
+        'class-methods-use-this',
+        'export class A { a = () => 1; }',
+        [
+            "1:18 Expected 'this' to be used by class method 'a'."
+        ]
+    ],
+    [
+        'class-methods-use-this',
+        'export class A { a = () => this; }',
+        []
+    ],
+    [
+        'class-methods-use-this',
+        'export class A { a = function () {}; }',
+        [
+            "1:18 Expected 'this' to be used by class method 'a'."
+        ]
+    ],
+    [
+        'class-methods-use-this',
+        'export class A { static a = () => 1; }',
+        []
+    ],
+    [
+        'class-methods-use-this',
+        'export class A { a = 1; }',
+        []
+    ],
+    [
+        'class-methods-use-this',
+        'export class A extends B { m() { return super.m(); } } class B { m() { return this; } }',
+        []
+    ],
+    [
+        'class-methods-use-this',
+        'export class A { async m() {} }',
+        [
+            "1:18 Expected 'this' to be used by class async method 'm'."
+        ]
+    ],
+    [
+        'class-methods-use-this',
+        'export class A { *m() {} }',
+        [
+            "1:18 Expected 'this' to be used by class generator method 'm'."
+        ]
+    ],
+    [
+        'class-methods-use-this',
+        "export class A { 'm'() {} }",
+        [
+            "1:18 Expected 'this' to be used by class method 'm'."
+        ]
+    ],
+    [
+        'class-methods-use-this',
+        'export class A { [x]() {} }',
+        [
+            "1:18 Expected 'this' to be used by class method."
+        ]
+    ],
+    [
+        'class-methods-use-this',
+        'export class A { m() { class B { [this.x] = 1; } return B; } }',
+        []
+    ],
+    [
+        'class-methods-use-this',
+        'export class A { m() { class B { n() { return this; } } return B; } }',
+        [
+            "1:18 Expected 'this' to be used by class method 'm'."
+        ]
+    ],
+    [
+        'class-methods-use-this',
+        'export class A { m() { return { n() { return this; } }; } }',
+        [
+            "1:18 Expected 'this' to be used by class method 'm'."
+        ]
+    ],
+    [
+        'class-methods-use-this',
+        'export class A { static { this.x = 1; } m() {} }',
+        [
+            "1:41 Expected 'this' to be used by class method 'm'."
+        ]
+    ],
+    [
+        'class-methods-use-this',
+        'export class A { a = this.b; m() {} }',
+        [
+            "1:30 Expected 'this' to be used by class method 'm'."
+        ]
+    ],
+    [
+        'class-methods-use-this',
+        'export class A { #a = () => 1; }',
+        [
+            "1:18 Expected 'this' to be used by class private method #a."
+        ]
+    ],
+    [
+        'class-methods-use-this',
+        'export const o = { m() {} };',
+        []
+    ],
+    [
+        'class-methods-use-this',
+        'export class A { [this.x] = () => 1; }',
+        [
+            "1:18 Expected 'this' to be used by class method."
+        ]
+    ],
+    [
+        'class-methods-use-this',
+        'export class A { async *m() {} }',
+        [
+            "1:18 Expected 'this' to be used by class async generator method 'm'."
+        ]
+    ],
+    [
+        'class-methods-use-this',
+        'export class A { static #m() {} static n() { A.#m(); } }',
+        []
+    ],
+    [
         'consistent-return',
         'export function f(x) { if (x) { return 1; } }',
         [
@@ -334,7 +515,7 @@ const ruleTests = [
         'consistent-return',
         'export class A { #m(x) { if (x) { return 1; } } }',
         [
-            "1:18 Expected to return a value at the end of private method '#m'."
+            '1:18 Expected to return a value at the end of private method #m.'
         ]
     ],
     [
@@ -349,6 +530,13 @@ const ruleTests = [
         'export class A { static async m(x) { if (x) { return 1; } } }',
         [
             "1:31 Expected to return a value at the end of static async method 'm'."
+        ]
+    ],
+    [
+        'consistent-return',
+        'export class A { #m(x) { if (x) { return 1; } } n() { return this.#m(); } }',
+        [
+            '1:18 Expected to return a value at the end of private method #m.'
         ]
     ],
     [
@@ -553,6 +741,125 @@ const ruleTests = [
         ]
     ],
     [
+        'dot-notation',
+        'a["b"];',
+        [
+            '1:3 ["b"] is better written in dot notation.'
+        ]
+    ],
+    [
+        'dot-notation',
+        'a.b;',
+        []
+    ],
+    [
+        'dot-notation',
+        'a[b];',
+        []
+    ],
+    [
+        'dot-notation',
+        'a["b c"];',
+        []
+    ],
+    [
+        'dot-notation',
+        'a["0b"];',
+        []
+    ],
+    [
+        'dot-notation',
+        'a[0];',
+        []
+    ],
+    [
+        'dot-notation',
+        'a[true];',
+        [
+            '1:3 [true] is better written in dot notation.'
+        ]
+    ],
+    [
+        'dot-notation',
+        'a[null];',
+        [
+            '1:3 [null] is better written in dot notation.'
+        ]
+    ],
+    [
+        'dot-notation',
+        'a[`b`];',
+        [
+            '1:3 [`b`] is better written in dot notation.'
+        ]
+    ],
+    [
+        'dot-notation',
+        `a[\`b\${c}\`];`,
+        []
+    ],
+    [
+        'dot-notation',
+        'a["class"];',
+        [
+            '1:3 ["class"] is better written in dot notation.'
+        ]
+    ],
+    [
+        'dot-notation',
+        'a?.["b"];',
+        [
+            '1:5 ["b"] is better written in dot notation.'
+        ]
+    ],
+    [
+        'dot-notation',
+        'a["$_b1"];',
+        [
+            '1:3 ["$_b1"] is better written in dot notation.'
+        ]
+    ],
+    [
+        'dot-notation',
+        'a[1n];',
+        []
+    ],
+    [
+        'dot-notation',
+        'a[/b/];',
+        []
+    ],
+    [
+        'dot-notation',
+        'a["\\u0062"];',
+        [
+            '1:3 ["b"] is better written in dot notation.'
+        ]
+    ],
+    [
+        'dot-notation',
+        'a[`b c`];',
+        []
+    ],
+    [
+        'dot-notation',
+        'a["b"]["c"];',
+        [
+            '1:3 ["b"] is better written in dot notation.',
+            '1:8 ["c"] is better written in dot notation.'
+        ]
+    ],
+    [
+        'dot-notation',
+        'a["\u00e9"];',
+        []
+    ],
+    [
+        'dot-notation',
+        'a[""];',
+        []
+    ],
+    [
         'eqeqeq',
         'export const a = (x) => x == 1;',
         [
@@ -700,6 +1007,78 @@ const ruleTests = [
         ]
     ],
     [
+        'func-style',
+        'const f = function () {};',
+        [
+            '1:7 Expected a function declaration.'
+        ]
+    ],
+    [
+        'func-style',
+        'const f = function g() {};',
+        [
+            '1:7 Expected a function declaration.'
+        ]
+    ],
+    [
+        'func-style',
+        'const f = () => 1;',
+        []
+    ],
+    [
+        'func-style',
+        'function f() {}',
+        []
+    ],
+    [
+        'func-style',
+        'let f; f = function () {};',
+        []
+    ],
+    [
+        'func-style',
+        'export const f = function () {};',
+        [
+            '1:14 Expected a function declaration.'
+        ]
+    ],
+    [
+        'func-style',
+        'export default function () {}',
+        []
+    ],
+    [
+        'func-style',
+        'const o = {f: function () {}};',
+        []
+    ],
+    [
+        'func-style',
+        'const [f] = [function () {}];',
+        []
+    ],
+    [
+        'func-style',
+        'const f = async function () {};',
+        [
+            '1:7 Expected a function declaration.'
+        ]
+    ],
+    [
+        'func-style',
+        'const f = function* () {};',
+        [
+            '1:7 Expected a function declaration.'
+        ]
+    ],
+    [
+        'func-style',
+        'export const g = () => { const f = function () {}; return f; };',
+        [
+            '1:32 Expected a function declaration.'
+        ]
+    ],
+    [
         'getter-return',
         'export const a = {get x() { }};',
         [
@@ -820,7 +1199,14 @@ const ruleTests = [
         'getter-return',
         'export class A { get #x() { } m() { return this.#x; } }',
         [
-            "1:18 Expected to return a value in private getter '#x'."
+            '1:18 Expected to return a value in private getter #x.'
+        ]
+    ],
+    [
+        'getter-return',
+        'export class A { get #x() { } m() { return this.#x; } }',
+        [
+            '1:18 Expected to return a value in private getter #x.'
         ]
     ],
     [
@@ -4102,6 +4488,138 @@ const ruleTests = [
         'no-obj-calls',
         'x.Math();',
         []
+    ],
+    [
+        'no-param-reassign',
+        'export function f(a) { a = 1; }',
+        [
+            "1:24 Assignment to function parameter 'a'."
+        ]
+    ],
+    [
+        'no-param-reassign',
+        'export function f(a) { a++; }',
+        [
+            "1:24 Assignment to function parameter 'a'."
+        ]
+    ],
+    [
+        'no-param-reassign',
+        'export function f(a) { a += 1; }',
+        [
+            "1:24 Assignment to function parameter 'a'."
+        ]
+    ],
+    [
+        'no-param-reassign',
+        'export function f(a) { a.b = 1; }',
+        []
+    ],
+    [
+        'no-param-reassign',
+        'export function f({a}) { a = 1; }',
+        [
+            "1:26 Assignment to function parameter 'a'."
+        ]
+    ],
+    [
+        'no-param-reassign',
+        'export function f([a]) { a = 1; }',
+        [
+            "1:26 Assignment to function parameter 'a'."
+        ]
+    ],
+    [
+        'no-param-reassign',
+        'export function f(...a) { a = 1; }',
+        [
+            "1:27 Assignment to function parameter 'a'."
+        ]
+    ],
+    [
+        'no-param-reassign',
+        'export function f(a = 1) { a = 2; }',
+        [
+            "1:28 Assignment to function parameter 'a'."
+        ]
+    ],
+    [
+        'no-param-reassign',
+        'export const f = (a) => { a = 1; };',
+        [
+            "1:27 Assignment to function parameter 'a'."
+        ]
+    ],
+    [
+        'no-param-reassign',
+        'export const f = function (a) { a = 1; };',
+        [
+            "1:33 Assignment to function parameter 'a'."
+        ]
+    ],
+    [
+        'no-param-reassign',
+        'export function f(a) { [a] = [1]; }',
+        [
+            "1:25 Assignment to function parameter 'a'."
+        ]
+    ],
+    [
+        'no-param-reassign',
+        'export function f(a) { ({a} = {}); }',
+        [
+            "1:26 Assignment to function parameter 'a'."
+        ]
+    ],
+    [
+        'no-param-reassign',
+        'export function f(a) { for (a in b) {} }',
+        [
+            "1:29 Assignment to function parameter 'a'."
+        ]
+    ],
+    [
+        'no-param-reassign',
+        'export function f(a) { for (a of b) {} }',
+        [
+            "1:29 Assignment to function parameter 'a'."
+        ]
+    ],
+    [
+        'no-param-reassign',
+        'export function f(a) { var a = 1; return a; }',
+        []
+    ],
+    [
+        'no-param-reassign',
+        'export function f(a) { let b = a; b = 2; return b; }',
+        []
+    ],
+    [
+        'no-param-reassign',
+        'export function f(a) { return () => { a = 1; }; }',
+        [
+            "1:39 Assignment to function parameter 'a'."
+        ]
+    ],
+    [
+        'no-param-reassign',
+        'export class A { m(a) { a = 1; } }',
+        [
+            "1:25 Assignment to function parameter 'a'."
+        ]
+    ],
+    [
+        'no-param-reassign',
+        'export function f(a) { try {} catch (a) { a = 1; } }',
+        []
+    ],
+    [
+        'no-param-reassign',
+        'export function f(a) { a ??= 1; return a; }',
+        [
+            "1:24 Assignment to function parameter 'a'."
+        ]
     ],
     [
         'no-prototype-builtins',
@@ -8256,6 +8774,141 @@ const ruleTests = [
         []
     ],
     [
+        'prefer-destructuring',
+        'const a = b[0];',
+        [
+            '1:7 Use array destructuring.'
+        ]
+    ],
+    [
+        'prefer-destructuring',
+        'const a = b.a;',
+        [
+            '1:7 Use object destructuring.'
+        ]
+    ],
+    [
+        'prefer-destructuring',
+        'const c = b.a;',
+        []
+    ],
+    [
+        'prefer-destructuring',
+        'let a; a = b.a;',
+        [
+            '1:8 Use object destructuring.'
+        ]
+    ],
+    [
+        'prefer-destructuring',
+        'let a; a = b[0];',
+        [
+            '1:8 Use array destructuring.'
+        ]
+    ],
+    [
+        'prefer-destructuring',
+        'const a = b["a"];',
+        [
+            '1:7 Use object destructuring.'
+        ]
+    ],
+    [
+        'prefer-destructuring',
+        'const a = b[a];',
+        []
+    ],
+    [
+        'prefer-destructuring',
+        'const a = b[1.5];',
+        []
+    ],
+    [
+        'prefer-destructuring',
+        'const a = b["0"];',
+        []
+    ],
+    [
+        'prefer-destructuring',
+        'x.a = b.a;',
+        []
+    ],
+    [
+        'prefer-destructuring',
+        'x.y = b[0];',
+        [
+            '1:1 Use array destructuring.'
+        ]
+    ],
+    [
+        'prefer-destructuring',
+        'const {a} = b[0];',
+        [
+            '1:7 Use array destructuring.'
+        ]
+    ],
+    [
+        'prefer-destructuring',
+        'export class A extends B { m() { const a = super.a; return a; } }',
+        []
+    ],
+    [
+        'prefer-destructuring',
+        'export class A { #a = 1; m() { const a = this.#a; return a; } }',
+        []
+    ],
+    [
+        'prefer-destructuring',
+        'let a; a += b.a;',
+        []
+    ],
+    [
+        'prefer-destructuring',
+        'const a = b?.a;',
+        []
+    ],
+    [
+        'prefer-destructuring',
+        'const a = b.a.a;',
+        [
+            '1:7 Use object destructuring.'
+        ]
+    ],
+    [
+        'prefer-destructuring',
+        'for (const a = b[0]; ;) { break; }',
+        [
+            '1:12 Use array destructuring.'
+        ]
+    ],
+    [
+        'prefer-destructuring',
+        'export function f(a = b.a) { return a; }',
+        []
+    ],
+    [
+        'prefer-destructuring',
+        'const a = b[-1];',
+        []
+    ],
+    [
+        'prefer-destructuring',
+        'const [a] = b; const c = d.c;',
+        [
+            '1:22 Use object destructuring.'
+        ]
+    ],
+    [
+        'prefer-destructuring',
+        'let a; [a] = [b[0]];',
+        []
+    ],
+    [
+        'prefer-destructuring',
+        'const a = b[0n];',
+        []
+    ],
+    [
         'prefer-promise-reject-errors',
         'Promise.reject("x");',
         [
@@ -8452,6 +9105,121 @@ const ruleTests = [
         ]
     ],
     [
+        'prefer-template',
+        'const a = "x" + b;',
+        [
+            '1:11 Unexpected string concatenation.'
+        ]
+    ],
+    [
+        'prefer-template',
+        'const a = b + "x";',
+        [
+            '1:11 Unexpected string concatenation.'
+        ]
+    ],
+    [
+        'prefer-template',
+        'const a = "x" + "y";',
+        []
+    ],
+    [
+        'prefer-template',
+        'const a = 1 + 2;',
+        []
+    ],
+    [
+        'prefer-template',
+        'const a = b + c;',
+        []
+    ],
+    [
+        'prefer-template',
+        'const a = `x` + b;',
+        [
+            '1:11 Unexpected string concatenation.'
+        ]
+    ],
+    [
+        'prefer-template',
+        'const a = "x" + b + "y";',
+        [
+            '1:11 Unexpected string concatenation.'
+        ]
+    ],
+    [
+        'prefer-template',
+        'const a = b + c + "x";',
+        [
+            '1:11 Unexpected string concatenation.'
+        ]
+    ],
+    [
+        'prefer-template',
+        'const a = "x" + (b + c);',
+        [
+            '1:11 Unexpected string concatenation.'
+        ]
+    ],
+    [
+        'prefer-template',
+        'const a = ("x" + b) + ("y" + c);',
+        [
+            '1:11 Unexpected string concatenation.'
+        ]
+    ],
+    [
+        'prefer-template',
+        'const a = "x" + `y`;',
+        []
+    ],
+    [
+        'prefer-template',
+        'f("a" + b, "c" + d);',
+        [
+            '1:3 Unexpected string concatenation.',
+            '1:12 Unexpected string concatenation.'
+        ]
+    ],
+    [
+        'prefer-template',
+        'let a = ""; a += b;',
+        []
+    ],
+    [
+        'prefer-template',
+        'const a = "x" + b * 2;',
+        [
+            '1:11 Unexpected string concatenation.'
+        ]
+    ],
+    [
+        'prefer-template',
+        'const a = b + (c + "x");',
+        [
+            '1:11 Unexpected string concatenation.'
+        ]
+    ],
+    [
+        'prefer-template',
+        'const a = "x"\n    + b;',
+        [
+            '1:11 Unexpected string concatenation.'
+        ]
+    ],
+    [
+        'prefer-template',
+        'const a = 1 + "x" + 2;',
+        [
+            '1:11 Unexpected string concatenation.'
+        ]
+    ],
+    [
+        'prefer-template',
+        'const a = "x" - b;',
+        []
+    ],
+    [
         'quotes',
         'export const a = "x";',
         [
@@ -8591,6 +9359,131 @@ const ruleTests = [
         'export function* f() { function* g() { yield 1; } return g; }',
         [
             "1:8 This generator function does not have 'yield'."
+        ]
+    ],
+    [
+        'sort-imports',
+        "import a from 'a'; import b from 'b';",
+        []
+    ],
+    [
+        'sort-imports',
+        "import b from 'b'; import a from 'a';",
+        [
+            '1:20 Imports should be sorted alphabetically.'
+        ]
+    ],
+    [
+        'sort-imports',
+        "import {a, b} from 'x'; import c from 'c';",
+        []
+    ],
+    [
+        'sort-imports',
+        "import c from 'c'; import {a, b} from 'x';",
+        [
+            "1:20 Expected 'multiple' syntax before 'single' syntax."
+        ]
+    ],
+    [
+        'sort-imports',
+        "import * as ns from 'n'; import {a, b} from 'x';",
+        []
+    ],
+    [
+        'sort-imports',
+        "import {a, b} from 'x'; import * as ns from 'n';",
+        [
+            "1:25 Expected 'all' syntax before 'multiple' syntax."
+        ]
+    ],
+    [
+        'sort-imports',
+        "import 'side'; import a from 'a';",
+        []
+    ],
+    [
+        'sort-imports',
+        "import a from 'a'; import 'side';",
+        [
+            "1:20 Expected 'none' syntax before 'single' syntax."
+        ]
+    ],
+    [
+        'sort-imports',
+        "import {b, a} from 'x';",
+        [
+            "1:12 Member 'a' of the import declaration should be sorted alphabetically."
+        ]
+    ],
+    [
+        'sort-imports',
+        "import {a, B} from 'x';",
+        [
+            "1:12 Member 'B' of the import declaration should be sorted alphabetically."
+        ]
+    ],
+    [
+        'sort-imports',
+        "import {B, a} from 'x';",
+        []
+    ],
+    [
+        'sort-imports',
+        "import {a as z, b as y} from 'x';",
+        [
+            "1:17 Member 'y' of the import declaration should be sorted alphabetically."
+        ]
+    ],
+    [
+        'sort-imports',
+        "import {c, b, a} from 'x';",
+        [
+            "1:12 Member 'b' of the import declaration should be sorted alphabetically."
+        ]
+    ],
+    [
+        'sort-imports',
+        "import A from 'a'; import b from 'b';",
+        []
+    ],
+    [
+        'sort-imports',
+        "import b from 'b'; import A from 'a';",
+        [
+            '1:20 Imports should be sorted alphabetically.'
+        ]
+    ],
+    [
+        'sort-imports',
+        "import a, {b, c} from 'x';",
+        []
+    ],
+    [
+        'sort-imports',
+        "import a, * as ns from 'x';",
+        []
+    ],
+    [
+        'sort-imports',
+        "import 'x'; import 'y';",
+        []
+    ],
+    [
+        'sort-imports',
+        "import {a} from 'a'; export const x = 1; import {b} from 'b';",
+        []
+    ],
+    [
+        'sort-imports',
+        "import {x as a} from 'a'; import {b} from 'b';",
+        []
+    ],
+    [
+        'sort-imports',
+        "import a, {d, c} from 'x';",
+        [
+            "1:15 Member 'c' of the import declaration should be sorted alphabetically."
         ]
     ],
     [
