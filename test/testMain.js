@@ -1,5 +1,5 @@
 // Licensed under the MIT License
-// https://github.com/craigahobbs/fslint/blob/main/LICENSE
+// https://github.com/craigahobbs/simple-lint/blob/main/LICENSE
 
 import {dirname, join} from 'node:path';
 import {globToRegExp, main} from '../lib/main.js';
@@ -11,7 +11,7 @@ import {tmpdir} from 'node:os';
 
 // Create a temporary directory with files, run the main entry point in it, and return the exit code and output
 function runMain(files, args) {
-    const cwd = mkdtempSync(join(tmpdir(), 'fslint-'));
+    const cwd = mkdtempSync(join(tmpdir(), 'simple-lint-'));
     try {
         for (const [path, content] of Object.entries(files)) {
             mkdirSync(dirname(join(cwd, path)), {'recursive': true});
@@ -29,7 +29,7 @@ function runMain(files, args) {
 test('main, help', () => {
     const [code, output] = runMain({}, ['-h']);
     assert.equal(code, 0);
-    assert.match(output, /^usage: fslint/);
+    assert.match(output, /^usage: simple-lint/);
     assert.equal(runMain({}, ['--help'])[0], 0);
 });
 
@@ -43,36 +43,36 @@ test('main, default options', () => {
     } finally {
         console.log = log; // eslint-disable-line no-console
     }
-    assert.match(output.join('\n'), /^usage: fslint/);
+    assert.match(output.join('\n'), /^usage: simple-lint/);
 });
 
 
 test('main, usage errors', () => {
     let [code, output] = runMain({}, []);
     assert.equal(code, 2);
-    assert.match(output, /^fslint: error: no paths specified\n\nusage: fslint/);
+    assert.match(output, /^simple-lint: error: no paths specified\n\nusage: simple-lint/);
 
     [code, output] = runMain({}, ['--bad', 'lib']);
     assert.equal(code, 2);
-    assert.match(output, /^fslint: error: unrecognized argument '--bad'\n\nusage: fslint/);
+    assert.match(output, /^simple-lint: error: unrecognized argument '--bad'\n\nusage: simple-lint/);
 
     [code, output] = runMain({}, ['--ignore-pattern']);
     assert.equal(code, 2);
-    assert.match(output, /^fslint: error: unrecognized argument '--ignore-pattern'/);
+    assert.match(output, /^simple-lint: error: unrecognized argument '--ignore-pattern'/);
 
     [code, output] = runMain({}, ['missing.js']);
     assert.equal(code, 2);
-    assert.equal(output, "fslint: error: no such file or directory 'missing.js'");
+    assert.equal(output, "simple-lint: error: no such file or directory 'missing.js'");
 
     [code, output] = runMain({}, ['--disable', 'no-such-rule', 'lib']);
     assert.equal(code, 2);
-    assert.match(output, /^fslint: error: unknown rule 'no-such-rule'\n\nusage: fslint/);
+    assert.match(output, /^simple-lint: error: unknown rule 'no-such-rule'\n\nusage: simple-lint/);
 });
 
 
 test('main, disable', () => {
     const files = {
-        'a.js': "debugger;\nexport const b = 1 + 'b'; // eslint-disable-line prefer-template\n"
+        'a.js': "debugger;\nexport const value = 1 + 'b'; // eslint-disable-line prefer-template\n"
     };
     let [code, output] = runMain(files, ['a.js']);
     assert.equal(code, 1);
@@ -90,7 +90,7 @@ test('main, disable', () => {
 
 
 test('main, no problems', () => {
-    const [code, output] = runMain({'lib/a.js': 'export const a = 1;\n'}, ['lib']);
+    const [code, output] = runMain({'lib/a.js': 'export const answer = 1;\n'}, ['lib']);
     assert.equal(code, 0);
     assert.equal(output, '');
 });
@@ -99,9 +99,10 @@ test('main, no problems', () => {
 test('main, problems', () => {
     const files = {
         'lib/a.js': 'debugger;\n',
-        'lib/sub/b.mjs': 'foo();\n',
+        'lib/sub/b.js': 'foo();\n',
         'lib/c.cjs': 'module.exports = require("x");\n',
-        'lib/d.txt': 'not javascript',
+        'lib/d.mjs': 'debugger;\n',
+        'lib/e.txt': 'not javascript',
         'lib/.hidden/e.js': 'debugger;\n',
         'lib/node_modules/f.js': 'debugger;\n',
         'g.js': 'let a = ;\n'
@@ -111,10 +112,9 @@ test('main, problems', () => {
     assert.equal(output, `\
 g.js:1:9: Parsing error: Unexpected token ';'
 lib/a.js:1:1: Unexpected 'debugger' statement. (no-debugger)
-lib/c.cjs:1:26: Strings must use singlequote. (quotes)
-lib/sub/b.mjs:1:1: 'foo' is not defined. (no-undef)
+lib/sub/b.js:1:1: 'foo' is not defined. (no-undef)
 
-4 problems`);
+3 problems`);
 
     // Single problem
     [code, output] = runMain(files, ['g.js']);
@@ -176,7 +176,7 @@ export * as 'b 10' from './c.js';
         'lib/g.js': 'syntax error',
         'lib/h.js': "import {cMissing} from './c.js';\nexport {cMissing};\n"
     };
-    const [code, output] = runMain(files, ['--disable', 'sort-imports', 'lib/a.js', 'lib/h.js']);
+    const [code, output] = runMain(files, ['--disable', 'sort-imports', '--disable', 'id-length', 'lib/a.js', 'lib/h.js']);
     assert.equal(code, 1);
     assert.equal(output, `\
 lib/a.js:1:17: 'bMissing' is not exported by './b.js'. (no-unresolved-import)

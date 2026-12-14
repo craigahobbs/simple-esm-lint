@@ -1,35 +1,33 @@
-# Free ES Lint
+# simple-lint
 
-[![GitHub](https://img.shields.io/github/license/craigahobbs/fslint)](https://github.com/craigahobbs/fslint/blob/main/LICENSE)
+[![GitHub](https://img.shields.io/github/license/craigahobbs/simple-lint)](https://github.com/craigahobbs/simple-lint/blob/main/LICENSE)
 
-Free ES Lint (fslint) is a fast, zero-dependency JavaScript linter that looks for real errors. It has
-a fixed rule set and no configuration files, plugins, or rule options. You run it and fix what it
-reports.
+simple-lint is a fast, zero-dependency linter for JavaScript ES modules that finds real errors and
+enforces consistent, readable code. It has a fixed rule set and no configuration files, plugins, or rule
+options. You run it and fix what it reports.
 
-fslint includes:
+simple-lint includes:
 
 - a complete ES2025 parser that produces ESTree ASTs identical to [acorn](https://github.com/acornjs/acorn)'s
 - scope analysis that matches [eslint-scope](https://github.com/eslint/js/tree/main/packages/eslint-scope)
-- the error-finding rules of [ESLint](https://eslint.org), plus new rules that catch more bugs
+- the error-finding and consistency rules of [ESLint](https://eslint.org), plus new rules that catch more bugs
 
 The linter core is pure ECMAScript with no Node.js dependencies, so it also runs in the browser.
 
 
 ## Installation
 
-The npm package is named `free-es-lint` (the `fslint` name was already taken):
-
 ```
-npm install --save-dev free-es-lint
+npm install --save-dev simple-lint
 ```
 
 
 ## Usage
 
 ```
-usage: fslint [-h] [--ignore-pattern GLOB]... [--disable RULE]... PATH...
+usage: simple-lint [-h] [--ignore-pattern GLOB]... [--disable RULE]... PATH...
 
-Free ES Lint - find errors in JavaScript files
+simple-lint - find errors and inconsistencies in JavaScript files
 
 positional arguments:
   PATH                   the JavaScript files or directories to lint
@@ -43,12 +41,12 @@ options:
 For example:
 
 ```
-npx fslint lib/ test/
+npx simple-lint lib/ test/
 ```
 
-fslint lints each `.js` and `.mjs` file as an ES module with browser and ECMAScript globals. It lints
-`.cjs` files as scripts with CommonJS globals. Directory traversal skips `node_modules` and dot
-directories.
+simple-lint lints ES modules only, with browser and ECMAScript globals. In directories, it lints
+`.js` files and skips `node_modules` and dot directories. Files named on the command line are linted
+whatever their extension. CommonJS and other non-module scripts aren't supported.
 
 The exit code is 0 if no problems are found, 1 if problems are found, and 2 for usage errors.
 
@@ -58,24 +56,31 @@ The exit code is 0 if no problems are found, 1 if problems are found, and 2 for 
 Use the `--disable` option to turn off a rule for all files:
 
 ```
-npx fslint --disable prefer-template lib/
+npx simple-lint --disable prefer-template lib/
 ```
 
-To disable a rule in part of a file, fslint honors ESLint's directive comments, so existing code works
-unchanged:
+To disable a rule in part of a file, use a directive comment:
 
 ```javascript
-// eslint-disable-next-line no-console
-console.log('hello');
-
-/* eslint-disable no-eval */
+// simple-lint-disable-next-line no-eval
 eval(code);
-/* eslint-enable no-eval */
+
+/* simple-lint-disable no-eval */
+eval(code);
+/* simple-lint-enable no-eval */
+
+eval(code); // simple-lint-disable-line no-eval
 ```
 
-The `fslint-disable`, `fslint-enable`, `fslint-disable-line`, and `fslint-disable-next-line` forms are
-also supported. fslint reports a directive as unused if it names an enabled fslint rule that reported nothing.
-It silently ignores directives for rules it doesn't have.
+A directive without rule names applies to all rules. Text after `--` is a description:
+`// simple-lint-disable-line no-eval -- trusted input`.
+
+simple-lint reports a directive as unused if it names an enabled rule that reported nothing. It
+ignores directives for rules it doesn't have.
+
+simple-lint also accepts ESLint's `eslint-disable`, `eslint-enable`, `eslint-disable-line`, and
+`eslint-disable-next-line` directives, so code written for ESLint works unchanged. New code should
+use the `simple-lint-` forms.
 
 
 ## Browser and API usage
@@ -84,7 +89,7 @@ The `lint` function takes source text and returns an array of messages. It has n
 Node.js dependencies:
 
 ```javascript
-import {lint} from 'free-es-lint';
+import {lint} from 'simple-lint';
 
 const messages = lint('let x = 1;\nfoo(x);\n');
 // [
@@ -95,22 +100,29 @@ const messages = lint('let x = 1;\nfoo(x);\n');
 
 The `lint` options are:
 
-- `sourceType` - `'module'` (default) or `'script'`
 - `globals` - an array of additional global variable names
 - `rules` - a `Set` of rule names to run (default is all rules)
 - `resolveImport` - a function used by the `no-unresolved-import` rule. It is called with each
   relative import specifier and returns `null` (unknown) or an object with `exists` (boolean) and
   `exports` (a `Set` of export names, or `null` if unknown).
 
-The parser is also exported as `parse(source, {sourceType})`. On a syntax error it throws a
-`ParseError` with a `pos` property.
+The ES module parser is also exported as `parse(source)`. On a syntax error it throws a `ParseError`
+with a `pos` property.
 
 
 ## Rules
 
-### New rules
+simple-lint has two kinds of rules: rules that find errors, and rules that keep code readable and
+consistent. The [rule documentation](https://craigahobbs.github.io/simple-lint/rules/) describes each
+rule with examples.
 
-fslint adds these rules, which catch bugs ESLint's core rules miss:
+Most rules come from [ESLint](https://eslint.org/docs/latest/rules/) and behave exactly like ESLint's
+rules. Where an ESLint rule has options, simple-lint uses one fixed setting chosen as a good default,
+such as a maximum line length of 140 or braces around every control statement body. Each rule's page
+documents its setting. See [ESLint rules left out](https://craigahobbs.github.io/simple-lint/rules/#url=left-out-eslint-rules.md)
+for the ESLint rules simple-lint doesn't implement, each with the reason.
+
+simple-lint adds these rules, which catch bugs ESLint's core rules miss:
 
 | Rule | Description |
 | --- | --- |
@@ -129,40 +141,6 @@ member of the enclosing class.
 
 The parser reports duplicate `let`/`const`/`class`/`import` declarations as parsing errors, as
 JavaScript engines do.
-
-
-### ESLint rules
-
-fslint implements the following ESLint rules with the same behavior as ESLint's `js.configs.all`
-configuration in [javascript-build](https://github.com/craigahobbs/javascript-build):
-
-array-callback-return, arrow functions allowed), class-methods-use-this, consistent-return,
-constructor-super, dot-notation, eqeqeq, for-direction, func-style (declarations, getter-return,
-max-len (140, tab width 4), no-async-promise-executor, no-caller, no-case-declarations,
-no-compare-neg-zero, no-cond-assign, no-const-assign, no-constant-binary-expression,
-no-constant-condition, no-debugger, no-dupe-class-members, no-dupe-else-if, no-dupe-keys,
-no-duplicate-case, no-duplicate-imports, no-empty, no-empty-character-class, no-empty-pattern,
-no-eval, no-ex-assign, no-fallthrough, no-func-assign, no-global-assign, no-implied-eval,
-no-import-assign, no-invalid-regexp, no-invalid-this, no-irregular-whitespace,
-no-misleading-character-class, no-new-func, no-new-native-nonconstructor, no-new-wrappers,
-no-obj-calls, no-param-reassign, no-prototype-builtins, no-redeclare, no-return-assign,
-no-self-assign, no-self-compare, no-sequences, no-setter-return, no-shadow,
-no-shadow-restricted-names, no-sparse-arrays, no-template-curly-in-string, no-this-before-super,
-no-throw-literal, no-unassigned-vars, no-undef, no-unexpected-multiline,
-no-unmodified-loop-condition, no-unreachable, no-unreachable-loop, no-unsafe-finally,
-no-unsafe-negation, no-unsafe-optional-chaining, no-unused-expressions, no-unused-labels,
-no-unused-private-class-members, no-unused-vars (`^_` arguments ignored), no-var, prefer-const,
-prefer-destructuring, prefer-promise-reject-errors, prefer-template, quotes (single, avoid escape),
-require-yield, sort-imports, use-isnan, valid-typeof
-
-`no-unreachable-loop` does not report `for-in` and `for-of` loops, so the "get the first key"
-idiom (`for (const key in obj) { return key; }`) is allowed.
-
-
-### Dropped ESLint rules
-
-fslint leaves out formatting rules (indent, spacing, braces, and commas), naming rules (`id-length`,
-`camelcase`), and the `no-useless-*` rules. Use a formatter for formatting.
 
 
 ## Development

@@ -1,5 +1,5 @@
 // Licensed under the MIT License
-// https://github.com/craigahobbs/fslint/blob/main/LICENSE
+// https://github.com/craigahobbs/simple-lint/blob/main/LICENSE
 
 import {ParseError, getLineStarts, getLocation, getPatternIdentifiers, parse} from '../lib/parser.js';
 import {strict as assert} from 'node:assert';
@@ -7,10 +7,10 @@ import test from 'node:test';
 
 
 // Assert that parsing source throws a ParseError
-function assertParseError(source, sourceType, message, pos) {
+function assertParseError(source, message, pos) {
     let error = null;
     try {
-        parse(source, {sourceType});
+        parse(source);
     } catch (parseError) {
         error = parseError;
     }
@@ -247,14 +247,6 @@ test('parse', () => {
 });
 
 
-test('parse, script', () => {
-    const ast = parse('with (a) { b; }\nvar yield = 010;', {'sourceType': 'script'});
-    assert.equal(ast.sourceType, 'script');
-    assert.deepEqual(ast.body.map((node) => node.type), ['WithStatement', 'VariableDeclaration']);
-    assert.throws(() => parse('with (a) { b; }'), {'name': 'ParseError', 'message': "'with' in strict mode"});
-});
-
-
 test('parse, valid', () => {
     for (const source of validSources) {
         const ast = parse(source);
@@ -266,23 +258,7 @@ test('parse, valid', () => {
 
 test('parse, invalid', () => {
     for (const [source, message, pos] of invalidSources) {
-        assertParseError(source, 'module', message, pos);
-    }
-});
-
-
-test('parse, script valid', () => {
-    for (const source of validScriptSources) {
-        const ast = parse(source, {'sourceType': 'script'});
-        assert.equal(ast.sourceType, 'script', source);
-        assert.equal(ast.end, source.length, source);
-    }
-});
-
-
-test('parse, script invalid', () => {
-    for (const [source, message, pos] of invalidScriptSources) {
-        assertParseError(source, 'script', message, pos);
+        assertParseError(source, message, pos);
     }
 });
 
@@ -895,7 +871,39 @@ const validSources = [
     'async (...a, b)',
     '[...a, b]',
     'f(...a, b)',
-    'x = async (...a) => [...a, 1]'
+    'x = async (...a) => [...a, 1]',
+    'let\nfoo',
+    'let [a] = b;',
+    'let {a} = b;',
+    'for (let[a] in b);',
+    'var Object = 1;',
+    'function f() { function a() {} function a() {} }',
+    '{ function a() {} function a() {} }',
+    'var a; function a() {}',
+    'let a; { var a; }',
+    'function f() { let a; var a; }',
+    'function f(a) { let a; }',
+    'function f() { var a; let a; }',
+    '{ let a; var a; }',
+    'for (var a;;) { let a; }',
+    'for (let a;;) { var a; }',
+    'for (let a of b) { var a; }',
+    'try {} catch (a) { var a; }',
+    'try {} catch ([a]) { var a; }',
+    'try {} catch (a) { for (var a of b); }',
+    'try {} catch (a) { for (var a in b); }',
+    'var a; var a;',
+    'function a() {} var a;',
+    'function a() {} let a;',
+    'class a {} var a;',
+    'switch (a) { case 1: var b; case 2: let b; }',
+    'var NaN = 1;',
+    'var undefined = 1;',
+    'function f() { return; }',
+    'async function f() { await 1; }',
+    'function f() { "use strict"; 1; }',
+    'function f() { "use strict"; "use strict"; }',
+    'if (a) l: b;'
 ];
 
 
@@ -3544,132 +3552,11 @@ const invalidSources = [
         'async ([...a,]) => 1',
         'Comma is not permitted after the rest element',
         12
-    ]
-];
-
-
-const validScriptSources = [
-    '08',
-    '07',
-    '09.5',
-    '010',
-    '08.5',
-    "'\\8'",
-    "'\\101'",
-    "'\\400'",
-    "'\\0'",
-    "'\\00'",
-    "'\\08'",
-    "'\\1'",
-    "'\\377'",
-    "'\\477'",
-    'let = 1;',
-    'let;',
-    'let\nfoo',
-    'let [a] = b;',
-    'let {a} = b;',
-    'let in x;',
-    'let instanceof x;',
-    'let.a = 1',
-    'for (var a = 1 in b);',
-    'for (let.a in b);',
-    'for (let in b);',
-    'for (let[a] in b);',
-    'function f(a, a) {}',
-    'var Object = 1;',
-    'var yield;',
-    'yield = 1',
-    'var await;',
-    'await = 1',
-    'with (a) {}',
-    'with (a) b;',
-    'delete a',
-    'eval = 1',
-    'arguments = 1',
-    'var package;',
-    'var implements;',
-    'interface = 1',
-    'var static;',
-    'if (a) function f() {}',
-    'if (a) function f() {} else function g() {}',
-    'label: function f() {}',
-    '<!-- comment\n',
-    'a --> b',
-    '--> comment\na',
-    'a\n--> comment',
-    '/* \n */ --> b',
-    'function f() { function a() {} function a() {} }',
-    '{ function a() {} function a() {} }',
-    'var a; function a() {}',
-    'let a; { var a; }',
-    'function f() { let a; var a; }',
-    'function f(a) { let a; }',
-    'function f() { var a; let a; }',
-    '{ let a; var a; }',
-    'for (var a;;) { let a; }',
-    'for (let a;;) { var a; }',
-    'for (let a of b) { var a; }',
-    'try {} catch (a) { var a; }',
-    'try {} catch ([a]) { var a; }',
-    'try {} catch (a) { for (var a of b); }',
-    'try {} catch (a) { for (var a in b); }',
-    'var a; var a;',
-    'function a() {} var a;',
-    'function a() {} let a;',
-    'class a {} var a;',
-    'switch (a) { case 1: var b; case 2: let b; }',
-    'var NaN = 1;',
-    'var undefined = 1;',
-    'function f() { return; }',
-    'function f() { new.target; }',
-    'async function f() { await 1; }',
-    'arguments++',
-    '(arguments) => 1',
-    'function arguments() {}',
-    'x = { yield }',
-    'x = { await }',
-    'x = { let }',
-    'x = { static }',
-    '({ yield } = a)',
-    'function f() { "use strict"; 1; }',
-    'function f() { "use strict"; "use strict"; }',
-    'if (a) l: b;',
-    'l: l2: function f() {}',
-    'class A { static { function f() { await; } } }',
-    'class A { static { () => await; } }'
-];
-
-
-const invalidScriptSources = [
+    ],
     [
         '0_7',
         'Numeric separator is not allowed after a leading zero',
         0
-    ],
-    [
-        'function* g() { var yield; }',
-        "Cannot use 'yield' as identifier inside a generator",
-        20
-    ],
-    [
-        'let\nlet = 1',
-        "'let' is disallowed as a lexically bound name",
-        4
-    ],
-    [
-        'let let = 1;',
-        "'let' is disallowed as a lexically bound name",
-        4
-    ],
-    [
-        'const [let] = a;',
-        "'let' is disallowed as a lexically bound name",
-        7
-    ],
-    [
-        'for await (x of y);',
-        "Unexpected token 'await'",
-        4
     ],
     [
         'function f() { for await (x of y); }',
@@ -3682,24 +3569,9 @@ const invalidScriptSources = [
         5
     ],
     [
-        'for (let.a of b);',
-        "The left-hand side of a for-of loop may not be 'let'",
-        5
-    ],
-    [
-        'for (let of b);',
-        "Unexpected token 'b'",
-        12
-    ],
-    [
         'for (let\nof b);',
         "Unexpected token 'b'",
         12
-    ],
-    [
-        'function f(a, [a]) {}',
-        'Argument name clash',
-        15
     ],
     [
         'function f(a, a) { "use strict"; }',
@@ -3707,19 +3579,9 @@ const invalidScriptSources = [
         14
     ],
     [
-        'import.meta',
-        "Cannot use 'import.meta' outside a module",
-        0
-    ],
-    [
         'function f() { "use strict"; var static; }',
         "The keyword 'static' is reserved",
         33
-    ],
-    [
-        'while (a) function f() {}',
-        'Function declarations are not allowed in a single-statement context',
-        10
     ],
     [
         'if (a) function* g() {}',
@@ -3745,36 +3607,6 @@ const invalidScriptSources = [
         'return;',
         "'return' outside of function",
         0
-    ],
-    [
-        'new.target',
-        "'new.target' can only be used in functions and class static block",
-        0
-    ],
-    [
-        'super.a',
-        "'super' keyword outside a method",
-        0
-    ],
-    [
-        'export default 1;',
-        "'import' and 'export' may only appear at the top level",
-        0
-    ],
-    [
-        'import a from "x";',
-        "'import' and 'export' may only appear at the top level",
-        0
-    ],
-    [
-        'await 1',
-        "Unexpected token '1'",
-        6
-    ],
-    [
-        'class A { static { await; } }',
-        'Cannot use await in class static initialization block',
-        19
     ],
     [
         '"use strict"; with (a) {}',
@@ -3822,24 +3654,9 @@ const invalidScriptSources = [
         5
     ],
     [
-        'function f() { "\\01"; "use strict"; }',
-        'Octal escape sequences are not allowed in strict mode',
-        15
-    ],
-    [
-        'function f() { "use strict"; "\\01"; }',
-        'Octal escape sequences are not allowed in strict mode',
-        29
-    ],
-    [
         'while (a) l: function f() {}',
         'Function declarations are not allowed in a single-statement context',
         13
-    ],
-    [
-        '(a, a) => 1',
-        'Argument name clash',
-        4
     ],
     [
         '({m(a, a) {}})',
@@ -3857,4 +3674,3 @@ const invalidScriptSources = [
         10
     ]
 ];
-

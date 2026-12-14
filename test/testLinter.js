@@ -1,7 +1,7 @@
 // Licensed under the MIT License
-// https://github.com/craigahobbs/fslint/blob/main/LICENSE
+// https://github.com/craigahobbs/simple-lint/blob/main/LICENSE
 
-import {ParseError, lint, parse, ruleNames, rules} from '../lib/fslint.js';
+import {ParseError, lint, parse, ruleNames, rules} from '../lib/simpleLint.js';
 import {strict as assert} from 'node:assert';
 import test from 'node:test';
 
@@ -12,7 +12,7 @@ function lintMessages(source, options) {
 }
 
 
-test('fslint exports', () => {
+test('simple-lint exports', () => {
     assert.equal(typeof parse, 'function');
     assert.equal(ParseError.name, 'ParseError');
     assert.equal(ruleNames.size, rules.length);
@@ -20,14 +20,14 @@ test('fslint exports', () => {
 
 
 test('lint', () => {
-    assert.deepEqual(lint('let x = 1;\nfoo(x);\n'), [
+    assert.deepEqual(lint('let xy = 1;\nfoo(xy);\n'), [
         {
             'ruleId': 'prefer-const',
-            'message': "'x' is never reassigned. Use 'const' instead.",
+            'message': "'xy' is never reassigned. Use 'const' instead.",
             'line': 1,
             'column': 5,
             'endLine': 1,
-            'endColumn': 6,
+            'endColumn': 7,
             'start': 4
         },
         {
@@ -37,7 +37,7 @@ test('lint', () => {
             'column': 1,
             'endLine': 2,
             'endColumn': 4,
-            'start': 11
+            'start': 12
         }
     ]);
 });
@@ -49,14 +49,33 @@ test('lint, options', () => {
     assert.deepEqual(lintMessages('foo();', {'globals': ['foo']}), []);
     assert.deepEqual(lintMessages('foo = 1;', {'globals': ['foo']}), []);
 
-    // sourceType
-    assert.deepEqual(lintMessages('with (a) {}', {'sourceType': 'script', 'globals': ['a']}), ['1:10 no-empty Empty block statement.']);
-
     // rules
     assert.deepEqual(
         lintMessages('debugger; foo();', {'rules': new Set(['no-debugger'])}),
         ["1:1 no-debugger Unexpected 'debugger' statement."]
     );
+});
+
+
+test('lint, byte order mark', () => {
+    // The byte order mark is ignored (not irregular whitespace, and not counted in columns)
+    assert.deepEqual(lintMessages('\uFEFFfoo();\n'), ["1:1 no-undef 'foo' is not defined."]);
+    assert.deepEqual(lintMessages('\uFEFFexport const a = 1;\n', {'rules': new Set(['no-irregular-whitespace'])}), []);
+    assert.deepEqual(lintMessages('\uFEFFlet a = ;'), ["1:9 null Parsing error: Unexpected token ';'"]);
+});
+
+
+test('lint, global directive comments', () => {
+    assert.deepEqual(lintMessages('/* global foo, bar:writable -- description */\nfoo(bar);\nbar = 1;\n'), []);
+    assert.deepEqual(lintMessages('/* global foo */\nfoo = 1;\n'), [
+        "1:11 no-unused-vars 'foo' is defined but never used.",
+        "2:1 no-global-assign Read-only global 'foo' should not be modified."
+    ]);
+    assert.deepEqual(lintMessages('/* global Promise:off */\nPromise.resolve();\n'), ["2:1 no-undef 'Promise' is not defined."]);
+    assert.deepEqual(lintMessages('/* global foo:bad */\nfoo();\n'), [
+        "1:1 null 'bad' is not a valid configuration for a global (use 'readonly', 'writable', or 'off')",
+        "2:1 no-undef 'foo' is not defined."
+    ]);
 });
 
 
@@ -95,9 +114,9 @@ test('lint, directives', () => {
         "2:1 null Unused eslint-disable directive (no problems were reported from 'no-debugger')"
     ]);
 
-    // fslint- prefix, multiple rules, and description
-    assert.deepEqual(lintMessages('/* fslint-disable no-debugger, no-eval -- reason */\ndebugger;'), [
-        "1:1 null Unused eslint-disable directive (no problems were reported from 'no-eval')"
+    // simple-lint- prefix, multiple rules, and description
+    assert.deepEqual(lintMessages('/* simple-lint-disable no-debugger, no-eval -- reason */\ndebugger;'), [
+        "1:1 null Unused simple-lint-disable directive (no problems were reported from 'no-eval')"
     ]);
 
     // Unused directives
@@ -128,23 +147,19 @@ test('lint, scope errors', () => {
     for (const [source, expected] of moduleErrors) {
         assert.deepEqual(lintMessages(source), [expected], source);
     }
-    const scriptErrors = [
+    const redeclarationErrors = [
         ['let a; { var a; }', "1:14 null Parsing error: Identifier 'a' has already been declared"],
         ['{ var a; let a; }', "1:14 null Parsing error: Identifier 'a' has already been declared"],
         ['function f(a) { let a; }', "1:21 null Parsing error: Identifier 'a' has already been declared"],
         ['function a() {} let a;', "1:21 null Parsing error: Identifier 'a' has already been declared"],
         ['class a {} var a;', "1:16 null Parsing error: Identifier 'a' has already been declared"]
     ];
-    for (const [source, expected] of scriptErrors) {
-        assert.deepEqual(lintMessages(source, {'sourceType': 'script'}), [expected], source);
+    for (const [source, expected] of redeclarationErrors) {
+        assert.deepEqual(lintMessages(source), [expected], source);
     }
 
     // Allowed redeclarations
-    assert.deepEqual(
-        lintMessages('var Object = 1; try { Object(); } catch (e) { var e; }', {'sourceType': 'script', 'rules': new Set()}),
-        []
-    );
-    assert.deepEqual(lintMessages('function f(a, a) { return a; } f();', {'sourceType': 'script', 'rules': new Set()}), []);
+    assert.deepEqual(lintMessages('var Object = 1; try { Object(); } catch (e) { var e; }', {'rules': new Set()}), []);
     assert.deepEqual(lintMessages('export default class {}\nexport const f = () => 1;', {'rules': new Set()}), []);
 });
 
@@ -174,9 +189,4 @@ export {a, b, c, d, f, g, h};
 
     // No resolveImport option
     assert.deepEqual(lintMessages("import {a} from './x.js';\nexport {a};"), []);
-});
-
-
-test('lint, script', () => {
-    assert.deepEqual(lintMessages('this.x = 1;', {'sourceType': 'script'}), []);
 });

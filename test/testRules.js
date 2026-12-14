@@ -1,5 +1,5 @@
 // Licensed under the MIT License
-// https://github.com/craigahobbs/fslint/blob/main/LICENSE
+// https://github.com/craigahobbs/simple-lint/blob/main/LICENSE
 
 import {strict as assert} from 'node:assert';
 import {lint} from '../lib/linter.js';
@@ -36,6 +36,220 @@ test('rules, cases', () => {
 
 
 const ruleTests = [
+    [
+        'accessor-pairs',
+        'const obj = {set a(value) {}};',
+        [
+            "1:14 Getter is not present for setter 'a'."
+        ]
+    ],
+    [
+        'accessor-pairs',
+        'const obj = {get a() { return 1; }};',
+        []
+    ],
+    [
+        'accessor-pairs',
+        'const obj = {get a() { return 1; }, set a(value) {}};',
+        []
+    ],
+    [
+        'accessor-pairs',
+        'const obj = {set a(value) {}, get a() { return 1; }};',
+        []
+    ],
+    [
+        'accessor-pairs',
+        'const obj = {set a(value) {}, set a(value2) {}};',
+        [
+            "1:14 Getter is not present for setter 'a'.",
+            "1:31 Getter is not present for setter 'a'."
+        ]
+    ],
+    [
+        'accessor-pairs',
+        "const obj = {set a(value) {}, get 'a'() { return 1; }};",
+        []
+    ],
+    [
+        'accessor-pairs',
+        'const obj = {set [a](value) {}, get [a]() { return 1; }};',
+        []
+    ],
+    [
+        'accessor-pairs',
+        'const obj = {set [a](value) {}, get [b]() { return 1; }};',
+        [
+            '1:14 Getter is not present for setter.'
+        ]
+    ],
+    [
+        'accessor-pairs',
+        'const obj = {set [a.b](value) {}, get [a.b]() { return 1; }};',
+        []
+    ],
+    [
+        'accessor-pairs',
+        'const obj = {set 1(value) {}, get [1]() { return 1; }};',
+        []
+    ],
+    [
+        'accessor-pairs',
+        'const obj = {a: 1, ...other, set b(value) {}};',
+        [
+            "1:30 Getter is not present for setter 'b'."
+        ]
+    ],
+    [
+        'accessor-pairs',
+        'class A { set a(value) {} }',
+        [
+            "1:11 Getter is not present for class setter 'a'."
+        ]
+    ],
+    [
+        'accessor-pairs',
+        'class A { static set a(value) {} get a() { return 1; } }',
+        [
+            "1:11 Getter is not present for class static setter 'a'."
+        ]
+    ],
+    [
+        'accessor-pairs',
+        'class A { static set a(value) {} static get a() { return 1; } }',
+        []
+    ],
+    [
+        'accessor-pairs',
+        'class A { set #a(value) {} }',
+        [
+            '1:11 Getter is not present for class private setter #a.'
+        ]
+    ],
+    [
+        'accessor-pairs',
+        'class A { set #a(value) {} get #a() { return 1; } }',
+        []
+    ],
+    [
+        'accessor-pairs',
+        "class A { set #a(value) {} get ['#a']() { return 1; } }",
+        [
+            '1:11 Getter is not present for class private setter #a.'
+        ]
+    ],
+    [
+        'accessor-pairs',
+        'class A { static set [Symbol.iterator](value) {} static {} x = 1; }',
+        [
+            '1:11 Getter is not present for class static setter.'
+        ]
+    ],
+    [
+        'accessor-pairs',
+        'const B = class { set a(value) {} };',
+        [
+            "1:19 Getter is not present for class setter 'a'."
+        ]
+    ],
+    [
+        'accessor-pairs',
+        "Object.defineProperty(obj, 'a', {set(value) {}});",
+        [
+            '1:33 Getter is not present in property descriptor.'
+        ]
+    ],
+    [
+        'accessor-pairs',
+        "Object.defineProperty(obj, 'a', {set: (value) => {}});",
+        [
+            '1:33 Getter is not present in property descriptor.'
+        ]
+    ],
+    [
+        'accessor-pairs',
+        "Object.defineProperty(obj, 'a', {set(value) {}, get() {}});",
+        []
+    ],
+    [
+        'accessor-pairs',
+        "Object.defineProperty(obj, 'a', {set(value) {}, 'get': getter});",
+        [
+            '1:33 Getter is not present in property descriptor.'
+        ]
+    ],
+    [
+        'accessor-pairs',
+        "Object.defineProperty(obj, 'a', {set(value) {}, [get]: getter});",
+        [
+            '1:33 Getter is not present in property descriptor.'
+        ]
+    ],
+    [
+        'accessor-pairs',
+        "Reflect.defineProperty(obj, 'a', {set: setter});",
+        [
+            '1:34 Getter is not present in property descriptor.'
+        ]
+    ],
+    [
+        'accessor-pairs',
+        "Object?.defineProperty(obj, 'a', {set: setter});",
+        [
+            '1:34 Getter is not present in property descriptor.'
+        ]
+    ],
+    [
+        'accessor-pairs',
+        "Object.defineProperty(obj, {set: setter}, 'a');",
+        []
+    ],
+    [
+        'accessor-pairs',
+        "Foo.defineProperty(obj, 'a', {set: setter});",
+        []
+    ],
+    [
+        'accessor-pairs',
+        "function f(Object) { Object.defineProperty(obj, 'a', {set: setter}); }",
+        []
+    ],
+    [
+        'accessor-pairs',
+        'Object.create(null, {a: {set: setter}});',
+        [
+            '1:25 Getter is not present in property descriptor.'
+        ]
+    ],
+    [
+        'accessor-pairs',
+        'Object.defineProperties(obj, {a: {set: setter}, b: {get: getter, set: setter}});',
+        [
+            '1:34 Getter is not present in property descriptor.'
+        ]
+    ],
+    [
+        'accessor-pairs',
+        'Object.create({a: {set: setter}});',
+        []
+    ],
+    [
+        'accessor-pairs',
+        'Object.defineProperties(obj, {[a]: {set: setter}, ...b});',
+        [
+            '1:36 Getter is not present in property descriptor.'
+        ]
+    ],
+    [
+        'accessor-pairs',
+        'foo({a: {set: setter}});',
+        []
+    ],
+    [
+        'accessor-pairs',
+        'const desc = {set: setter};',
+        []
+    ],
     [
         'array-callback-return',
         'export const a = [1].map((x) => { if (x) { return 1; } });',
@@ -153,6 +367,533 @@ const ruleTests = [
     [
         'array-callback-return',
         'export const a = [1].map(async function* () { });',
+        []
+    ],
+    [
+        'array-callback-return',
+        'export const a = Array.from(x, (v) => { v(); });',
+        [
+            '1:36 Array.from() expects a return value from arrow function.'
+        ]
+    ],
+    [
+        'array-callback-return',
+        'export const a = x[y]((v) => { v(); });',
+        []
+    ],
+    [
+        'array-callback-return',
+        'export const a = f()((v) => { v(); });',
+        []
+    ],
+    [
+        'array-callback-return',
+        'export const a = Array.from(x, async (v) => { v(); }, y);',
+        []
+    ],
+    [
+        'array-callback-return',
+        'export const a = Array.fromAsync(x, async (v) => { if (v) { return v; } });',
+        [
+            '1:47 Array.fromAsync() expects a value to be returned at the end of async arrow function.'
+        ]
+    ],
+    [
+        'array-callback-return',
+        'export const a = Array.fromAsync(x, async function (v) { v(); });',
+        [
+            '1:37 Array.fromAsync() expects a return value from async function.'
+        ]
+    ],
+    [
+        'array-callback-return',
+        'export const a = Array.fromAsync(x, async (v) => v);',
+        []
+    ],
+    [
+        'array-callback-return',
+        'export const a = Array.fromAsync(x, function* (v) { v(); });',
+        []
+    ],
+    [
+        'array-callback-return',
+        'export const a = Array.from(x, async (v) => { v(); });',
+        []
+    ],
+    [
+        'array-callback-return',
+        'export const a = Uint8Array.from(x, (v) => { v(); });',
+        [
+            '1:41 Array.from() expects a return value from arrow function.'
+        ]
+    ],
+    [
+        'array-callback-return',
+        'export const a = x.map(y || function (v) { v(); });',
+        [
+            '1:29 Array.prototype.map() expects a return value from function.'
+        ]
+    ],
+    [
+        'array-callback-return',
+        'export const a = x.map(y ? (v) => { v(); } : null);',
+        [
+            '1:32 Array.prototype.map() expects a return value from arrow function.'
+        ]
+    ],
+    [
+        'array-callback-return',
+        'export const a = x?.map((v) => { v(); });',
+        [
+            '1:29 Array.prototype.map() expects a return value from arrow function.'
+        ]
+    ],
+    [
+        'array-callback-return',
+        'export const a = x.map((function () { return function (v) { v(); }; })());',
+        [
+            '1:46 Array.prototype.map() expects a return value from function.'
+        ]
+    ],
+    [
+        'array-callback-return',
+        'export const a = x.map((() => { return function (v) { v(); }; })());',
+        [
+            '1:40 Array.prototype.map() expects a return value from function.'
+        ]
+    ],
+    [
+        'array-callback-return',
+        'export const a = x.map(f(function () { return function (v) { v(); }; }));',
+        []
+    ],
+    [
+        'array-callback-return',
+        'export const a = x.map(function () { return; });',
+        [
+            '1:38 Array.prototype.map() expects a return value from function.'
+        ]
+    ],
+    [
+        'array-callback-return',
+        'export const a = x.forEach(function (v) { v(); });',
+        []
+    ],
+    [
+        'array-callback-return',
+        'export const a = x["filter"]((v) => { v(); });',
+        [
+            '1:34 Array.prototype.filter() expects a return value from arrow function.'
+        ]
+    ],
+    [
+        'array-callback-return',
+        'export const a = Array.fromAsync((v) => { v(); });',
+        []
+    ],
+    [
+        'array-callback-return',
+        'export const a = f((v) => { v(); });',
+        []
+    ],
+    [
+        'arrow-body-style',
+        'const f = () => { return 1; };',
+        [
+            '1:17 Unexpected block statement surrounding arrow body; move the returned value immediately after the `=>`.'
+        ]
+    ],
+    [
+        'arrow-body-style',
+        'const f = () => { return; };',
+        [
+            '1:17 Unexpected block statement surrounding arrow body; move the returned value immediately after the `=>`.'
+        ]
+    ],
+    [
+        'arrow-body-style',
+        'const f = () => { return {a: 1}; };',
+        [
+            '1:17 Unexpected block statement surrounding arrow body; parenthesize the returned value and move it immediat' +
+                'ely after the `=>`.'
+        ]
+    ],
+    [
+        'arrow-body-style',
+        'const f = () => { return ({a: 1}); };',
+        [
+            '1:17 Unexpected block statement surrounding arrow body; move the returned value immediately after the `=>`.'
+        ]
+    ],
+    [
+        'arrow-body-style',
+        'const f = () => { return /* c */ {a: 1}; };',
+        [
+            '1:17 Unexpected block statement surrounding arrow body; parenthesize the returned value and move it immediat' +
+                'ely after the `=>`.'
+        ]
+    ],
+    [
+        'arrow-body-style',
+        'const f = () => { return // c\n {a: 1}; };',
+        []
+    ],
+    [
+        'arrow-body-style',
+        'const f = () => { return {}.toString(); };',
+        [
+            '1:17 Unexpected block statement surrounding arrow body; parenthesize the returned value and move it immediat' +
+                'ely after the `=>`.'
+        ]
+    ],
+    [
+        'arrow-body-style',
+        'const f = () => {\n    return a in b;\n};',
+        [
+            '1:17 Unexpected block statement surrounding arrow body; move the returned value immediately after the `=>`.'
+        ]
+    ],
+    [
+        'arrow-body-style',
+        'const f = () => 1;',
+        []
+    ],
+    [
+        'arrow-body-style',
+        'const f = () => ({a: 1});',
+        []
+    ],
+    [
+        'arrow-body-style',
+        'const f = () => {};',
+        []
+    ],
+    [
+        'arrow-body-style',
+        'const f = () => { foo(); };',
+        []
+    ],
+    [
+        'arrow-body-style',
+        'const f = () => { foo(); return 1; };',
+        []
+    ],
+    [
+        'arrow-body-style',
+        'const f = () => { if (a) { return 1; } };',
+        []
+    ],
+    [
+        'arrow-body-style',
+        'const f = async (x) => { return await x; };',
+        [
+            '1:24 Unexpected block statement surrounding arrow body; move the returned value immediately after the `=>`.'
+        ]
+    ],
+    [
+        'arrow-body-style',
+        'const f = () => { return () => { return 2; }; };',
+        [
+            '1:17 Unexpected block statement surrounding arrow body; move the returned value immediately after the `=>`.',
+            '1:32 Unexpected block statement surrounding arrow body; move the returned value immediately after the `=>`.'
+        ]
+    ],
+    [
+        'arrow-body-style',
+        'function g() { return 1; }',
+        []
+    ],
+    [
+        'arrow-body-style',
+        'const f = () => { return `x`; };',
+        [
+            '1:17 Unexpected block statement surrounding arrow body; move the returned value immediately after the `=>`.'
+        ]
+    ],
+    [
+        'arrow-body-style',
+        'const f = () => { return(1); };',
+        [
+            '1:17 Unexpected block statement surrounding arrow body; move the returned value immediately after the `=>`.'
+        ]
+    ],
+    [
+        'arrow-body-style',
+        'const f = () => { return [1]; };',
+        [
+            '1:17 Unexpected block statement surrounding arrow body; move the returned value immediately after the `=>`.'
+        ]
+    ],
+    [
+        'camelcase',
+        'const foo_bar = 1;',
+        [
+            "1:7 Identifier 'foo_bar' is not in camel case."
+        ]
+    ],
+    [
+        'camelcase',
+        'const fooBar = 1; const FOO_BAR = 2; const _foo = 3; const foo_ = 4; const __foo__ = 5;',
+        []
+    ],
+    [
+        'camelcase',
+        'let foo_bar; foo_bar = 2; foo_bar++; console.log(foo_bar);',
+        [
+            "1:5 Identifier 'foo_bar' is not in camel case.",
+            "1:14 Identifier 'foo_bar' is not in camel case.",
+            "1:27 Identifier 'foo_bar' is not in camel case."
+        ]
+    ],
+    [
+        'camelcase',
+        'var foo_bar = 1; var foo_bar = 2;',
+        [
+            "1:5 Identifier 'foo_bar' is not in camel case."
+        ]
+    ],
+    [
+        'camelcase',
+        'function foo_bar(a_b, {c_d}, [e_f], ...g_h) { return a_b + c_d + e_f + g_h; }',
+        [
+            "1:10 Identifier 'foo_bar' is not in camel case.",
+            "1:18 Identifier 'a_b' is not in camel case.",
+            "1:24 Identifier 'c_d' is not in camel case.",
+            "1:31 Identifier 'e_f' is not in camel case.",
+            "1:40 Identifier 'g_h' is not in camel case.",
+            "1:54 Identifier 'a_b' is not in camel case.",
+            "1:60 Identifier 'c_d' is not in camel case.",
+            "1:66 Identifier 'e_f' is not in camel case.",
+            "1:72 Identifier 'g_h' is not in camel case."
+        ]
+    ],
+    [
+        'camelcase',
+        'const fn = function foo_bar() { return foo_bar; };',
+        [
+            "1:21 Identifier 'foo_bar' is not in camel case.",
+            "1:40 Identifier 'foo_bar' is not in camel case."
+        ]
+    ],
+    [
+        'camelcase',
+        'const fn = (a_b = 1) => a_b;',
+        [
+            "1:13 Identifier 'a_b' is not in camel case.",
+            "1:25 Identifier 'a_b' is not in camel case."
+        ]
+    ],
+    [
+        'camelcase',
+        'class Foo_bar { method() { return Foo_bar; } }',
+        [
+            "1:7 Identifier 'Foo_bar' is not in camel case.",
+            "1:35 Identifier 'Foo_bar' is not in camel case."
+        ]
+    ],
+    [
+        'camelcase',
+        'const X = class Foo_bar {};',
+        [
+            "1:17 Identifier 'Foo_bar' is not in camel case."
+        ]
+    ],
+    [
+        'camelcase',
+        'try { x(); } catch (err_x) { log(err_x); }',
+        [
+            "1:21 Identifier 'err_x' is not in camel case."
+        ]
+    ],
+    [
+        'camelcase',
+        "import foo_bar from 'x'; import {a_b} from 'y'; import {c_d as e_f} from 'z'; import * as g_h from 'w'; log(foo_" +
+            'bar, a_b, e_f, g_h);',
+        [
+            "1:8 Identifier 'foo_bar' is not in camel case.",
+            "1:34 Identifier 'a_b' is not in camel case.",
+            "1:64 Identifier 'e_f' is not in camel case.",
+            "1:91 Identifier 'g_h' is not in camel case."
+        ]
+    ],
+    [
+        'camelcase',
+        "import {c_d as e} from 'z'; log(e);",
+        []
+    ],
+    [
+        'camelcase',
+        'foo_bar(); new Foo_bar(); log(foo_bar); call(x, foo_bar); x = foo_bar; foo_bar.y = 1;',
+        [
+            "1:63 Identifier 'foo_bar' is not in camel case.",
+            "1:72 Identifier 'foo_bar' is not in camel case."
+        ]
+    ],
+    [
+        'camelcase',
+        'foo_bar = 1; ({a: foo_bar} = x); [foo_bar] = y;',
+        [
+            "1:1 Identifier 'foo_bar' is not in camel case.",
+            "1:19 Identifier 'foo_bar' is not in camel case.",
+            "1:35 Identifier 'foo_bar' is not in camel case."
+        ]
+    ],
+    [
+        'camelcase',
+        'function f(a = foo_bar, {b = foo_bar} = {}) {}',
+        []
+    ],
+    [
+        'camelcase',
+        'const a_b = 1; f(a_b); new F(a_b); function g(c = a_b) {}',
+        [
+            "1:7 Identifier 'a_b' is not in camel case."
+        ]
+    ],
+    [
+        'camelcase',
+        'const obj = {foo_bar: 1, [foo_baz]: 2, "foo_qux": 3, foo_m() {}, get foo_g() { return 1; }};',
+        [
+            "1:14 Identifier 'foo_bar' is not in camel case.",
+            "1:27 Identifier 'foo_baz' is not in camel case.",
+            "1:54 Identifier 'foo_m' is not in camel case.",
+            "1:70 Identifier 'foo_g' is not in camel case."
+        ]
+    ],
+    [
+        'camelcase',
+        'const {foo_bar} = obj; const {a_b: aB} = obj; const {cD: c_d} = obj; const {e_f = 1} = obj;',
+        [
+            "1:8 Identifier 'foo_bar' is not in camel case.",
+            "1:58 Identifier 'c_d' is not in camel case.",
+            "1:77 Identifier 'e_f' is not in camel case."
+        ]
+    ],
+    [
+        'camelcase',
+        'const obj = {foo_bar}; const obj2 = {a_b: a_b};',
+        [
+            "1:14 Identifier 'foo_bar' is not in camel case.",
+            "1:38 Identifier 'a_b' is not in camel case.",
+            "1:43 Identifier 'a_b' is not in camel case."
+        ]
+    ],
+    [
+        'camelcase',
+        'class A { foo_bar = 1; #priv_x = 2; foo_m() {} static foo_s() {} get #priv_g() { return this.#priv_x; } [foo_c]() {} }',
+        [
+            "1:11 Identifier 'foo_bar' is not in camel case.",
+            '1:24 #priv_x is not in camel case.',
+            "1:37 Identifier 'foo_m' is not in camel case.",
+            "1:55 Identifier 'foo_s' is not in camel case.",
+            '1:70 #priv_g is not in camel case.',
+            "1:106 Identifier 'foo_c' is not in camel case."
+        ]
+    ],
+    [
+        'camelcase',
+        'obj.foo_bar = 1; obj.foo_baz; obj.foo_qux(); obj["foo_x"] = 1; ({a: obj.foo_y} = x); [obj.foo_z] = y; [...obj.fo' +
+            'o_w] = y;',
+        [
+            "1:5 Identifier 'foo_bar' is not in camel case.",
+            "1:73 Identifier 'foo_y' is not in camel case.",
+            "1:91 Identifier 'foo_z' is not in camel case.",
+            "1:111 Identifier 'foo_w' is not in camel case."
+        ]
+    ],
+    [
+        'camelcase',
+        'obj.foo_bar += 1; obj.foo_bar++; for (obj.foo_x of y) {} function f(a = obj.foo_bar) {} ({[obj.foo_k]: v} = x);',
+        [
+            "1:5 Identifier 'foo_bar' is not in camel case."
+        ]
+    ],
+    [
+        'camelcase',
+        '[x = obj.foo_def] = y; ({a: obj.foo_bar} = {});',
+        [
+            "1:33 Identifier 'foo_bar' is not in camel case."
+        ]
+    ],
+    [
+        'camelcase',
+        "export {a_b} from 'x'; export {c as d_e} from 'y'; export * as f_g from 'z'; export * from 'w';",
+        [
+            "1:9 Identifier 'a_b' is not in camel case.",
+            "1:37 Identifier 'd_e' is not in camel case.",
+            "1:64 Identifier 'f_g' is not in camel case."
+        ]
+    ],
+    [
+        'camelcase',
+        "const a_b = 1; export {a_b}; export {a_b as c_d}; export {a_b as 'e_f'};",
+        [
+            "1:7 Identifier 'a_b' is not in camel case.",
+            "1:24 Identifier 'a_b' is not in camel case.",
+            "1:38 Identifier 'a_b' is not in camel case.",
+            "1:45 Identifier 'c_d' is not in camel case.",
+            "1:59 Identifier 'a_b' is not in camel case."
+        ]
+    ],
+    [
+        'camelcase',
+        'foo_bar: for (;;) { break foo_bar; } outer_x: while (x) { continue outer_x; } for (;;) { break; }',
+        [
+            "1:1 Identifier 'foo_bar' is not in camel case.",
+            "1:27 Identifier 'foo_bar' is not in camel case.",
+            "1:38 Identifier 'outer_x' is not in camel case.",
+            "1:68 Identifier 'outer_x' is not in camel case."
+        ]
+    ],
+    [
+        'camelcase',
+        'console.log(foo_bar_baz); window.foo_bar = 1; ALL_CAPS = 1;',
+        [
+            "1:34 Identifier 'foo_bar' is not in camel case."
+        ]
+    ],
+    [
+        'camelcase',
+        'const _ = 1; const __ = 2; const a__b = 3; const $_$ = 4;',
+        [
+            "1:34 Identifier 'a__b' is not in camel case."
+        ]
+    ],
+    [
+        'camelcase',
+        'function f() { const loc_var = 1; return () => loc_var; }',
+        [
+            "1:22 Identifier 'loc_var' is not in camel case.",
+            "1:48 Identifier 'loc_var' is not in camel case."
+        ]
+    ],
+    [
+        'camelcase',
+        'for (const k_v of x) {} for (let a_b in y) {} for (var c_d = 0; c_d < 1; c_d++) {}',
+        [
+            "1:12 Identifier 'k_v' is not in camel case.",
+            "1:34 Identifier 'a_b' is not in camel case.",
+            "1:56 Identifier 'c_d' is not in camel case.",
+            "1:65 Identifier 'c_d' is not in camel case.",
+            "1:74 Identifier 'c_d' is not in camel case."
+        ]
+    ],
+    [
+        'camelcase',
+        "import {x} from 'y' with {type_x: 'json'};",
+        []
+    ],
+    [
+        'camelcase',
+        'const {a: {b_c}} = obj; const [{d_e}] = arr;',
+        [
+            "1:12 Identifier 'b_c' is not in camel case.",
+            "1:33 Identifier 'd_e' is not in camel case."
+        ]
+    ],
+    [
+        'camelcase',
+        'label: { break label; }',
         []
     ],
     [
@@ -540,6 +1281,54 @@ const ruleTests = [
         ]
     ],
     [
+        'consistent-return',
+        'export function MurmurHash(x) { if (x) { return x; } }',
+        []
+    ],
+    [
+        'consistent-return',
+        'export function f(x) { if (!x) { return; } if (x) { return x; } }',
+        [
+            "1:53 Function 'f' expected no return value."
+        ]
+    ],
+    [
+        'consistent-return',
+        'export function f(x) { if (x) { return x; } }',
+        [
+            "1:17 Expected to return a value at the end of function 'f'."
+        ]
+    ],
+    [
+        'consistent-return',
+        'export const A = function Foo(x) { if (x) { return x; } };',
+        []
+    ],
+    [
+        'consistent-return',
+        'export class A extends B { constructor(x) { super(); if (x) { return x; } } }',
+        []
+    ],
+    [
+        'consistent-return',
+        'export class A { m(x) { if (x) { return x; } } }',
+        [
+            "1:18 Expected to return a value at the end of method 'm'."
+        ]
+    ],
+    [
+        'consistent-return',
+        'export const a = (x) => { if (x) { return x; } };',
+        [
+            '1:22 Expected to return a value at the end of arrow function.'
+        ]
+    ],
+    [
+        'consistent-return',
+        'export function \u00c9t(x) { if (x) { return x; } }',
+        []
+    ],
+    [
         'constructor-super',
         'export class A extends B { constructor() { } } class B {}',
         [
@@ -738,6 +1527,542 @@ const ruleTests = [
         'export class A extends B { constructor() { return; super(); } } class B {}',
         [
             "1:28 Expected to call 'super()'."
+        ]
+    ],
+    [
+        'constructor-super',
+        'export class A extends (undefined ||= B) { constructor() { super(); } }',
+        []
+    ],
+    [
+        'constructor-super',
+        'export class A extends (undefined ??= 1) { constructor() { super(); } }',
+        [
+            "1:60 Unexpected 'super()' because 'super' is not a constructor."
+        ]
+    ],
+    [
+        'constructor-super',
+        'export class A extends (a || b) { constructor() { super(); } }',
+        []
+    ],
+    [
+        'constructor-super',
+        'export class A extends (a && 1) { constructor() { super(); } }',
+        [
+            "1:51 Unexpected 'super()' because 'super' is not a constructor."
+        ]
+    ],
+    [
+        'constructor-super',
+        'export class A extends (a ?? 1) { constructor() { super(); } }',
+        []
+    ],
+    [
+        'constructor-super',
+        'export class A extends (1 || b) { constructor() { super(); } }',
+        []
+    ],
+    [
+        'constructor-super',
+        'export class A extends (a ? b : 1) { constructor() { super(); } }',
+        []
+    ],
+    [
+        'constructor-super',
+        'export class A extends (a ??= 1) { constructor() { super(); } }',
+        []
+    ],
+    [
+        'constructor-super',
+        'export class A extends (a &&= B) { constructor() { super(); } }',
+        []
+    ],
+    [
+        'constructor-super',
+        'export class A extends (a, B) { constructor() { super(); } }',
+        []
+    ],
+    [
+        'constructor-super',
+        'export class A extends 5 { constructor() { super(); } }',
+        [
+            "1:44 Unexpected 'super()' because 'super' is not a constructor."
+        ]
+    ],
+    [
+        'constructor-super',
+        'export class A extends null { constructor() { super(); } }',
+        [
+            "1:47 Unexpected 'super()' because 'super' is not a constructor."
+        ]
+    ],
+    [
+        'constructor-super',
+        'export class A extends null { constructor() {} }',
+        [
+            "1:31 Expected to call 'super()'."
+        ]
+    ],
+    [
+        'constructor-super',
+        'export class A extends (a, null) { constructor() { super(); } }',
+        [
+            "1:52 Unexpected 'super()' because 'super' is not a constructor."
+        ]
+    ],
+    [
+        'constructor-super',
+        'export class A extends (a && B) { constructor() { super(); } }',
+        []
+    ],
+    [
+        'constructor-super',
+        'export class A extends (a || null) { constructor() { super(); } }',
+        []
+    ],
+    [
+        'constructor-super',
+        'export class A extends (a ? null : 1) { constructor() { super(); } }',
+        [
+            "1:57 Unexpected 'super()' because 'super' is not a constructor."
+        ]
+    ],
+    [
+        'constructor-super',
+        'export class A extends (a = 1) { constructor() { super(); } }',
+        [
+            "1:50 Unexpected 'super()' because 'super' is not a constructor."
+        ]
+    ],
+    [
+        'constructor-super',
+        'export class A extends (a ||= 1) { constructor() { super(); } }',
+        []
+    ],
+    [
+        'constructor-super',
+        'export class A extends (a += 1) { constructor() { super(); } }',
+        [
+            "1:51 Unexpected 'super()' because 'super' is not a constructor."
+        ]
+    ],
+    [
+        'constructor-super',
+        'export class A extends undefined { constructor() { super(); super(); } }',
+        [
+            "1:52 Unexpected 'super()' because 'super' is not a constructor.",
+            "1:61 Unexpected duplicate 'super()'."
+        ]
+    ],
+    [
+        'constructor-super',
+        'export class A extends `x` { constructor() { super(); } }',
+        [
+            "1:46 Unexpected 'super()' because 'super' is not a constructor."
+        ]
+    ],
+    [
+        'constructor-super',
+        'export function f() { return class extends new.target { constructor() { super(); } }; }',
+        []
+    ],
+    [
+        'constructor-super',
+        'export class A extends null { constructor() { return {}; } }',
+        []
+    ],
+    [
+        'constructor-super',
+        'export class A extends B.c { constructor() { super(); } }',
+        []
+    ],
+    [
+        'constructor-super',
+        'export class A extends f() { constructor() { super(); } }',
+        []
+    ],
+    [
+        'constructor-super',
+        'export class A extends class {} { constructor() { super(); } }',
+        []
+    ],
+    [
+        'constructor-super',
+        'export class A extends function () {} { constructor() { super(); } }',
+        []
+    ],
+    [
+        'constructor-super',
+        'export class A extends this { constructor() { super(); } }',
+        []
+    ],
+    [
+        'constructor-super',
+        'export class A extends new B() { constructor() { super(); } }',
+        []
+    ],
+    [
+        'constructor-super',
+        'export class A extends a?.b { constructor() { super(); } }',
+        []
+    ],
+    [
+        'constructor-super',
+        'export function* g() { yield class extends (yield) { constructor() { super(); } }; }',
+        []
+    ],
+    [
+        'constructor-super',
+        'export class A extends tag`x` { constructor() { super(); } }',
+        []
+    ],
+    [
+        'constructor-super',
+        'export class A extends B { constructor() { super(); } }',
+        []
+    ],
+    [
+        'curly',
+        'if (a) b();',
+        [
+            "1:8 Expected { after 'if' condition."
+        ]
+    ],
+    [
+        'curly',
+        'if (a) { b(); }',
+        []
+    ],
+    [
+        'curly',
+        'if (a) b(); else c();',
+        [
+            "1:8 Expected { after 'if' condition.",
+            "1:18 Expected { after 'else'."
+        ]
+    ],
+    [
+        'curly',
+        'if (a) { b(); } else c();',
+        [
+            "1:22 Expected { after 'else'."
+        ]
+    ],
+    [
+        'curly',
+        'if (a) b(); else { c(); }',
+        [
+            "1:8 Expected { after 'if' condition."
+        ]
+    ],
+    [
+        'curly',
+        'if (a) b(); else if (c) d(); else e();',
+        [
+            "1:8 Expected { after 'if' condition.",
+            "1:25 Expected { after 'if' condition.",
+            "1:35 Expected { after 'else'."
+        ]
+    ],
+    [
+        'curly',
+        'if (a) { b(); } else if (c) { d(); } else { e(); }',
+        []
+    ],
+    [
+        'curly',
+        'if (a) {} else if (b) c();',
+        [
+            "1:23 Expected { after 'if' condition."
+        ]
+    ],
+    [
+        'curly',
+        'if (a);',
+        [
+            "1:7 Expected { after 'if' condition."
+        ]
+    ],
+    [
+        'curly',
+        'if (a)\n    b();\nelse\n    c();',
+        [
+            "2:5 Expected { after 'if' condition.",
+            "4:5 Expected { after 'else'."
+        ]
+    ],
+    [
+        'curly',
+        'while (a) b();',
+        [
+            "1:11 Expected { after 'while' condition."
+        ]
+    ],
+    [
+        'curly',
+        'while (a) { b(); }',
+        []
+    ],
+    [
+        'curly',
+        'while (a);',
+        [
+            "1:10 Expected { after 'while' condition."
+        ]
+    ],
+    [
+        'curly',
+        'do b(); while (a);',
+        [
+            "1:4 Expected { after 'do'."
+        ]
+    ],
+    [
+        'curly',
+        'do { b(); } while (a);',
+        []
+    ],
+    [
+        'curly',
+        'for (;;) b();',
+        [
+            "1:10 Expected { after 'for' condition."
+        ]
+    ],
+    [
+        'curly',
+        'for (let i = 0; i < n; i++) { b(); }',
+        []
+    ],
+    [
+        'curly',
+        'for (const k in o) b(k);',
+        [
+            "1:20 Expected { after 'for-in'."
+        ]
+    ],
+    [
+        'curly',
+        'for (const k in o) { b(k); }',
+        []
+    ],
+    [
+        'curly',
+        'for (const v of o) b(v);',
+        [
+            "1:20 Expected { after 'for-of'."
+        ]
+    ],
+    [
+        'curly',
+        'for (const v of o) { b(v); }',
+        []
+    ],
+    [
+        'curly',
+        'for await (const v of o) b(v);',
+        [
+            "1:26 Expected { after 'for-of'."
+        ]
+    ],
+    [
+        'curly',
+        'if (a) if (b) c(); else d();',
+        [
+            "1:8 Expected { after 'if' condition.",
+            "1:15 Expected { after 'if' condition.",
+            "1:25 Expected { after 'else'."
+        ]
+    ],
+    [
+        'curly',
+        'if (a) { if (b) c(); }',
+        [
+            "1:17 Expected { after 'if' condition."
+        ]
+    ],
+    [
+        'curly',
+        'function f() { if (a) return; while (b) x++; }',
+        [
+            "1:23 Expected { after 'if' condition.",
+            "1:41 Expected { after 'while' condition."
+        ]
+    ],
+    [
+        'curly',
+        'label: for (;;) continue label;',
+        [
+            "1:17 Expected { after 'for' condition."
+        ]
+    ],
+    [
+        'curly',
+        'if (a) b() /* c */;',
+        [
+            "1:8 Expected { after 'if' condition."
+        ]
+    ],
+    [
+        'default-case-last',
+        'switch (a) { case 1: break; default: break; }',
+        []
+    ],
+    [
+        'default-case-last',
+        'switch (a) { default: break; case 1: break; }',
+        [
+            '1:14 Default clause should be the last clause.'
+        ]
+    ],
+    [
+        'default-case-last',
+        'switch (a) { case 1: default: case 2: }',
+        [
+            '1:22 Default clause should be the last clause.'
+        ]
+    ],
+    [
+        'default-case-last',
+        'switch (a) { case 1: break; }',
+        []
+    ],
+    [
+        'default-case-last',
+        'switch (a) {}',
+        []
+    ],
+    [
+        'default-case-last',
+        'switch (a) { default: }',
+        []
+    ],
+    [
+        'default-case-last',
+        'switch (a) {\n    default:\n        b();\n    case 1:\n        c();\n}',
+        [
+            '2:5 Default clause should be the last clause.'
+        ]
+    ],
+    [
+        'default-case-last',
+        'switch (a) { case 1: switch (b) { default: case 2: } default: }',
+        [
+            '1:35 Default clause should be the last clause.'
+        ]
+    ],
+    [
+        'default-case-last',
+        'switch (a) { default: switch (b) { case 2: default: } case 1: }',
+        [
+            '1:14 Default clause should be the last clause.'
+        ]
+    ],
+    [
+        'default-param-last',
+        'function f(a = 1, b) {}',
+        [
+            '1:12 Default parameters should be last.'
+        ]
+    ],
+    [
+        'default-param-last',
+        'function f(a, b = 1) {}',
+        []
+    ],
+    [
+        'default-param-last',
+        'function f(a = 1, b = 2) {}',
+        []
+    ],
+    [
+        'default-param-last',
+        'function f(a = 1, b = 2, c) {}',
+        [
+            '1:12 Default parameters should be last.',
+            '1:19 Default parameters should be last.'
+        ]
+    ],
+    [
+        'default-param-last',
+        'function f(a = 1, b, c = 2) {}',
+        [
+            '1:12 Default parameters should be last.'
+        ]
+    ],
+    [
+        'default-param-last',
+        'function f(a = 1, ...rest) {}',
+        []
+    ],
+    [
+        'default-param-last',
+        'function f(a, b = 1, ...rest) {}',
+        []
+    ],
+    [
+        'default-param-last',
+        'function f() {}',
+        []
+    ],
+    [
+        'default-param-last',
+        'function f(a) {}',
+        []
+    ],
+    [
+        'default-param-last',
+        'const f = function (a = 1, b) {};',
+        [
+            '1:21 Default parameters should be last.'
+        ]
+    ],
+    [
+        'default-param-last',
+        'const f = (a = 1, b) => a + b;',
+        [
+            '1:12 Default parameters should be last.'
+        ]
+    ],
+    [
+        'default-param-last',
+        'const f = ([a] = [], {b}) => a + b;',
+        [
+            '1:12 Default parameters should be last.'
+        ]
+    ],
+    [
+        'default-param-last',
+        'const f = ([a] = [], {b} = {}) => a + b;',
+        []
+    ],
+    [
+        'default-param-last',
+        'class A { m(a = 1, b) {} }',
+        [
+            '1:13 Default parameters should be last.'
+        ]
+    ],
+    [
+        'default-param-last',
+        'const o = {m(a = 1, b) {}, n(a, b = 2) {}};',
+        [
+            '1:14 Default parameters should be last.'
+        ]
+    ],
+    [
+        'default-param-last',
+        'function f(a = 1, [b]) {}',
+        [
+            '1:12 Default parameters should be last.'
+        ]
+    ],
+    [
+        'default-param-last',
+        'function f(a = 1, b = 2, ...c) { return (d = 1, e) => d + e; }',
+        [
+            '1:42 Default parameters should be last.'
         ]
     ],
     [
@@ -1007,6 +2332,301 @@ const ruleTests = [
         ]
     ],
     [
+        'func-name-matching',
+        'const foo = function bar() {};',
+        [
+            '1:7 Function name `bar` should match variable name `foo`.'
+        ]
+    ],
+    [
+        'func-name-matching',
+        'const foo = function foo() {};',
+        []
+    ],
+    [
+        'func-name-matching',
+        'const foo = function() {};',
+        []
+    ],
+    [
+        'func-name-matching',
+        'const foo = () => {};',
+        []
+    ],
+    [
+        'func-name-matching',
+        'const {foo} = function bar() {};',
+        []
+    ],
+    [
+        'func-name-matching',
+        'let foo; foo = function bar() {};',
+        [
+            '1:10 Function name `bar` should match variable name `foo`.'
+        ]
+    ],
+    [
+        'func-name-matching',
+        'let foo; foo = function foo() {};',
+        []
+    ],
+    [
+        'func-name-matching',
+        'obj.foo = function bar() {};',
+        [
+            '1:1 Function name `bar` should match property name `foo`.'
+        ]
+    ],
+    [
+        'func-name-matching',
+        'obj.foo = function foo() {};',
+        []
+    ],
+    [
+        'func-name-matching',
+        'obj["foo"] = function bar() {};',
+        [
+            '1:1 Function name `bar` should match property name `foo`.'
+        ]
+    ],
+    [
+        'func-name-matching',
+        'obj["foo bar"] = function bar() {};',
+        []
+    ],
+    [
+        'func-name-matching',
+        'obj[1] = function bar() {};',
+        []
+    ],
+    [
+        'func-name-matching',
+        'obj[foo] = function bar() {};',
+        []
+    ],
+    [
+        'func-name-matching',
+        'obj[`foo`] = function bar() {};',
+        []
+    ],
+    [
+        'func-name-matching',
+        'obj.class = function bar() {};',
+        []
+    ],
+    [
+        'func-name-matching',
+        'obj.yield = function bar() {};',
+        [
+            '1:1 Function name `bar` should match property name `yield`.'
+        ]
+    ],
+    [
+        'func-name-matching',
+        'obj["yield"] = function bar() {};',
+        [
+            '1:1 Function name `bar` should match property name `yield`.'
+        ]
+    ],
+    [
+        'func-name-matching',
+        'obj["let"] = function bar() {};',
+        [
+            '1:1 Function name `bar` should match property name `let`.'
+        ]
+    ],
+    [
+        'func-name-matching',
+        'obj["\u00fcn\u00ef"] = function bar() {};',
+        [
+            '1:1 Function name `bar` should match property name `\u00fcn\u00ef`.'
+        ]
+    ],
+    [
+        'func-name-matching',
+        'obj["\u{1d465}"] = function bar() {};',
+        []
+    ],
+    [
+        'func-name-matching',
+        'obj.\u{1d465} = function bar() {};',
+        []
+    ],
+    [
+        'func-name-matching',
+        'obj["\u2118"] = function bar() {};',
+        []
+    ],
+    [
+        'func-name-matching',
+        'obj[null] = function bar() {};',
+        []
+    ],
+    [
+        'func-name-matching',
+        'module.exports = function bar() {};',
+        []
+    ],
+    [
+        'func-name-matching',
+        'module["exports"] = function bar() {};',
+        []
+    ],
+    [
+        'func-name-matching',
+        'module.foo = function bar() {};',
+        [
+            '1:1 Function name `bar` should match property name `foo`.'
+        ]
+    ],
+    [
+        'func-name-matching',
+        'other.exports = function bar() {};',
+        [
+            '1:1 Function name `bar` should match property name `exports`.'
+        ]
+    ],
+    [
+        'func-name-matching',
+        'obj.foo = function() {};',
+        []
+    ],
+    [
+        'func-name-matching',
+        'obj.foo += function bar() {};',
+        [
+            '1:1 Function name `bar` should match property name `foo`.'
+        ]
+    ],
+    [
+        'func-name-matching',
+        '[a] = function bar() {};',
+        []
+    ],
+    [
+        'func-name-matching',
+        'class A { #x; m() { this.#x = function bar() {}; } }',
+        []
+    ],
+    [
+        'func-name-matching',
+        'const o = {foo: function bar() {}};',
+        [
+            '1:12 Function name `bar` should match property name `foo`.'
+        ]
+    ],
+    [
+        'func-name-matching',
+        'const o = {foo: function foo() {}};',
+        []
+    ],
+    [
+        'func-name-matching',
+        'const o = {"foo": function bar() {}};',
+        [
+            '1:12 Function name `bar` should match property name `foo`.'
+        ]
+    ],
+    [
+        'func-name-matching',
+        'const o = {"foo-bar": function bar() {}};',
+        []
+    ],
+    [
+        'func-name-matching',
+        'const o = {"yield": function bar() {}};',
+        []
+    ],
+    [
+        'func-name-matching',
+        'const o = {"let": function bar() {}};',
+        [
+            '1:12 Function name `bar` should match property name `let`.'
+        ]
+    ],
+    [
+        'func-name-matching',
+        'const o = {"\u{1d465}": function bar() {}};',
+        [
+            '1:12 Function name `bar` should match property name `\u{1d465}`.'
+        ]
+    ],
+    [
+        'func-name-matching',
+        'const o = {"\u2118": function bar() {}};',
+        [
+            '1:12 Function name `bar` should match property name `\u2118`.'
+        ]
+    ],
+    [
+        'func-name-matching',
+        'const o = {[foo]: function bar() {}};',
+        []
+    ],
+    [
+        'func-name-matching',
+        'const o = {["foo"]: function bar() {}};',
+        [
+            '1:12 Function name `bar` should match property name `foo`.'
+        ]
+    ],
+    [
+        'func-name-matching',
+        'const o = {1: function bar() {}};',
+        []
+    ],
+    [
+        'func-name-matching',
+        'const o = {foo() {}};',
+        []
+    ],
+    [
+        'func-name-matching',
+        'const o = {foo: function() {}};',
+        []
+    ],
+    [
+        'func-name-matching',
+        'const {foo = function bar() {}} = o;',
+        []
+    ],
+    [
+        'func-name-matching',
+        'class A { foo = function bar() {}; }',
+        [
+            '1:11 Function name `bar` should match property name `foo`.'
+        ]
+    ],
+    [
+        'func-name-matching',
+        'class A { foo = function foo() {}; }',
+        []
+    ],
+    [
+        'func-name-matching',
+        'class A { #foo = function bar() {}; }',
+        []
+    ],
+    [
+        'func-name-matching',
+        'class A { foo; }',
+        []
+    ],
+    [
+        'func-name-matching',
+        'class A { "foo" = function bar() {}; }',
+        [
+            '1:11 Function name `bar` should match property name `foo`.'
+        ]
+    ],
+    [
+        'func-name-matching',
+        'class A { static foo = function bar() {}; }',
+        [
+            '1:11 Function name `bar` should match property name `foo`.'
+        ]
+    ],
+    [
         'func-style',
         'const f = function () {};',
         [
@@ -1210,6 +2830,575 @@ const ruleTests = [
         ]
     ],
     [
+        'grouped-accessor-pairs',
+        'const obj = {get a() { return 1; }, b: 1, set a(value) {}};',
+        [
+            "1:43 Accessor pair getter 'a' and setter 'a' should be grouped."
+        ]
+    ],
+    [
+        'grouped-accessor-pairs',
+        'const obj = {get a() { return 1; }, set a(value) {}};',
+        []
+    ],
+    [
+        'grouped-accessor-pairs',
+        'const obj = {set a(value) {}, get a() { return 1; }};',
+        []
+    ],
+    [
+        'grouped-accessor-pairs',
+        'const obj = {set a(value) {}, b, c, get a() { return 1; }};',
+        [
+            "1:37 Accessor pair setter 'a' and getter 'a' should be grouped."
+        ]
+    ],
+    [
+        'grouped-accessor-pairs',
+        'const obj = {get a() { return 1; }, b: 1, get a() { return 2; }, set a(value) {}};',
+        []
+    ],
+    [
+        'grouped-accessor-pairs',
+        "const obj = {get 'a'() { return 1; }, b: 1, set a(value) {}};",
+        [
+            "1:45 Accessor pair getter 'a' and setter 'a' should be grouped."
+        ]
+    ],
+    [
+        'grouped-accessor-pairs',
+        'const obj = {get [a]() { return 1; }, b: 1, set [a](value) {}};',
+        [
+            '1:45 Accessor pair getter and setter should be grouped.'
+        ]
+    ],
+    [
+        'grouped-accessor-pairs',
+        'const obj = {get [a]() { return 1; }, b: 1, set [b](value) {}};',
+        []
+    ],
+    [
+        'grouped-accessor-pairs',
+        'const obj = {get [`a`]() { return 1; }, b: 1, set a(value) {}};',
+        [
+            "1:47 Accessor pair getter 'a' and setter 'a' should be grouped."
+        ]
+    ],
+    [
+        'grouped-accessor-pairs',
+        'const obj = {get [1]() { return 1; }, b: 1, set 1(value) {}};',
+        [
+            "1:45 Accessor pair getter '1' and setter '1' should be grouped."
+        ]
+    ],
+    [
+        'grouped-accessor-pairs',
+        'class A { get a() { return 1; } b() {} set a(value) {} }',
+        [
+            "1:40 Accessor pair getter 'a' and setter 'a' should be grouped."
+        ]
+    ],
+    [
+        'grouped-accessor-pairs',
+        'class A { get a() { return 1; } static set a(value) {} set a(value) {} }',
+        [
+            "1:56 Accessor pair getter 'a' and setter 'a' should be grouped."
+        ]
+    ],
+    [
+        'grouped-accessor-pairs',
+        'class A { static get a() { return 1; } b() {} static set a(value) {} }',
+        [
+            "1:47 Accessor pair static getter 'a' and static setter 'a' should be grouped."
+        ]
+    ],
+    [
+        'grouped-accessor-pairs',
+        'class A { get #a() { return 1; } b() {} set #a(value) {} }',
+        [
+            '1:41 Accessor pair private getter #a and private setter #a should be grouped.'
+        ]
+    ],
+    [
+        'grouped-accessor-pairs',
+        'class A { get #a() { return 1; } b = 1; set a(value) {} }',
+        []
+    ],
+    [
+        'grouped-accessor-pairs',
+        'class A { static get [Symbol.iterator]() { return 1; } static {} static set [Symbol.iterator](value) {} }',
+        [
+            '1:66 Accessor pair static getter and static setter should be grouped.'
+        ]
+    ],
+    [
+        'grouped-accessor-pairs',
+        'const B = class { get a() { return 1; } static b = 1; set a(value) {} };',
+        [
+            "1:55 Accessor pair getter 'a' and setter 'a' should be grouped."
+        ]
+    ],
+    [
+        'grouped-accessor-pairs',
+        'const obj = {get a() { return 1; }, ...b, set a(value) {}};',
+        [
+            "1:43 Accessor pair getter 'a' and setter 'a' should be grouped."
+        ]
+    ],
+    [
+        'grouped-accessor-pairs',
+        'const obj = {async a() {}, b, a() {}};',
+        []
+    ],
+    [
+        'grouped-accessor-pairs',
+        'const obj = {get [f(a,)]() { return 1; }, b, set [f(a)](v) {}};',
+        []
+    ],
+    [
+        'grouped-accessor-pairs',
+        'const obj = {get [(a)]() { return 1; }, b, set [a](v) {}};',
+        [
+            '1:44 Accessor pair getter and setter should be grouped.'
+        ]
+    ],
+    [
+        'grouped-accessor-pairs',
+        'const obj = {get [(a).b]() { return 1; }, b, set [a.b](v) {}};',
+        []
+    ],
+    [
+        'grouped-accessor-pairs',
+        'const obj = {get [a /* x */ .b]() { return 1; }, b, set [a . b](v) {}};',
+        [
+            '1:53 Accessor pair getter and setter should be grouped.'
+        ]
+    ],
+    [
+        'grouped-accessor-pairs',
+        'const obj = {get [typeof a]() { return 1; }, b, set [typeofa](v) {}};',
+        []
+    ],
+    [
+        'grouped-accessor-pairs',
+        'const obj = {get [/* x */ a]() { return 1; }, b, set [a /* y */](v) {}}; // z',
+        [
+            '1:50 Accessor pair getter and setter should be grouped.'
+        ]
+    ],
+    [
+        'id-length',
+        'const x = 1;',
+        [
+            "1:7 Identifier name 'x' is too short (< 2)."
+        ]
+    ],
+    [
+        'id-length',
+        'const xy = 1; let $ = 2; var _ = 3;',
+        [
+            "1:19 Identifier name '$' is too short (< 2).",
+            "1:30 Identifier name '_' is too short (< 2)."
+        ]
+    ],
+    [
+        'id-length',
+        'let a, b = 1;',
+        [
+            "1:5 Identifier name 'a' is too short (< 2).",
+            "1:8 Identifier name 'b' is too short (< 2)."
+        ]
+    ],
+    [
+        'id-length',
+        'function f(a, b) { return a + b; }',
+        [
+            "1:10 Identifier name 'f' is too short (< 2).",
+            "1:12 Identifier name 'a' is too short (< 2).",
+            "1:15 Identifier name 'b' is too short (< 2)."
+        ]
+    ],
+    [
+        'id-length',
+        'const fn = function g(a) { return a; };',
+        [
+            "1:21 Identifier name 'g' is too short (< 2).",
+            "1:23 Identifier name 'a' is too short (< 2)."
+        ]
+    ],
+    [
+        'id-length',
+        'const fn = (a) => a;',
+        [
+            "1:13 Identifier name 'a' is too short (< 2).",
+            "1:19 Identifier name 'a' is too short (< 2)."
+        ]
+    ],
+    [
+        'id-length',
+        'const fn = (ab) => x;',
+        [
+            "1:20 Identifier name 'x' is too short (< 2)."
+        ]
+    ],
+    [
+        'id-length',
+        'class A extends B {}',
+        [
+            "1:7 Identifier name 'A' is too short (< 2).",
+            "1:17 Identifier name 'B' is too short (< 2)."
+        ]
+    ],
+    [
+        'id-length',
+        'const C = class D extends E {};',
+        [
+            "1:7 Identifier name 'C' is too short (< 2)."
+        ]
+    ],
+    [
+        'id-length',
+        'class Ab { m() {} n = 1; #p = 2; o = y; [k]() {} static s() {} get #q() { return this.#p; } }',
+        [
+            "1:12 Identifier name 'm' is too short (< 2).",
+            "1:19 Identifier name 'n' is too short (< 2).",
+            "1:26 Identifier name '#p' is too short (< 2).",
+            "1:34 Identifier name 'o' is too short (< 2).",
+            "1:38 Identifier name 'y' is too short (< 2).",
+            "1:42 Identifier name 'k' is too short (< 2).",
+            "1:57 Identifier name 's' is too short (< 2).",
+            "1:68 Identifier name '#q' is too short (< 2)."
+        ]
+    ],
+    [
+        'id-length',
+        'try { f(); } catch (e) { g(e); }',
+        [
+            "1:21 Identifier name 'e' is too short (< 2)."
+        ]
+    ],
+    [
+        'id-length',
+        'const {a, b: c, d: dd, ee: f, g = 1, h: i = 2, ...j} = obj;',
+        [
+            "1:8 Identifier name 'a' is too short (< 2).",
+            "1:14 Identifier name 'c' is too short (< 2).",
+            "1:28 Identifier name 'f' is too short (< 2).",
+            "1:31 Identifier name 'g' is too short (< 2).",
+            "1:41 Identifier name 'i' is too short (< 2).",
+            "1:51 Identifier name 'j' is too short (< 2)."
+        ]
+    ],
+    [
+        'id-length',
+        'const [a, , b = 1, ...c] = arr;',
+        [
+            "1:8 Identifier name 'a' is too short (< 2).",
+            "1:13 Identifier name 'b' is too short (< 2).",
+            "1:23 Identifier name 'c' is too short (< 2)."
+        ]
+    ],
+    [
+        'id-length',
+        '({a, b: c} = obj); [d, e] = arr;',
+        [
+            "1:3 Identifier name 'a' is too short (< 2).",
+            "1:9 Identifier name 'c' is too short (< 2).",
+            "1:21 Identifier name 'd' is too short (< 2).",
+            "1:24 Identifier name 'e' is too short (< 2)."
+        ]
+    ],
+    [
+        'id-length',
+        'const {"a": b, [c]: d, 1: e} = obj;',
+        [
+            "1:13 Identifier name 'b' is too short (< 2).",
+            "1:21 Identifier name 'd' is too short (< 2).",
+            "1:27 Identifier name 'e' is too short (< 2)."
+        ]
+    ],
+    [
+        'id-length',
+        'x = 1; x.y = 1; this.z = 1; a.b.c = 1; a[b] = 1; x.y += 1; x++;',
+        [
+            "1:8 Identifier name 'x' is too short (< 2).",
+            "1:10 Identifier name 'y' is too short (< 2).",
+            "1:22 Identifier name 'z' is too short (< 2).",
+            "1:33 Identifier name 'c' is too short (< 2).",
+            "1:50 Identifier name 'x' is too short (< 2).",
+            "1:52 Identifier name 'y' is too short (< 2)."
+        ]
+    ],
+    [
+        'id-length',
+        '({a: x.y, b: z.w} = obj); [x.y] = arr; for ({a: x.y} of arr) {}',
+        [
+            "1:6 Identifier name 'x' is too short (< 2).",
+            "1:8 Identifier name 'y' is too short (< 2).",
+            "1:14 Identifier name 'z' is too short (< 2).",
+            "1:16 Identifier name 'w' is too short (< 2).",
+            "1:49 Identifier name 'x' is too short (< 2).",
+            "1:51 Identifier name 'y' is too short (< 2)."
+        ]
+    ],
+    [
+        'id-length',
+        '[x.y = 1] = arr; ({a: x.y = 1} = obj); ({...x.y} = obj);',
+        []
+    ],
+    [
+        'id-length',
+        'const obj = {a: 1, b, c() {}, [d]: 2, e: e, f: g, "h": 3, get i() { return 1; }};',
+        [
+            "1:14 Identifier name 'a' is too short (< 2).",
+            "1:20 Identifier name 'b' is too short (< 2).",
+            "1:23 Identifier name 'c' is too short (< 2).",
+            "1:39 Identifier name 'e' is too short (< 2).",
+            "1:42 Identifier name 'e' is too short (< 2).",
+            "1:45 Identifier name 'f' is too short (< 2).",
+            "1:63 Identifier name 'i' is too short (< 2)."
+        ]
+    ],
+    [
+        'id-length',
+        "import a from 'x'; import * as b from 'y'; import {c} from 'z'; import {dd as e} from 'w'; import {f as f} from 'v';",
+        [
+            "1:8 Identifier name 'a' is too short (< 2).",
+            "1:32 Identifier name 'b' is too short (< 2).",
+            "1:79 Identifier name 'e' is too short (< 2)."
+        ]
+    ],
+    [
+        'id-length',
+        "import {'g' as h} from 'u';",
+        [
+            "1:16 Identifier name 'h' is too short (< 2)."
+        ]
+    ],
+    [
+        'id-length',
+        "export {a as b} from 'x'; const a = 1; export {a};",
+        [
+            "1:33 Identifier name 'a' is too short (< 2)."
+        ]
+    ],
+    [
+        'id-length',
+        'a: for (;;) { break a; }',
+        []
+    ],
+    [
+        'id-length',
+        `f(a, b); new C(d); x.y(); x.y; \`\${a}\`; o[k];`,
+        []
+    ],
+    [
+        'id-length',
+        'function f(...a) {} const g = (a = 1) => a;',
+        [
+            "1:10 Identifier name 'f' is too short (< 2).",
+            "1:15 Identifier name 'a' is too short (< 2).",
+            "1:27 Identifier name 'g' is too short (< 2).",
+            "1:32 Identifier name 'a' is too short (< 2).",
+            "1:42 Identifier name 'a' is too short (< 2)."
+        ]
+    ],
+    [
+        'id-length',
+        'const \u{1d465} = 1; const \u{1d465}\u{1d466} = 2; const e\u0301 = 3;',
+        [
+            "1:7 Identifier name '\u{1d465}' is too short (< 2).",
+            "1:37 Identifier name 'e\u0301' is too short (< 2)."
+        ]
+    ],
+    [
+        'id-length',
+        'const caf\u00e9 = 1; const \u00e9 = 2;',
+        [
+            "1:23 Identifier name '\u00e9' is too short (< 2)."
+        ]
+    ],
+    [
+        'id-length',
+        'class A { #a; static #b = 1; m() { return #a in this; } }',
+        [
+            "1:7 Identifier name 'A' is too short (< 2).",
+            "1:11 Identifier name '#a' is too short (< 2).",
+            "1:22 Identifier name '#b' is too short (< 2).",
+            "1:30 Identifier name 'm' is too short (< 2)."
+        ]
+    ],
+    [
+        'id-length',
+        'for (const k of x) {} for (let i = 0; i < 1; i++) {}',
+        [
+            "1:12 Identifier name 'k' is too short (< 2).",
+            "1:32 Identifier name 'i' is too short (< 2)."
+        ]
+    ],
+    [
+        'id-length',
+        'label: { const ab = { cd: 1 }; }',
+        []
+    ],
+    [
+        'logical-assignment-operators',
+        'a = a || b;',
+        [
+            '1:1 Assignment (=) can be replaced with operator assignment (||=).'
+        ]
+    ],
+    [
+        'logical-assignment-operators',
+        'a = a && b;',
+        [
+            '1:1 Assignment (=) can be replaced with operator assignment (&&=).'
+        ]
+    ],
+    [
+        'logical-assignment-operators',
+        'a = a ?? b;',
+        [
+            '1:1 Assignment (=) can be replaced with operator assignment (??=).'
+        ]
+    ],
+    [
+        'logical-assignment-operators',
+        'a = b || a;',
+        []
+    ],
+    [
+        'logical-assignment-operators',
+        'a = a || b || c;',
+        [
+            '1:1 Assignment (=) can be replaced with operator assignment (||=).'
+        ]
+    ],
+    [
+        'logical-assignment-operators',
+        'a = (a || b) || c;',
+        []
+    ],
+    [
+        'logical-assignment-operators',
+        'a = a || b && c;',
+        [
+            '1:1 Assignment (=) can be replaced with operator assignment (||=).'
+        ]
+    ],
+    [
+        'logical-assignment-operators',
+        'a.b = a.b || c;',
+        [
+            '1:1 Assignment (=) can be replaced with operator assignment (||=).'
+        ]
+    ],
+    [
+        'logical-assignment-operators',
+        'a.b = a["b"] || c;',
+        [
+            '1:1 Assignment (=) can be replaced with operator assignment (||=).'
+        ]
+    ],
+    [
+        'logical-assignment-operators',
+        'a[0] = a[0] ?? c;',
+        [
+            '1:1 Assignment (=) can be replaced with operator assignment (??=).'
+        ]
+    ],
+    [
+        'logical-assignment-operators',
+        'a[i] = a[j] || c;',
+        []
+    ],
+    [
+        'logical-assignment-operators',
+        'a.b = a?.b || c;',
+        [
+            '1:1 Assignment (=) can be replaced with operator assignment (||=).'
+        ]
+    ],
+    [
+        'logical-assignment-operators',
+        'this.x = this.x || 1;',
+        [
+            '1:1 Assignment (=) can be replaced with operator assignment (||=).'
+        ]
+    ],
+    [
+        'logical-assignment-operators',
+        'a += a || b;',
+        []
+    ],
+    [
+        'logical-assignment-operators',
+        'a = a + b;',
+        []
+    ],
+    [
+        'logical-assignment-operators',
+        'a || (a = b);',
+        [
+            '1:1 Logical expression can be replaced with an assignment (||=).'
+        ]
+    ],
+    [
+        'logical-assignment-operators',
+        'a && (a = b);',
+        [
+            '1:1 Logical expression can be replaced with an assignment (&&=).'
+        ]
+    ],
+    [
+        'logical-assignment-operators',
+        'a ?? (a = b);',
+        [
+            '1:1 Logical expression can be replaced with an assignment (??=).'
+        ]
+    ],
+    [
+        'logical-assignment-operators',
+        'a.b || (a.b = c);',
+        [
+            '1:1 Logical expression can be replaced with an assignment (||=).'
+        ]
+    ],
+    [
+        'logical-assignment-operators',
+        'a || (b = c);',
+        []
+    ],
+    [
+        'logical-assignment-operators',
+        'a || (a += b);',
+        []
+    ],
+    [
+        'logical-assignment-operators',
+        'undefined || (undefined = b);',
+        []
+    ],
+    [
+        'logical-assignment-operators',
+        'a?.b || (a.b = c);',
+        []
+    ],
+    [
+        'logical-assignment-operators',
+        'f(a || (a = b));',
+        [
+            '1:3 Logical expression can be replaced with an assignment (||=).'
+        ]
+    ],
+    [
+        'logical-assignment-operators',
+        'a || (a = b) || c;',
+        [
+            '1:1 Logical expression can be replaced with an assignment (||=).'
+        ]
+    ],
+    [
         'max-len',
         'export const a = 1; // xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' +
             'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx',
@@ -1332,6 +3521,319 @@ const ruleTests = [
         []
     ],
     [
+        'new-cap',
+        'const a = new foo();',
+        [
+            '1:15 A constructor name should not start with a lowercase letter.'
+        ]
+    ],
+    [
+        'new-cap',
+        'const a = new Foo();',
+        []
+    ],
+    [
+        'new-cap',
+        'const a = new foo.bar();',
+        [
+            '1:19 A constructor name should not start with a lowercase letter.'
+        ]
+    ],
+    [
+        'new-cap',
+        'const a = new foo.Bar();',
+        []
+    ],
+    [
+        'new-cap',
+        'const a = new foo["bar"]();',
+        [
+            '1:19 A constructor name should not start with a lowercase letter.'
+        ]
+    ],
+    [
+        'new-cap',
+        'const a = new foo[bar]();',
+        []
+    ],
+    [
+        'new-cap',
+        'const a = new (foo())();',
+        []
+    ],
+    [
+        'new-cap',
+        'const a = new $foo(); const b = new _foo(); const c = new \u00f1ame();',
+        [
+            '1:59 A constructor name should not start with a lowercase letter.'
+        ]
+    ],
+    [
+        'new-cap',
+        'const a = Foo();',
+        [
+            '1:11 A function with a name starting with an uppercase letter should only be used as a constructor.'
+        ]
+    ],
+    [
+        'new-cap',
+        'const a = foo.Bar();',
+        [
+            '1:15 A function with a name starting with an uppercase letter should only be used as a constructor.'
+        ]
+    ],
+    [
+        'new-cap',
+        'const a = foo?.Bar();',
+        [
+            '1:16 A function with a name starting with an uppercase letter should only be used as a constructor.'
+        ]
+    ],
+    [
+        'new-cap',
+        'const a = (foo?.Bar)();',
+        [
+            '1:17 A function with a name starting with an uppercase letter should only be used as a constructor.'
+        ]
+    ],
+    [
+        'new-cap',
+        'const a = foo["Bar"]();',
+        [
+            '1:15 A function with a name starting with an uppercase letter should only be used as a constructor.'
+        ]
+    ],
+    [
+        'new-cap',
+        'const a = foo[""](); const b = new foo[""]();',
+        []
+    ],
+    [
+        'new-cap',
+        'const a = String(1); const b = Number("1"); const c = Boolean(x); const d = Symbol("x"); const e = BigInt(1);',
+        []
+    ],
+    [
+        'new-cap',
+        'const a = Date(); const b = Object(x); const c = Array(3); const d = RegExp("x"); const e = Error("x"); const f ' +
+            '= Function("x");',
+        []
+    ],
+    [
+        'new-cap',
+        'const a = window.Date(); const b = globalThis.String(1); const c = self.Number(1); const d = global.Date();',
+        [
+            '1:101 A function with a name starting with an uppercase letter should only be used as a constructor.'
+        ]
+    ],
+    [
+        'new-cap',
+        'const a = foo.Date(); const b = window.foo.Date();',
+        [
+            '1:15 A function with a name starting with an uppercase letter should only be used as a constructor.',
+            '1:44 A function with a name starting with an uppercase letter should only be used as a constructor.'
+        ]
+    ],
+    [
+        'new-cap',
+        'function f(String) { return String(1); }',
+        [
+            '1:29 A function with a name starting with an uppercase letter should only be used as a constructor.'
+        ]
+    ],
+    [
+        'new-cap',
+        'const a = Date.UTC(2020); const b = window.Date.UTC(2020); const c = foo.UTC(2020); const d = UTC(1);',
+        [
+            '1:74 A function with a name starting with an uppercase letter should only be used as a constructor.',
+            '1:95 A function with a name starting with an uppercase letter should only be used as a constructor.'
+        ]
+    ],
+    [
+        'new-cap',
+        'function f(Date) { return Date.UTC(2020); }',
+        [
+            '1:32 A function with a name starting with an uppercase letter should only be used as a constructor.'
+        ]
+    ],
+    [
+        'new-cap',
+        'const a = Math.max(1); const b = JSON.parse(x); const c = Promise.resolve();',
+        []
+    ],
+    [
+        'new-cap',
+        'class A extends B { constructor() { super(); } }',
+        []
+    ],
+    [
+        'new-cap',
+        'const a = this.#Foo; class A { #Foo() {} m() { this.#Foo(); return new this.#bar(); } #bar() {} }',
+        [
+            "1:16 (parse) Parsing error: Private field '#Foo' must be declared in an enclosing class"
+        ]
+    ],
+    [
+        'new-cap',
+        'const a = Map(); const b = Set(); const c = Promise();',
+        [
+            '1:11 A function with a name starting with an uppercase letter should only be used as a constructor.',
+            '1:28 A function with a name starting with an uppercase letter should only be used as a constructor.',
+            '1:45 A function with a name starting with an uppercase letter should only be used as a constructor.'
+        ]
+    ],
+    [
+        'new-cap',
+        'const a = \u00c9clair(); const b = new \u00e9clair();',
+        [
+            '1:11 A function with a name starting with an uppercase letter should only be used as a constructor.',
+            '1:35 A constructor name should not start with a lowercase letter.'
+        ]
+    ],
+    [
+        'new-cap',
+        'const a = new Foo.bar.baz(); const b = foo.bar.Baz();',
+        [
+            '1:23 A constructor name should not start with a lowercase letter.',
+            '1:48 A function with a name starting with an uppercase letter should only be used as a constructor.'
+        ]
+    ],
+    [
+        'new-cap',
+        `const a = \`\${Foo()}\`; const b = Foo\`x\`;`,
+        [
+            '1:14 A function with a name starting with an uppercase letter should only be used as a constructor.'
+        ]
+    ],
+    [
+        'new-cap',
+        'const a = 1..toString(); const b = new (a.b)();',
+        [
+            '1:43 A constructor name should not start with a lowercase letter.'
+        ]
+    ],
+    [
+        'no-array-constructor',
+        'const a = new Array();',
+        [
+            '1:11 The array literal notation [] is preferable.'
+        ]
+    ],
+    [
+        'no-array-constructor',
+        'const a = new Array;',
+        [
+            '1:11 The array literal notation [] is preferable.'
+        ]
+    ],
+    [
+        'no-array-constructor',
+        'const a = Array();',
+        [
+            '1:11 The array literal notation [] is preferable.'
+        ]
+    ],
+    [
+        'no-array-constructor',
+        'const a = new Array(1, 2);',
+        [
+            '1:11 The array literal notation [] is preferable.'
+        ]
+    ],
+    [
+        'no-array-constructor',
+        'const a = Array(1, 2, 3);',
+        [
+            '1:11 The array literal notation [] is preferable.'
+        ]
+    ],
+    [
+        'no-array-constructor',
+        'const a = new Array(5);',
+        []
+    ],
+    [
+        'no-array-constructor',
+        'const a = Array(5);',
+        []
+    ],
+    [
+        'no-array-constructor',
+        'const a = new Array(...items);',
+        [
+            '1:11 The array literal notation [] is preferable.'
+        ]
+    ],
+    [
+        'no-array-constructor',
+        'const a = Array(...items);',
+        [
+            '1:11 The array literal notation [] is preferable.'
+        ]
+    ],
+    [
+        'no-array-constructor',
+        'const a = new Array(x, ...items);',
+        [
+            '1:11 The array literal notation [] is preferable.'
+        ]
+    ],
+    [
+        'no-array-constructor',
+        'const a = Array?.();',
+        [
+            '1:11 The array literal notation [] is preferable.'
+        ]
+    ],
+    [
+        'no-array-constructor',
+        'const a = Array?.(1, 2);',
+        [
+            '1:11 The array literal notation [] is preferable.'
+        ]
+    ],
+    [
+        'no-array-constructor',
+        'const a = window.Array();',
+        []
+    ],
+    [
+        'no-array-constructor',
+        'const a = new foo.Array();',
+        []
+    ],
+    [
+        'no-array-constructor',
+        'function f(Array) { return new Array(); }',
+        []
+    ],
+    [
+        'no-array-constructor',
+        'const Array = class {};\nconst a = new Array();',
+        []
+    ],
+    [
+        'no-array-constructor',
+        'const a = new Array(\n    1,\n    2\n);',
+        [
+            '1:11 The array literal notation [] is preferable.'
+        ]
+    ],
+    [
+        'no-array-constructor',
+        'const a = new (Array)();',
+        [
+            '1:11 The array literal notation [] is preferable.'
+        ]
+    ],
+    [
+        'no-array-constructor',
+        'const a = new Array(/* c */);',
+        [
+            '1:11 The array literal notation [] is preferable.'
+        ]
+    ],
+    [
         'no-async-promise-executor',
         'export const p = new Promise(async (resolve) => { resolve(); });',
         [
@@ -1440,6 +3942,78 @@ const ruleTests = [
         [
             '1:45 Unexpected lexical declaration in case block.'
         ]
+    ],
+    [
+        'no-class-assign',
+        'class A {} A = 0;',
+        [
+            "1:12 'A' is a class."
+        ]
+    ],
+    [
+        'no-class-assign',
+        'class A {} let x = A;',
+        []
+    ],
+    [
+        'no-class-assign',
+        'class A { b() { A = 0; } }',
+        [
+            "1:17 'A' is a class."
+        ]
+    ],
+    [
+        'no-class-assign',
+        'let A = class A { b() { A = 0; } };',
+        [
+            "1:25 'A' is a class."
+        ]
+    ],
+    [
+        'no-class-assign',
+        'let A = class { b() { A = 0; } }; A = 1;',
+        []
+    ],
+    [
+        'no-class-assign',
+        'class A {} ({A} = 0); [A] = [1]; A += 1; A++;',
+        [
+            "1:14 'A' is a class.",
+            "1:24 'A' is a class.",
+            "1:34 'A' is a class.",
+            "1:42 'A' is a class."
+        ]
+    ],
+    [
+        'no-class-assign',
+        'class A {} function f(A) { A = 0; }',
+        []
+    ],
+    [
+        'no-class-assign',
+        'class A {} for (A of x) {}',
+        [
+            "1:17 'A' is a class."
+        ]
+    ],
+    [
+        'no-class-assign',
+        'class A { static { A = 1; } }',
+        [
+            "1:20 'A' is a class."
+        ]
+    ],
+    [
+        'no-class-assign',
+        'export default class A {} A = 1;',
+        [
+            "1:27 'A' is a class."
+        ]
+    ],
+    [
+        'no-class-assign',
+        'function A() {} A = 1;',
+        []
     ],
     [
         'no-class-call',
@@ -1955,6 +4529,485 @@ const ruleTests = [
         []
     ],
     [
+        'no-constant-binary-expression',
+        'export const a = true === {};',
+        [
+            '1:27 Unexpected constant binary expression. Compares constantly with the left-hand side of the `===`.'
+        ]
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = true === (() => 1);',
+        [
+            '1:28 Unexpected constant binary expression. Compares constantly with the left-hand side of the `===`.'
+        ]
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = true === x.y;',
+        []
+    ],
+    [
+        'no-constant-binary-expression',
+        `export const a = true === \`a\${x}\`;`,
+        [
+            '1:27 Unexpected constant binary expression. Compares constantly with the left-hand side of the `===`.'
+        ]
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = true === new X();',
+        [
+            '1:27 Unexpected constant binary expression. Compares constantly with the left-hand side of the `===`.'
+        ]
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = true === class {};',
+        [
+            '1:27 Unexpected constant binary expression. Compares constantly with the left-hand side of the `===`.'
+        ]
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = true == x.y;',
+        []
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = !x == x.y;',
+        []
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = Boolean(x) == 1;',
+        []
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = x == [];',
+        []
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = x != {};',
+        []
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = [] == {};',
+        [
+            '1:18 Unexpected comparison of two newly constructed objects. These two values can never be equal.'
+        ]
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = [] != (() => 1);',
+        [
+            '1:18 Unexpected comparison of two newly constructed objects. These two values can never be equal.'
+        ]
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = x === [];',
+        [
+            '1:24 Unexpected comparison to newly constructed object. These two values can never be equal.'
+        ]
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = [] === x;',
+        [
+            '1:18 Unexpected comparison to newly constructed object. These two values can never be equal.'
+        ]
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = (x + 1) === true;',
+        [
+            '1:19 Unexpected constant binary expression. Compares constantly with the right-hand side of the `===`.'
+        ]
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = true === (x + 1);',
+        [
+            '1:28 Unexpected constant binary expression. Compares constantly with the left-hand side of the `===`.'
+        ]
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = x + 1 == true;',
+        []
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = false == {};',
+        [
+            '1:27 Unexpected constant binary expression. Compares constantly with the left-hand side of the `==`.'
+        ]
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = false == [];',
+        [
+            '1:27 Unexpected constant binary expression. Compares constantly with the left-hand side of the `==`.'
+        ]
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = false == [1];',
+        []
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = false == [1, 2];',
+        [
+            '1:27 Unexpected constant binary expression. Compares constantly with the left-hand side of the `==`.'
+        ]
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = false == [...x];',
+        []
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = false == [, 1, 2];',
+        [
+            '1:27 Unexpected constant binary expression. Compares constantly with the left-hand side of the `==`.'
+        ]
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = true == class {};',
+        [
+            '1:26 Unexpected constant binary expression. Compares constantly with the left-hand side of the `==`.'
+        ]
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = true == function () {};',
+        [
+            '1:26 Unexpected constant binary expression. Compares constantly with the left-hand side of the `==`.'
+        ]
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = true == !x;',
+        []
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = true == void x;',
+        [
+            '1:26 Unexpected constant binary expression. Compares constantly with the left-hand side of the `==`.'
+        ]
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = true == typeof x;',
+        [
+            '1:26 Unexpected constant binary expression. Compares constantly with the left-hand side of the `==`.'
+        ]
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = true == -x;',
+        []
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = true == new X();',
+        []
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = true == Boolean(x);',
+        []
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = true == Boolean(1);',
+        [
+            '1:26 Unexpected constant binary expression. Compares constantly with the left-hand side of the `==`.'
+        ]
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = true == Boolean();',
+        [
+            '1:26 Unexpected constant binary expression. Compares constantly with the left-hand side of the `==`.'
+        ]
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = true == undefined;',
+        [
+            '1:26 Unexpected constant binary expression. Compares constantly with the left-hand side of the `==`.'
+        ]
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = true == `a`;',
+        [
+            '1:26 Unexpected constant binary expression. Compares constantly with the left-hand side of the `==`.'
+        ]
+    ],
+    [
+        'no-constant-binary-expression',
+        `export const a = true == \`a\${x}\`;`,
+        []
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = true == (x = 1);',
+        [
+            '1:27 Unexpected constant binary expression. Compares constantly with the left-hand side of the `==`.'
+        ]
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = true == (x += 1);',
+        []
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = true == (x, 1);',
+        [
+            '1:27 Unexpected constant binary expression. Compares constantly with the left-hand side of the `==`.'
+        ]
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = true == x;',
+        []
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = true == f();',
+        []
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = Boolean(1) === x++;',
+        [
+            '1:33 Unexpected constant binary expression. Compares constantly with the left-hand side of the `===`.'
+        ]
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = !1 === [];',
+        [
+            '1:25 Unexpected constant binary expression. Compares constantly with the left-hand side of the `===`.'
+        ]
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = !x === [];',
+        [
+            '1:25 Unexpected comparison to newly constructed object. These two values can never be equal.'
+        ]
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = true === x << 1;',
+        [
+            '1:27 Unexpected constant binary expression. Compares constantly with the left-hand side of the `===`.'
+        ]
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = true === x < 1;',
+        []
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = true === -x;',
+        [
+            '1:27 Unexpected constant binary expression. Compares constantly with the left-hand side of the `===`.'
+        ]
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = true === delete x.y;',
+        []
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = true === !x;',
+        []
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = true === !1;',
+        [
+            '1:27 Unexpected constant binary expression. Compares constantly with the left-hand side of the `===`.'
+        ]
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = true === (x, 1);',
+        [
+            '1:28 Unexpected constant binary expression. Compares constantly with the left-hand side of the `===`.'
+        ]
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = true === undefined;',
+        [
+            '1:27 Unexpected constant binary expression. Compares constantly with the left-hand side of the `===`.'
+        ]
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = true === (x = 1);',
+        [
+            '1:28 Unexpected constant binary expression. Compares constantly with the left-hand side of the `===`.'
+        ]
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = true === (x ||= 1);',
+        []
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = true === (x += 1);',
+        [
+            '1:28 Unexpected constant binary expression. Compares constantly with the left-hand side of the `===`.'
+        ]
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = true === String(x);',
+        [
+            '1:27 Unexpected constant binary expression. Compares constantly with the left-hand side of the `===`.'
+        ]
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = true === BigInt(x);',
+        [
+            '1:27 Unexpected constant binary expression. Compares constantly with the left-hand side of the `===`.'
+        ]
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = true === Symbol();',
+        [
+            '1:27 Unexpected constant binary expression. Compares constantly with the left-hand side of the `===`.'
+        ]
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = true === Boolean(1);',
+        [
+            '1:27 Unexpected constant binary expression. Compares constantly with the left-hand side of the `===`.'
+        ]
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = true === Boolean(x);',
+        []
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = true === f();',
+        []
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = true === x;',
+        []
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = null == Symbol();',
+        [
+            '1:26 Unexpected constant binary expression. Compares constantly with the left-hand side of the `==`.'
+        ]
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = null === BigInt(1);',
+        [
+            '1:27 Unexpected constant binary expression. Compares constantly with the left-hand side of the `===`.'
+        ]
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = x === new Map();',
+        [
+            '1:24 Unexpected comparison to newly constructed object. These two values can never be equal.'
+        ]
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = x === new Image();',
+        []
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = x === new a.B();',
+        []
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = x == new Map();',
+        []
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = new Map() == new Set();',
+        [
+            '1:18 Unexpected comparison of two newly constructed objects. These two values can never be equal.'
+        ]
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = x === /a/;',
+        [
+            '1:24 Unexpected comparison to newly constructed object. These two values can never be equal.'
+        ]
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = x === (y ? [] : {});',
+        [
+            '1:25 Unexpected comparison to newly constructed object. These two values can never be equal.'
+        ]
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = x === (y = []);',
+        [
+            '1:25 Unexpected comparison to newly constructed object. These two values can never be equal.'
+        ]
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = x === (y += []);',
+        []
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = x === (y, []);',
+        [
+            '1:25 Unexpected comparison to newly constructed object. These two values can never be equal.'
+        ]
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = x === (y ? [] : z);',
+        []
+    ],
+    [
+        'no-constant-binary-expression',
+        'export const a = x === (y || []);',
+        []
+    ],
+    [
         'no-constant-condition',
         'if (true) { x(); }',
         [
@@ -2174,9 +5227,7 @@ const ruleTests = [
     [
         'no-constant-condition',
         'if (x + "a") { x(); }',
-        [
-            '1:5 Unexpected constant condition.'
-        ]
+        []
     ],
     [
         'no-constant-condition',
@@ -2186,9 +5237,7 @@ const ruleTests = [
     [
         'no-constant-condition',
         `if (x + \`a\${y}\`) { x(); }`,
-        [
-            '1:5 Unexpected constant condition.'
-        ]
+        []
     ],
     [
         'no-constant-condition',
@@ -2368,6 +5417,357 @@ const ruleTests = [
         []
     ],
     [
+        'no-constant-condition',
+        'if (x + "a") { x(); }',
+        []
+    ],
+    [
+        'no-constant-condition',
+        `if (x + \`a\${y}\`) { x(); }`,
+        []
+    ],
+    [
+        'no-constant-condition',
+        'if ("a" + "b") { x(); }',
+        [
+            '1:5 Unexpected constant condition.'
+        ]
+    ],
+    [
+        'no-constant-condition',
+        'export function* g() { while (1) { yield; } }',
+        []
+    ],
+    [
+        'no-constant-condition',
+        'export function* g() { for (;1;) { yield; } }',
+        []
+    ],
+    [
+        'no-constant-condition',
+        'export function* g() { do { yield; } while (1); }',
+        []
+    ],
+    [
+        'no-constant-condition',
+        'export function* g() { while (1) { while (2) { yield; } } }',
+        []
+    ],
+    [
+        'no-constant-condition',
+        'export function* g() { while (1) { function f() { while (2) { x(); } } f(); yield; } }',
+        [
+            '1:58 Unexpected constant condition.'
+        ]
+    ],
+    [
+        'no-constant-condition',
+        'export function* g() { while (1) { const f = function () { while (2) { x(); } }; f(); yield; } }',
+        [
+            '1:67 Unexpected constant condition.'
+        ]
+    ],
+    [
+        'no-constant-condition',
+        'export function* g() { yield; while (1) { x(); } }',
+        [
+            '1:38 Unexpected constant condition.'
+        ]
+    ],
+    [
+        'no-constant-condition',
+        'export function* g() { while (1) { (() => 1)(); } }',
+        [
+            '1:31 Unexpected constant condition.'
+        ]
+    ],
+    [
+        'no-constant-condition',
+        'while (1) { x(); }',
+        [
+            '1:8 Unexpected constant condition.'
+        ]
+    ],
+    [
+        'no-constant-condition',
+        'for (;1;) { x(); }',
+        [
+            '1:7 Unexpected constant condition.'
+        ]
+    ],
+    [
+        'no-constant-condition',
+        'for (;;) { x(); }',
+        []
+    ],
+    [
+        'no-constant-condition',
+        'do { x(); } while (1);',
+        [
+            '1:20 Unexpected constant condition.'
+        ]
+    ],
+    [
+        'no-constant-condition',
+        'while (true) { x(); }',
+        []
+    ],
+    [
+        'no-constant-condition',
+        'export const a = 1 ? x : y;',
+        [
+            '1:18 Unexpected constant condition.'
+        ]
+    ],
+    [
+        'no-constructor-return',
+        'class A { constructor() { return 1; } }',
+        [
+            '1:27 Unexpected return statement in constructor.'
+        ]
+    ],
+    [
+        'no-constructor-return',
+        'class A { constructor() { return; } }',
+        []
+    ],
+    [
+        'no-constructor-return',
+        'class A { constructor(a) { if (a) { return a; } } }',
+        [
+            '1:37 Unexpected return statement in constructor.'
+        ]
+    ],
+    [
+        'no-constructor-return',
+        'class A { constructor() { const f = () => { return 1; }; } }',
+        []
+    ],
+    [
+        'no-constructor-return',
+        'class A { constructor() { function f() { return 1; } } }',
+        []
+    ],
+    [
+        'no-constructor-return',
+        'class A { method() { return 1; } }',
+        []
+    ],
+    [
+        'no-constructor-return',
+        'const obj = {constructor() { return 1; }};',
+        []
+    ],
+    [
+        'no-constructor-return',
+        'function constructor() { return 1; }',
+        []
+    ],
+    [
+        'no-constructor-return',
+        'class A extends B { constructor() { super(); return this; } }',
+        [
+            '1:46 Unexpected return statement in constructor.'
+        ]
+    ],
+    [
+        'no-constructor-return',
+        'class A { constructor() { for (;;) { switch (x) { case 1: return {}; } } } }',
+        [
+            '1:59 Unexpected return statement in constructor.'
+        ]
+    ],
+    [
+        'no-constructor-return',
+        'class A { static constructor() { return 1; } }',
+        []
+    ],
+    [
+        'no-constructor-return',
+        "class A { 'constructor'() { return 1; } }",
+        [
+            '1:29 Unexpected return statement in constructor.'
+        ]
+    ],
+    [
+        'no-constructor-return',
+        "class A { ['constructor']() { return 1; } }",
+        []
+    ],
+    [
+        'no-control-regex',
+        "const re = new RegExp('\\\\x1f', 'uu');",
+        [
+            '1:23 Unexpected control character(s) in regular expression: \\x1f.'
+        ]
+    ],
+    [
+        'no-control-regex',
+        'const re = /\\x1f/;',
+        [
+            '1:12 Unexpected control character(s) in regular expression: \\x1f.'
+        ]
+    ],
+    [
+        'no-control-regex',
+        'const re = /\\x0C\\u000a/;',
+        [
+            '1:12 Unexpected control character(s) in regular expression: \\x0c, \\x0a.'
+        ]
+    ],
+    [
+        'no-control-regex',
+        'const re = /\\u{1f}/u;',
+        [
+            '1:12 Unexpected control character(s) in regular expression: \\x1f.'
+        ]
+    ],
+    [
+        'no-control-regex',
+        'const re = /\\u{1f}/;',
+        []
+    ],
+    [
+        'no-control-regex',
+        'const re = /\\t\\n\\r\\f\\v\\0\\cA/;',
+        []
+    ],
+    [
+        'no-control-regex',
+        'const re = /[\\x00-\\x1f]/;',
+        [
+            '1:12 Unexpected control character(s) in regular expression: \\x00, \\x1f.'
+        ]
+    ],
+    [
+        'no-control-regex',
+        'const re = /\\x20\\x7f/;',
+        []
+    ],
+    [
+        'no-control-regex',
+        "const re = new RegExp('\\x1f');",
+        [
+            '1:23 Unexpected control character(s) in regular expression: \\x1f.'
+        ]
+    ],
+    [
+        'no-control-regex',
+        "const re = new RegExp('\\\\x1f');",
+        [
+            '1:23 Unexpected control character(s) in regular expression: \\x1f.'
+        ]
+    ],
+    [
+        'no-control-regex',
+        "const re = RegExp('\\\\x1f', 'g');",
+        [
+            '1:19 Unexpected control character(s) in regular expression: \\x1f.'
+        ]
+    ],
+    [
+        'no-control-regex',
+        "const re = RegExp('\\\\u{1f}', 'u');",
+        [
+            '1:19 Unexpected control character(s) in regular expression: \\x1f.'
+        ]
+    ],
+    [
+        'no-control-regex',
+        "const re = RegExp('\\\\u{1f}', flags);",
+        []
+    ],
+    [
+        'no-control-regex',
+        "const re = new RegExp('\\x1f(?:)');",
+        [
+            '1:23 Unexpected control character(s) in regular expression: \\x1f.'
+        ]
+    ],
+    [
+        'no-control-regex',
+        "const re = new RegExp(pattern, '\\\\x1f');",
+        []
+    ],
+    [
+        'no-control-regex',
+        "const re = new RegExp('a', '\\x1f');",
+        []
+    ],
+    [
+        'no-control-regex',
+        "const RegExp = Foo; const re = new RegExp('\\\\x1f');",
+        []
+    ],
+    [
+        'no-control-regex',
+        "const re = new window.RegExp('\\\\x1f');",
+        []
+    ],
+    [
+        'no-control-regex',
+        "const re = foo('\\\\x1f');",
+        []
+    ],
+    [
+        'no-control-regex',
+        'const re = /\\c_[\\c_\\c1]/;',
+        []
+    ],
+    [
+        'no-control-regex',
+        'const re = /[\\q{\\x1f}]/v;',
+        [
+            '1:12 Unexpected control character(s) in regular expression: \\x1f.'
+        ]
+    ],
+    [
+        'no-control-regex',
+        'const re = /\\1\\01\\x1F/;',
+        [
+            '1:12 Unexpected control character(s) in regular expression: \\x1f.'
+        ]
+    ],
+    [
+        'no-control-regex',
+        'const re = /\\x1/;',
+        []
+    ],
+    [
+        'no-control-regex',
+        "const s = '\\x1f';",
+        []
+    ],
+    [
+        'no-control-regex',
+        "const re = new RegExp('\\x01' + 'a');",
+        []
+    ],
+    [
+        'no-control-regex',
+        'const re = /(?<a>\\x1f)\\k<a>/;',
+        [
+            '1:12 Unexpected control character(s) in regular expression: \\x1f.'
+        ]
+    ],
+    [
+        'no-control-regex',
+        'const re = new RegExp("\\\\\u001f");',
+        []
+    ],
+    [
+        'no-control-regex',
+        'const re = /\\u{1F}\\u{00001F}/v;',
+        [
+            '1:12 Unexpected control character(s) in regular expression: \\x1f, \\x1f.'
+        ]
+    ],
+    [
+        'no-control-regex',
+        "const re = new RegExp('\\\\x1f', 'uv');",
+        []
+    ],
+    [
         'no-debugger',
         'debugger;',
         [
@@ -2380,6 +5780,57 @@ const ruleTests = [
         [
             "1:23 Unexpected 'debugger' statement."
         ]
+    ],
+    [
+        'no-div-regex',
+        'const ok = /=/g.test(s);',
+        [
+            "1:12 A regular expression literal can be confused with '/='."
+        ]
+    ],
+    [
+        'no-div-regex',
+        'const re = /==/;',
+        [
+            "1:12 A regular expression literal can be confused with '/='."
+        ]
+    ],
+    [
+        'no-div-regex',
+        'const re = /=foo/;',
+        [
+            "1:12 A regular expression literal can be confused with '/='."
+        ]
+    ],
+    [
+        'no-div-regex',
+        'const re = /[=]foo/;',
+        []
+    ],
+    [
+        'no-div-regex',
+        'const re = /\\=foo/;',
+        []
+    ],
+    [
+        'no-div-regex',
+        'const re = /foo=/g;',
+        []
+    ],
+    [
+        'no-div-regex',
+        'a /= 2;',
+        []
+    ],
+    [
+        'no-div-regex',
+        'const s = "=foo";',
+        []
+    ],
+    [
+        'no-div-regex',
+        'const re = new RegExp("=foo");',
+        []
     ],
     [
         'no-dupe-class-members',
@@ -2665,6 +6116,229 @@ const ruleTests = [
         ]
     ],
     [
+        'no-duplicate-imports',
+        "import * as a from 'x';\nimport {b} from 'x';\nexport {a, b};",
+        []
+    ],
+    [
+        'no-duplicate-imports',
+        "import {b} from 'x';\nimport * as a from 'x';\nexport {a, b};",
+        []
+    ],
+    [
+        'no-duplicate-imports',
+        "import * as a from 'x';\nimport * as b from 'x';\nexport {a, b};",
+        [
+            "2:1 'x' import is duplicated."
+        ]
+    ],
+    [
+        'no-duplicate-imports',
+        "import a from 'x';\nimport * as b from 'x';\nexport {a, b};",
+        [
+            "2:1 'x' import is duplicated."
+        ]
+    ],
+    [
+        'no-duplicate-imports',
+        "import a, * as b from 'x';\nimport {c} from 'x';\nexport {a, b, c};",
+        []
+    ],
+    [
+        'no-duplicate-imports',
+        "import a, {c} from 'x';\nimport * as b from 'x';\nexport {a, b, c};",
+        []
+    ],
+    [
+        'no-duplicate-imports',
+        "import 'x';\nimport * as b from 'x';\nexport {b};",
+        [
+            "2:1 'x' import is duplicated."
+        ]
+    ],
+    [
+        'no-duplicate-imports',
+        "import * as b from 'x';\nimport 'x';\nexport {b};",
+        [
+            "2:1 'x' import is duplicated."
+        ]
+    ],
+    [
+        'no-duplicate-imports',
+        "import {a} from 'x';\nimport {b} from 'x';\nexport {a, b};",
+        [
+            "2:1 'x' import is duplicated."
+        ]
+    ],
+    [
+        'no-duplicate-imports',
+        "import {a} from 'x';\nimport {b} from ' x ';\nexport {a, b};",
+        [
+            "2:1 'x' import is duplicated."
+        ]
+    ],
+    [
+        'no-duplicate-imports',
+        "import {a} from '';\nimport {b} from '';\nexport {a, b};",
+        []
+    ],
+    [
+        'no-duplicate-imports',
+        "import * as a from 'x';\nimport {b} from 'x';\nimport {c} from 'x';\nexport {a, b, c};",
+        [
+            "3:1 'x' import is duplicated."
+        ]
+    ],
+    [
+        'no-else-return',
+        'function f(a) { if (a) { return 1; } else { return 2; } }',
+        [
+            "1:43 Unnecessary 'else' after 'return'."
+        ]
+    ],
+    [
+        'no-else-return',
+        'function f(a) { if (a) return 1; else return 2; }',
+        [
+            "1:39 Unnecessary 'else' after 'return'."
+        ]
+    ],
+    [
+        'no-else-return',
+        'function f(a) { if (a) { return 1; } else if (a > 1) { return 2; } else { return 3; } }',
+        [
+            "1:73 Unnecessary 'else' after 'return'."
+        ]
+    ],
+    [
+        'no-else-return',
+        'function f(a) { if (a) { return 1; } else if (a > 1) { return 2; } }',
+        []
+    ],
+    [
+        'no-else-return',
+        'function f(a) { if (a) { foo(); } else { return 2; } }',
+        []
+    ],
+    [
+        'no-else-return',
+        'function f(a) { if (a) { return 1; } else if (a > 1) { foo(); } else { return 3; } }',
+        []
+    ],
+    [
+        'no-else-return',
+        'function f(a) { if (a) { if (b) { return 1; } else { return 2; } } else { foo(); } }',
+        [
+            "1:52 Unnecessary 'else' after 'return'.",
+            "1:73 Unnecessary 'else' after 'return'."
+        ]
+    ],
+    [
+        'no-else-return',
+        'function f(a) { if (a) { if (b) { foo(); return 1; } else { bar(); return 2; } } else { foo(); } }',
+        [
+            "1:59 Unnecessary 'else' after 'return'.",
+            "1:87 Unnecessary 'else' after 'return'."
+        ]
+    ],
+    [
+        'no-else-return',
+        'function f(a) { if (a) { if (b) { return 1; } } else { foo(); } }',
+        []
+    ],
+    [
+        'no-else-return',
+        'function f(a) { if (a) { if (b) return 1; else { return 2; } } else { foo(); } }',
+        [
+            "1:48 Unnecessary 'else' after 'return'.",
+            "1:69 Unnecessary 'else' after 'return'."
+        ]
+    ],
+    [
+        'no-else-return',
+        'function f(a) { if (a) { if (b) { return 1; } else { } } else { foo(); } }',
+        [
+            "1:52 Unnecessary 'else' after 'return'."
+        ]
+    ],
+    [
+        'no-else-return',
+        'function f(a) { if (a) { return; foo(); } else { bar(); } }',
+        [
+            "1:48 Unnecessary 'else' after 'return'."
+        ]
+    ],
+    [
+        'no-else-return',
+        'function f(a) { if (a) { foo(); return; } else bar(); }',
+        [
+            "1:48 Unnecessary 'else' after 'return'."
+        ]
+    ],
+    [
+        'no-else-return',
+        'function f(a) { while (a) { if (a) { return 1; } else { break; } } }',
+        [
+            "1:55 Unnecessary 'else' after 'return'."
+        ]
+    ],
+    [
+        'no-else-return',
+        'function f(a) { if (b) if (a) { return 1; } else { return 2; } }',
+        []
+    ],
+    [
+        'no-else-return',
+        'function f(a) { switch (a) { case 1: if (a) { return 1; } else { foo(); } } }',
+        [
+            "1:64 Unnecessary 'else' after 'return'."
+        ]
+    ],
+    [
+        'no-else-return',
+        'class A { static { if (a) { foo(); } } }',
+        []
+    ],
+    [
+        'no-else-return',
+        'function f(a) { if (a) { } else { return 1; } }',
+        []
+    ],
+    [
+        'no-else-return',
+        'function f(a) { if (a) { throw a; } else { return 1; } }',
+        []
+    ],
+    [
+        'no-else-return',
+        'function f(a) { if (a) { return 1; } else if (b) { return 2; } else if (c) { return 3; } else { foo(); } }',
+        [
+            "1:95 Unnecessary 'else' after 'return'."
+        ]
+    ],
+    [
+        'no-else-return',
+        'function f(a) { if (a) { return 1; } else if (b) { foo(); } }',
+        []
+    ],
+    [
+        'no-else-return',
+        'if (a) { foo(); } else { bar(); }',
+        []
+    ],
+    [
+        'no-else-return',
+        'function f(a) { label: if (a) { return 1; } else { return 2; } }',
+        []
+    ],
+    [
+        'no-else-return',
+        'function f(a) { if (a) { return 1; } else { function g() {} } }',
+        [
+            "1:43 Unnecessary 'else' after 'return'."
+        ]
+    ],
+    [
         'no-empty',
         'if (x) {}',
         [
@@ -2788,12 +6462,102 @@ const ruleTests = [
     [
         'no-empty-character-class',
         'export const a = /[[]]/v;',
-        []
+        [
+            '1:18 Empty class.'
+        ]
     ],
     [
         'no-empty-character-class',
         'export const a = /a[\\]]/;',
         []
+    ],
+    [
+        'no-empty-character-class',
+        'export const a = /[a]|[]/v;',
+        [
+            '1:18 Empty class.'
+        ]
+    ],
+    [
+        'no-empty-character-class',
+        'export const a = /[[]]/v;',
+        [
+            '1:18 Empty class.'
+        ]
+    ],
+    [
+        'no-empty-character-class',
+        'export const a = /[[]][]/v;',
+        [
+            '1:18 Empty class.',
+            '1:18 Empty class.'
+        ]
+    ],
+    [
+        'no-empty-character-class',
+        'export const a = /[^[]]/v;',
+        [
+            '1:18 Empty class.'
+        ]
+    ],
+    [
+        'no-empty-character-class',
+        'export const a = /[[^]]/v;',
+        []
+    ],
+    [
+        'no-empty-character-class',
+        'export const a = /[[a][]]/v;',
+        [
+            '1:18 Empty class.'
+        ]
+    ],
+    [
+        'no-empty-character-class',
+        'export const a = /[a[]]/;',
+        []
+    ],
+    [
+        'no-empty-character-class',
+        'export const a = /[^]/;',
+        []
+    ],
+    [
+        'no-empty-character-class',
+        'export const a = /[]]/;',
+        [
+            '1:18 Empty class.'
+        ]
+    ],
+    [
+        'no-empty-character-class',
+        'export const a = /\\[]/;',
+        []
+    ],
+    [
+        'no-empty-character-class',
+        'export const a = /[\\]]/;',
+        []
+    ],
+    [
+        'no-empty-character-class',
+        'export const a = /[\\q{}]/v;',
+        []
+    ],
+    [
+        'no-empty-character-class',
+        'export const a = /[]/u;',
+        [
+            '1:18 Empty class.'
+        ]
+    ],
+    [
+        'no-empty-character-class',
+        'export const a = /a[]b[]/;',
+        [
+            '1:18 Empty class.',
+            '1:18 Empty class.'
+        ]
     ],
     [
         'no-empty-pattern',
@@ -2838,6 +6602,101 @@ const ruleTests = [
         'const [{}] = x;',
         [
             '1:8 Unexpected empty object pattern.'
+        ]
+    ],
+    [
+        'no-empty-static-block',
+        'class A { static {} }',
+        [
+            '1:18 Unexpected empty static block.'
+        ]
+    ],
+    [
+        'no-empty-static-block',
+        'class A { static { } }',
+        [
+            '1:18 Unexpected empty static block.'
+        ]
+    ],
+    [
+        'no-empty-static-block',
+        'class A { static {\n} }',
+        [
+            '1:18 Unexpected empty static block.'
+        ]
+    ],
+    [
+        'no-empty-static-block',
+        'class A { static { /* empty */ } }',
+        []
+    ],
+    [
+        'no-empty-static-block',
+        'class A { static {\n    // empty\n} }',
+        []
+    ],
+    [
+        'no-empty-static-block',
+        'class A { static { a(); } }',
+        []
+    ],
+    [
+        'no-empty-static-block',
+        'class A { static /* c */ {} }',
+        [
+            '1:26 Unexpected empty static block.'
+        ]
+    ],
+    [
+        'no-empty-static-block',
+        'class A { static /* { */ {} }',
+        [
+            '1:26 Unexpected empty static block.'
+        ]
+    ],
+    [
+        'no-empty-static-block',
+        'class A { static // {\n    {} }',
+        [
+            '2:5 Unexpected empty static block.'
+        ]
+    ],
+    [
+        'no-empty-static-block',
+        'class A { static /* a */ /* b */ { } }',
+        [
+            '1:34 Unexpected empty static block.'
+        ]
+    ],
+    [
+        'no-empty-static-block',
+        'class A { static {;} }',
+        []
+    ],
+    [
+        'no-empty-static-block',
+        'class A { static x = 1; static {} }',
+        [
+            '1:32 Unexpected empty static block.'
+        ]
+    ],
+    [
+        'no-empty-static-block',
+        'class A { static { class B { static {} } } }',
+        [
+            '1:37 Unexpected empty static block.'
+        ]
+    ],
+    [
+        'no-empty-static-block',
+        'class A {}',
+        []
+    ],
+    [
+        'no-empty-static-block',
+        'class A { static\n    {\n    } }',
+        [
+            '2:5 Unexpected empty static block.'
         ]
     ],
     [
@@ -2959,6 +6818,515 @@ const ruleTests = [
         ]
     ],
     [
+        'no-extend-native',
+        'Object.prototype.a = 1;',
+        [
+            '1:1 Object prototype is read only, properties should not be added.'
+        ]
+    ],
+    [
+        'no-extend-native',
+        'Array.prototype.a = function() {};',
+        [
+            '1:1 Array prototype is read only, properties should not be added.'
+        ]
+    ],
+    [
+        'no-extend-native',
+        'String["prototype"].a = 1;',
+        [
+            '1:1 String prototype is read only, properties should not be added.'
+        ]
+    ],
+    [
+        'no-extend-native',
+        'Array.prototype["a"] = 1;',
+        [
+            '1:1 Array prototype is read only, properties should not be added.'
+        ]
+    ],
+    [
+        'no-extend-native',
+        'Object.prototype.a.b = 1;',
+        []
+    ],
+    [
+        'no-extend-native',
+        'Object.prototype = 1;',
+        []
+    ],
+    [
+        'no-extend-native',
+        'Object.prototype.a += 1;',
+        [
+            '1:1 Object prototype is read only, properties should not be added.'
+        ]
+    ],
+    [
+        'no-extend-native',
+        'Object.prototype?.a;',
+        []
+    ],
+    [
+        'no-extend-native',
+        'Object?.prototype.a;',
+        []
+    ],
+    [
+        'no-extend-native',
+        '(Object?.prototype).a = 1;',
+        [
+            '1:1 Object prototype is read only, properties should not be added.'
+        ]
+    ],
+    [
+        'no-extend-native',
+        'const x = Object.prototype.a;',
+        []
+    ],
+    [
+        'no-extend-native',
+        'Foo.prototype.a = 1;',
+        []
+    ],
+    [
+        'no-extend-native',
+        'function f(Object) { Object.prototype.a = 1; }',
+        []
+    ],
+    [
+        'no-extend-native',
+        "Object.defineProperty(Array.prototype, 'a', {value: 1});",
+        [
+            '1:1 Array prototype is read only, properties should not be added.'
+        ]
+    ],
+    [
+        'no-extend-native',
+        'Object.defineProperties(Array.prototype, {a: {value: 1}});',
+        [
+            '1:1 Array prototype is read only, properties should not be added.'
+        ]
+    ],
+    [
+        'no-extend-native',
+        "Object?.defineProperty(Array.prototype, 'a', {value: 1});",
+        [
+            '1:1 Array prototype is read only, properties should not be added.'
+        ]
+    ],
+    [
+        'no-extend-native',
+        "(Object?.defineProperty)(Array.prototype, 'a', {value: 1});",
+        [
+            '1:1 Array prototype is read only, properties should not be added.'
+        ]
+    ],
+    [
+        'no-extend-native',
+        "Object['defineProperty'](Array.prototype, 'a', {value: 1});",
+        [
+            '1:1 Array prototype is read only, properties should not be added.'
+        ]
+    ],
+    [
+        'no-extend-native',
+        "Object.defineProperty(x, 'a', Array.prototype);",
+        []
+    ],
+    [
+        'no-extend-native',
+        "Reflect.defineProperty(Array.prototype, 'a', {value: 1});",
+        []
+    ],
+    [
+        'no-extend-native',
+        'Object.assign(Array.prototype, {a: 1});',
+        []
+    ],
+    [
+        'no-extend-native',
+        "foo.defineProperty(Array.prototype, 'a', {value: 1});",
+        []
+    ],
+    [
+        'no-extend-native',
+        "Object[x](Array.prototype, 'a', {value: 1});",
+        []
+    ],
+    [
+        'no-extend-native',
+        "(Array?.prototype).a = 1; Object.defineProperty((Array?.prototype), 'a', {});",
+        [
+            '1:1 Array prototype is read only, properties should not be added.',
+            '1:27 Array prototype is read only, properties should not be added.'
+        ]
+    ],
+    [
+        'no-extend-native',
+        'Promise.prototype.a = 1; Map.prototype.b = 1; Math.prototype.c = 1; JSON.prototype.d = 1; NaN.prototype.e = 1;',
+        [
+            '1:1 Promise prototype is read only, properties should not be added.',
+            '1:26 Map prototype is read only, properties should not be added.',
+            '1:47 Math prototype is read only, properties should not be added.',
+            '1:69 JSON prototype is read only, properties should not be added.',
+            '1:91 NaN prototype is read only, properties should not be added.'
+        ]
+    ],
+    [
+        'no-extend-native',
+        'Window.prototype.a = 1; HTMLElement.prototype.b = 1; Event.prototype.c = 1;',
+        []
+    ],
+    [
+        'no-extend-native',
+        'Object.prototype[a] = 1; x[Object.prototype] = 1;',
+        [
+            '1:1 Object prototype is read only, properties should not be added.'
+        ]
+    ],
+    [
+        'no-extend-native',
+        'Object[prototype].a = 1;',
+        []
+    ],
+    [
+        'no-extra-bind',
+        'const f = function() { foo(); }.bind(bar);',
+        [
+            '1:33 The function binding is unnecessary.'
+        ]
+    ],
+    [
+        'no-extra-bind',
+        'const f = function() { this.foo(); }.bind(bar);',
+        []
+    ],
+    [
+        'no-extra-bind',
+        'const f = (function() { foo(); }).bind(bar);',
+        [
+            '1:35 The function binding is unnecessary.'
+        ]
+    ],
+    [
+        'no-extra-bind',
+        'const f = function() { foo(); }["bind"](bar);',
+        [
+            '1:33 The function binding is unnecessary.'
+        ]
+    ],
+    [
+        'no-extra-bind',
+        'const f = function() { foo(); }?.bind(bar);',
+        [
+            '1:34 The function binding is unnecessary.'
+        ]
+    ],
+    [
+        'no-extra-bind',
+        'const f = (function() { foo(); })?.bind(bar);',
+        [
+            '1:36 The function binding is unnecessary.'
+        ]
+    ],
+    [
+        'no-extra-bind',
+        'const f = (function() { foo(); }?.bind)(bar);',
+        [
+            '1:35 The function binding is unnecessary.'
+        ]
+    ],
+    [
+        'no-extra-bind',
+        'const f = function() { foo(); }.bind(bar, baz);',
+        []
+    ],
+    [
+        'no-extra-bind',
+        'const f = function() { foo(); }.bind();',
+        []
+    ],
+    [
+        'no-extra-bind',
+        'const f = function() { foo(); }.bind(...args);',
+        []
+    ],
+    [
+        'no-extra-bind',
+        'const f = function() { foo(); }.bind;',
+        []
+    ],
+    [
+        'no-extra-bind',
+        'const f = function() { foo(); }.call(bar);',
+        []
+    ],
+    [
+        'no-extra-bind',
+        'const f = () => foo().bind(bar);',
+        []
+    ],
+    [
+        'no-extra-bind',
+        'const f = (() => foo()).bind(bar);',
+        [
+            '1:25 The function binding is unnecessary.'
+        ]
+    ],
+    [
+        'no-extra-bind',
+        'const f = (() => this.foo()).bind(bar);',
+        [
+            '1:30 The function binding is unnecessary.'
+        ]
+    ],
+    [
+        'no-extra-bind',
+        'const f = function() { return () => this.x; }.bind(bar);',
+        []
+    ],
+    [
+        'no-extra-bind',
+        'const f = function() { return function() { this.x; }; }.bind(bar);',
+        [
+            '1:57 The function binding is unnecessary.'
+        ]
+    ],
+    [
+        'no-extra-bind',
+        'const f = function() { class A { x = this.y; } }.bind(bar);',
+        [
+            '1:50 The function binding is unnecessary.'
+        ]
+    ],
+    [
+        'no-extra-bind',
+        'const f = function() { class A { [this.y] = 1; } }.bind(bar);',
+        []
+    ],
+    [
+        'no-extra-bind',
+        'const f = function() { class A { static { this.y; } } }.bind(bar);',
+        [
+            '1:57 The function binding is unnecessary.'
+        ]
+    ],
+    [
+        'no-extra-bind',
+        'const f = function() { class A { [this.y]() {} } }.bind(bar);',
+        []
+    ],
+    [
+        'no-extra-bind',
+        'const f = function() { class A { [class { [this.z] = 1; }] = 2; } }.bind(bar);',
+        []
+    ],
+    [
+        'no-extra-bind',
+        'const f = function() { class A { [() => this.z] = 2; } }.bind(bar);',
+        []
+    ],
+    [
+        'no-extra-bind',
+        'function g() { this.x; }',
+        []
+    ],
+    [
+        'no-extra-bind',
+        'this.x;',
+        []
+    ],
+    [
+        'no-extra-bind',
+        'class A { x = this.y; }',
+        []
+    ],
+    [
+        'no-extra-bind',
+        'const f = function() { foo(); }.bind(bar)();',
+        [
+            '1:33 The function binding is unnecessary.'
+        ]
+    ],
+    [
+        'no-extra-bind',
+        'const f = function() { foo(); }.bind(bar).call(baz);',
+        [
+            '1:33 The function binding is unnecessary.'
+        ]
+    ],
+    [
+        'no-extra-boolean-cast',
+        'if (!!a) {}',
+        [
+            '1:5 Redundant double negation.'
+        ]
+    ],
+    [
+        'no-extra-boolean-cast',
+        'if (Boolean(a)) {}',
+        [
+            '1:5 Redundant Boolean call.'
+        ]
+    ],
+    [
+        'no-extra-boolean-cast',
+        'while (!!a) {}',
+        [
+            '1:8 Redundant double negation.'
+        ]
+    ],
+    [
+        'no-extra-boolean-cast',
+        'do {} while (Boolean(a));',
+        [
+            '1:14 Redundant Boolean call.'
+        ]
+    ],
+    [
+        'no-extra-boolean-cast',
+        'for (; !!a;) {}',
+        [
+            '1:8 Redundant double negation.'
+        ]
+    ],
+    [
+        'no-extra-boolean-cast',
+        'const x = !!a ? b : c;',
+        [
+            '1:11 Redundant double negation.'
+        ]
+    ],
+    [
+        'no-extra-boolean-cast',
+        'const x = !!a;',
+        []
+    ],
+    [
+        'no-extra-boolean-cast',
+        'const x = Boolean(a);',
+        []
+    ],
+    [
+        'no-extra-boolean-cast',
+        'const x = !!!a;',
+        [
+            '1:12 Redundant double negation.'
+        ]
+    ],
+    [
+        'no-extra-boolean-cast',
+        'const x = !Boolean(a);',
+        [
+            '1:12 Redundant Boolean call.'
+        ]
+    ],
+    [
+        'no-extra-boolean-cast',
+        'const x = Boolean(!!a);',
+        [
+            '1:19 Redundant double negation.'
+        ]
+    ],
+    [
+        'no-extra-boolean-cast',
+        'const x = new Boolean(!!a);',
+        [
+            '1:23 Redundant double negation.'
+        ]
+    ],
+    [
+        'no-extra-boolean-cast',
+        'const x = Boolean(Boolean(a));',
+        [
+            '1:19 Redundant Boolean call.'
+        ]
+    ],
+    [
+        'no-extra-boolean-cast',
+        'const x = Boolean(a, !!b);',
+        []
+    ],
+    [
+        'no-extra-boolean-cast',
+        'const x = foo(!!a);',
+        []
+    ],
+    [
+        'no-extra-boolean-cast',
+        'const x = a ? !!b : c;',
+        []
+    ],
+    [
+        'no-extra-boolean-cast',
+        'if (!!a && b) {}',
+        []
+    ],
+    [
+        'no-extra-boolean-cast',
+        'if (Boolean?.(a)) {}',
+        [
+            '1:5 Redundant Boolean call.'
+        ]
+    ],
+    [
+        'no-extra-boolean-cast',
+        'if (!!a?.b) {}',
+        [
+            '1:5 Redundant double negation.'
+        ]
+    ],
+    [
+        'no-extra-boolean-cast',
+        'if (!Boolean?.(a)) {}',
+        [
+            '1:6 Redundant Boolean call.'
+        ]
+    ],
+    [
+        'no-extra-boolean-cast',
+        'function f(Boolean) { if (Boolean(a)) {} }',
+        []
+    ],
+    [
+        'no-extra-boolean-cast',
+        'if (window.Boolean(a)) {}',
+        []
+    ],
+    [
+        'no-extra-boolean-cast',
+        'if (!-a) {}',
+        []
+    ],
+    [
+        'no-extra-boolean-cast',
+        'if (-!a) {}',
+        []
+    ],
+    [
+        'no-extra-boolean-cast',
+        'const x = typeof !!a;',
+        []
+    ],
+    [
+        'no-extra-boolean-cast',
+        'if (new Boolean(a)) {}',
+        []
+    ],
+    [
+        'no-extra-boolean-cast',
+        'const x = !(!a);',
+        []
+    ],
+    [
+        'no-extra-boolean-cast',
+        'if (Boolean()) {}',
+        [
+            '1:5 Redundant Boolean call.'
+        ]
+    ],
+    [
         'no-fallthrough',
         'export function f(x) { switch (x) { case 1: x(); case 2: break; default: } }',
         [
@@ -3039,6 +7407,93 @@ const ruleTests = [
     [
         'no-fallthrough',
         'export function f(x) { switch (x) { case 1: if (x) { break; } else { return; } case 2: break; default: } }',
+        []
+    ],
+    [
+        'no-fallthrough',
+        'switch (x) {\ncase 1:\n\ncase 2:\n    y();\n}',
+        [
+            "4:1 Expected a 'break' statement before 'case'."
+        ]
+    ],
+    [
+        'no-fallthrough',
+        'switch (x) {\ncase 1:\n    // comment\ncase 2:\n    y();\n}',
+        [
+            "4:1 Expected a 'break' statement before 'case'."
+        ]
+    ],
+    [
+        'no-fallthrough',
+        'switch (x) {\ncase 1:\n    // falls through\ncase 2:\n    y();\n}',
+        []
+    ],
+    [
+        'no-fallthrough',
+        'switch (x) {\ncase 1:\n    // falls through\n\n    // other comment\ncase 2:\n    y();\n}',
+        [
+            "6:1 Expected a 'break' statement before 'case'."
+        ]
+    ],
+    [
+        'no-fallthrough',
+        'switch (x) {\ncase 1:\ncase 2:\n    y();\n}',
+        []
+    ],
+    [
+        'no-fallthrough',
+        'switch (x) {\ncase 1: {\n    y();\n    // falls through\n}\ncase 2:\n    y();\n}',
+        []
+    ],
+    [
+        'no-fallthrough',
+        'switch (x) {\ncase 1: {\n    y();\n    // other\n}\ncase 2:\n    y();\n}',
+        [
+            "6:1 Expected a 'break' statement before 'case'."
+        ]
+    ],
+    [
+        'no-fallthrough',
+        'switch (x) {\ncase 1: {\n    // falls through\n}\ncase 2:\n    y();\n}',
+        []
+    ],
+    [
+        'no-fallthrough',
+        'switch (x) {\ncase 1: {\n    y();\n    // falls through\n}\n    z();\ncase 2:\n    y();\n}',
+        [
+            "7:1 Expected a 'break' statement before 'case'."
+        ]
+    ],
+    [
+        'no-fallthrough',
+        'switch (x) {\ncase 1:\n    y();\n    /* falls through */\ndefault:\n    y();\n}',
+        []
+    ],
+    [
+        'no-fallthrough',
+        'switch (x) {\ncase 1:\n    y();\n    // eslint-disable-line -- falls through\ncase 2:\n    y();\n}',
+        [
+            '4:5 (parse) Unused eslint-disable directive (no problems were reported)',
+            "5:1 Expected a 'break' statement before 'case'."
+        ]
+    ],
+    [
+        'no-fallthrough',
+        'switch (x) {\ncase 1:\n    y();\n    // globals -- falls through\ncase 2:\n    y();\n}',
+        [
+            "5:1 Expected a 'break' statement before 'case'."
+        ]
+    ],
+    [
+        'no-fallthrough',
+        'switch (x) {\ncase 1:\n    y();\ndefault:\n    y();\n}',
+        [
+            "4:1 Expected a 'break' statement before 'default'."
+        ]
+    ],
+    [
+        'no-fallthrough',
+        'switch (x) {\ncase 1:\n    y();\n    break;\ncase 2:\n\n}',
         []
     ],
     [
@@ -3292,6 +7747,37 @@ const ruleTests = [
         'name = 1;',
         [
             "1:1 Read-only global 'name' should not be modified."
+        ]
+    ],
+    [
+        'no-global-assign',
+        'toString = 1;',
+        [
+            "1:1 Read-only global 'toString' should not be modified."
+        ]
+    ],
+    [
+        'no-global-assign',
+        '/* global foo:readonly */\nfoo = 1;',
+        [
+            "2:1 Read-only global 'foo' should not be modified."
+        ]
+    ],
+    [
+        'no-global-assign',
+        '/* global foo:writable */\nfoo = 1;',
+        []
+    ],
+    [
+        'no-global-assign',
+        '/* global foo:true */\nfoo = 1;',
+        []
+    ],
+    [
+        'no-global-assign',
+        '/* global foo:false */\nfoo = 1;',
+        [
+            "2:1 Read-only global 'foo' should not be modified."
         ]
     ],
     [
@@ -3655,12 +8141,159 @@ const ruleTests = [
         'no-invalid-regexp',
         "RegExp('[', 'v');",
         [
-            '1:1 Invalid regular expression: /[/v: Unterminated character class.'
+            '1:1 Invalid regular expression: /[/v: Invalid character in character class.'
         ]
     ],
     [
         'no-invalid-regexp',
         "RegExp('a', 'd');",
+        []
+    ],
+    [
+        'no-invalid-regexp',
+        'RegExp(x, "z");',
+        [
+            "1:1 Invalid flags supplied to RegExp constructor 'z'."
+        ]
+    ],
+    [
+        'no-invalid-regexp',
+        'new RegExp(x, "gg");',
+        [
+            "1:1 Duplicate flags ('g') supplied to RegExp constructor."
+        ]
+    ],
+    [
+        'no-invalid-regexp',
+        'new RegExp(x, "uv");',
+        [
+            "1:1 Regex 'u' and 'v' flags cannot be used together."
+        ]
+    ],
+    [
+        'no-invalid-regexp',
+        'new RegExp(x, "ggx");',
+        [
+            "1:1 Duplicate flags ('g') supplied to RegExp constructor."
+        ]
+    ],
+    [
+        'no-invalid-regexp',
+        'new RegExp(x, "gxx");',
+        [
+            "1:1 Invalid flags supplied to RegExp constructor 'xx'."
+        ]
+    ],
+    [
+        'no-invalid-regexp',
+        'new RegExp("[", x);',
+        [
+            '1:1 Invalid regular expression: /[/: Unterminated character class.'
+        ]
+    ],
+    [
+        'no-invalid-regexp',
+        'new RegExp("(", x);',
+        [
+            '1:1 Invalid regular expression: /(/: Unterminated group.'
+        ]
+    ],
+    [
+        'no-invalid-regexp',
+        'new RegExp("\\\\p{L}", x);',
+        []
+    ],
+    [
+        'no-invalid-regexp',
+        'new RegExp("[a&&b]", x);',
+        []
+    ],
+    [
+        'no-invalid-regexp',
+        'new RegExp("[", "g");',
+        [
+            '1:1 Invalid regular expression: /[/: Unterminated character class.'
+        ]
+    ],
+    [
+        'no-invalid-regexp',
+        'new RegExp("[", "v");',
+        [
+            '1:1 Invalid regular expression: /[/v: Invalid character in character class.'
+        ]
+    ],
+    [
+        'no-invalid-regexp',
+        'new RegExp("[a", "v");',
+        [
+            '1:1 Invalid regular expression: /[a/v: Unterminated character class.'
+        ]
+    ],
+    [
+        'no-invalid-regexp',
+        'new RegExp("[\\\\d-z]", "v");',
+        [
+            '1:1 Invalid regular expression: /[\\d-z]/v: Invalid character in character class.'
+        ]
+    ],
+    [
+        'no-invalid-regexp',
+        'new RegExp("\\\\", "u");',
+        [
+            '1:1 Invalid regular expression: /\\/u: Invalid escape.'
+        ]
+    ],
+    [
+        'no-invalid-regexp',
+        'new RegExp("\\\\u{110000}", "u");',
+        [
+            '1:1 Invalid regular expression: /\\u{110000}/u: Invalid unicode escape.'
+        ]
+    ],
+    [
+        'no-invalid-regexp',
+        'new RegExp("\\\\c", "u");',
+        [
+            '1:1 Invalid regular expression: /\\c/u: Invalid escape.'
+        ]
+    ],
+    [
+        'no-invalid-regexp',
+        'new RegExp("(?=a)*", "u");',
+        [
+            '1:1 Invalid regular expression: /(?=a)*/u: Nothing to repeat.'
+        ]
+    ],
+    [
+        'no-invalid-regexp',
+        'new RegExp("a", "dgimsy");',
+        []
+    ],
+    [
+        'no-invalid-regexp',
+        'new RegExp("a", "");',
+        []
+    ],
+    [
+        'no-invalid-regexp',
+        'new RegExp("a");',
+        []
+    ],
+    [
+        'no-invalid-regexp',
+        'new RegExp(1, "z");',
+        [
+            "1:1 Invalid flags supplied to RegExp constructor 'z'."
+        ]
+    ],
+    [
+        'no-invalid-regexp',
+        'window.RegExp("[");',
+        []
+    ],
+    [
+        'no-invalid-regexp',
+        'export function f(RegExp) { return new RegExp("["); }',
         []
     ],
     [
@@ -3942,6 +8575,322 @@ const ruleTests = [
         ]
     ],
     [
+        'no-invalid-this',
+        'export const a = (function () { return this; }?.bind)(x);',
+        []
+    ],
+    [
+        'no-invalid-this',
+        'export const a = (function () { return this; }?.bind)();',
+        [
+            "1:40 Unexpected 'this'."
+        ]
+    ],
+    [
+        'no-invalid-this',
+        'export const a = function () { return this; }?.bind(x);',
+        []
+    ],
+    [
+        'no-invalid-this',
+        'export const a = (function () { return this; })?.call(x);',
+        []
+    ],
+    [
+        'no-invalid-this',
+        'export const a = x[y](function () { return this; }, z);',
+        [
+            "1:44 Unexpected 'this'."
+        ]
+    ],
+    [
+        'no-invalid-this',
+        'export const a = f()(function () { return this; }, z);',
+        [
+            "1:43 Unexpected 'this'."
+        ]
+    ],
+    [
+        'no-invalid-this',
+        'export const a = x.map(function () { return this; }, z, w);',
+        [
+            "1:45 Unexpected 'this'."
+        ]
+    ],
+    [
+        'no-invalid-this',
+        'export const a = {m: c ? d : function () { return this; }};',
+        []
+    ],
+    [
+        'no-invalid-this',
+        'export const a = {m: c || function () { return this; }};',
+        []
+    ],
+    [
+        'no-invalid-this',
+        'export const a = {m: c?.d ?? function () { return this; }};',
+        []
+    ],
+    [
+        'no-invalid-this',
+        'x.y = (function () { return function () { return this; }; })();',
+        []
+    ],
+    [
+        'no-invalid-this',
+        'x.y = (() => function () { return this; })();',
+        []
+    ],
+    [
+        'no-invalid-this',
+        'x.y = (() => { return function () { return this; }; })();',
+        []
+    ],
+    [
+        'no-invalid-this',
+        'x.y = f(function () { return function () { return this; }; });',
+        [
+            "1:51 Unexpected 'this'."
+        ]
+    ],
+    [
+        'no-invalid-this',
+        'export function f() { return function () { return this; }; }',
+        [
+            "1:51 Unexpected 'this'."
+        ]
+    ],
+    [
+        'no-invalid-this',
+        'x.y = (() => function () { return this; });',
+        [
+            "1:35 Unexpected 'this'."
+        ]
+    ],
+    [
+        'no-invalid-this',
+        '[x.y = function () { return this; }] = a;',
+        []
+    ],
+    [
+        'no-invalid-this',
+        '[Foo = function () { return this; }] = a;',
+        []
+    ],
+    [
+        'no-invalid-this',
+        '[foo = function () { return this; }] = a;',
+        [
+            "1:29 Unexpected 'this'."
+        ]
+    ],
+    [
+        'no-invalid-this',
+        'Foo = function () { return this; };',
+        []
+    ],
+    [
+        'no-invalid-this',
+        'Foo = function foo() { return this; };',
+        [
+            "1:31 Unexpected 'this'."
+        ]
+    ],
+    [
+        'no-invalid-this',
+        'export const Foo = function foo() { return this; };',
+        [
+            "1:44 Unexpected 'this'."
+        ]
+    ],
+    [
+        'no-invalid-this',
+        'export const Foo = function () { return this; };',
+        []
+    ],
+    [
+        'no-invalid-this',
+        'export function \u00c9t() { return this; }',
+        []
+    ],
+    [
+        'no-invalid-this',
+        'export const a = function () { return this; }.bind(x);',
+        []
+    ],
+    [
+        'no-invalid-this',
+        'export const a = function () { return this; }.bind(null);',
+        [
+            "1:39 Unexpected 'this'."
+        ]
+    ],
+    [
+        'no-invalid-this',
+        'export const a = function () { return this; }.bind();',
+        [
+            "1:39 Unexpected 'this'."
+        ]
+    ],
+    [
+        'no-invalid-this',
+        'export const a = function () { return this; }?.call(x);',
+        []
+    ],
+    [
+        'no-invalid-this',
+        'export const a = function () { return this; }.bind;',
+        [
+            "1:39 Unexpected 'this'."
+        ]
+    ],
+    [
+        'no-invalid-this',
+        'export const a = function () { return this; }.foo(x);',
+        [
+            "1:39 Unexpected 'this'."
+        ]
+    ],
+    [
+        'no-invalid-this',
+        'export const a = Reflect.apply(function () { return this; }, x, []);',
+        []
+    ],
+    [
+        'no-invalid-this',
+        'export const a = Reflect.apply(function () { return this; }, null, []);',
+        [
+            "1:53 Unexpected 'this'."
+        ]
+    ],
+    [
+        'no-invalid-this',
+        'export const a = Reflect.apply(function () { return this; }, x);',
+        [
+            "1:53 Unexpected 'this'."
+        ]
+    ],
+    [
+        'no-invalid-this',
+        'export const a = Array.from(x, function () { return this; }, y);',
+        []
+    ],
+    [
+        'no-invalid-this',
+        'export const a = Int8Array.from(x, function () { return this; }, y);',
+        []
+    ],
+    [
+        'no-invalid-this',
+        'export const a = Array.from(x, function () { return this; }, undefined);',
+        [
+            "1:53 Unexpected 'this'."
+        ]
+    ],
+    [
+        'no-invalid-this',
+        'export const a = Array.fromAsync(x, function () { return this; }, y);',
+        []
+    ],
+    [
+        'no-invalid-this',
+        'export const a = x.forEach(function () { return this; }, y);',
+        []
+    ],
+    [
+        'no-invalid-this',
+        'export const a = x.findLastIndex(function () { return this; }, y);',
+        []
+    ],
+    [
+        'no-invalid-this',
+        'export const a = x.forEach(function () { return this; }, void 0);',
+        [
+            "1:49 Unexpected 'this'."
+        ]
+    ],
+    [
+        'no-invalid-this',
+        'export const a = x.forEach(function () { return this; });',
+        [
+            "1:49 Unexpected 'this'."
+        ]
+    ],
+    [
+        'no-invalid-this',
+        'export const a = x.reduce(function () { return this; }, y);',
+        [
+            "1:48 Unexpected 'this'."
+        ]
+    ],
+    [
+        'no-invalid-this',
+        'export const a = f(function () { return this; }, y);',
+        [
+            "1:41 Unexpected 'this'."
+        ]
+    ],
+    [
+        'no-invalid-this',
+        '/** @this Foo */\nexport function f() { return this; }',
+        []
+    ],
+    [
+        'no-invalid-this',
+        '/**\n * @this Foo\n */\nfunction f() { return this; }\nexport {f};',
+        []
+    ],
+    [
+        'no-invalid-this',
+        '/** @this Foo */\n\nfunction f() { return this; }\nexport {f};',
+        []
+    ],
+    [
+        'no-invalid-this',
+        '/* @this Foo */\nfunction f() { return this; }\nexport {f};',
+        []
+    ],
+    [
+        'no-invalid-this',
+        '/** @this Foo */\nexport const f = function () { return this; };',
+        []
+    ],
+    [
+        'no-invalid-this',
+        '/** @this Foo */\nexport const f = [function () { return this; }];',
+        []
+    ],
+    [
+        'no-invalid-this',
+        'foo(/* @this Foo */ function () { return this; });',
+        []
+    ],
+    [
+        'no-invalid-this',
+        'foo(/** @this Foo */ function () { return this; });',
+        []
+    ],
+    [
+        'no-invalid-this',
+        'foo(function () { /** @this Foo */ return this; });',
+        [
+            "1:43 Unexpected 'this'."
+        ]
+    ],
+    [
+        'no-invalid-this',
+        'export class A { [this.x] = 1; }',
+        [
+            "1:19 Unexpected 'this'."
+        ]
+    ],
+    [
+        'no-invalid-this',
+        'export class A { static x = this; static { this.y = 1; } }',
+        []
+    ],
+    [
         'no-irregular-whitespace',
         'export const a = 1;\u00a0',
         [
@@ -4016,6 +8965,845 @@ const ruleTests = [
             '1:23 Irregular whitespace not allowed.',
             '2:20 Irregular whitespace not allowed.'
         ]
+    ],
+    [
+        'no-irregular-whitespace',
+        '\ufeffexport const a = 1;',
+        []
+    ],
+    [
+        'no-irregular-whitespace',
+        '\ufeffexport const a = 1;\u00a0',
+        [
+            '1:20 Irregular whitespace not allowed.'
+        ]
+    ],
+    [
+        'no-labels',
+        'label: for (;;) { break label; }',
+        [
+            '1:1 Unexpected labeled statement.',
+            '1:19 Unexpected label in break statement.'
+        ]
+    ],
+    [
+        'no-labels',
+        'label: for (;;) { continue label; }',
+        [
+            '1:1 Unexpected labeled statement.',
+            '1:19 Unexpected label in continue statement.'
+        ]
+    ],
+    [
+        'no-labels',
+        'label: while (a) { break; }',
+        [
+            '1:1 Unexpected labeled statement.'
+        ]
+    ],
+    [
+        'no-labels',
+        'label: { break label; }',
+        [
+            '1:1 Unexpected labeled statement.',
+            '1:10 Unexpected label in break statement.'
+        ]
+    ],
+    [
+        'no-labels',
+        'label: switch (a) { case 1: break label; }',
+        [
+            '1:1 Unexpected labeled statement.',
+            '1:29 Unexpected label in break statement.'
+        ]
+    ],
+    [
+        'no-labels',
+        'for (;;) { break; }',
+        []
+    ],
+    [
+        'no-labels',
+        'for (;;) { continue; }',
+        []
+    ],
+    [
+        'no-labels',
+        'switch (a) { case 1: break; }',
+        []
+    ],
+    [
+        'no-labels',
+        'outer: for (;;) { inner: for (;;) { continue outer; break inner; } }',
+        [
+            '1:1 Unexpected labeled statement.',
+            '1:19 Unexpected labeled statement.',
+            '1:37 Unexpected label in continue statement.',
+            '1:53 Unexpected label in break statement.'
+        ]
+    ],
+    [
+        'no-labels',
+        'label: a();',
+        [
+            '1:1 Unexpected labeled statement.'
+        ]
+    ],
+    [
+        'no-labels',
+        'a: b: c();',
+        [
+            '1:1 Unexpected labeled statement.',
+            '1:4 Unexpected labeled statement.'
+        ]
+    ],
+    [
+        'no-labels',
+        'label: { a(); }',
+        [
+            '1:1 Unexpected labeled statement.'
+        ]
+    ],
+    [
+        'no-labels',
+        'label: for (;;) { const f = () => { for (;;) { break; } }; }',
+        [
+            '1:1 Unexpected labeled statement.'
+        ]
+    ],
+    [
+        'no-lone-blocks',
+        '{}',
+        [
+            '1:1 Block is redundant.'
+        ]
+    ],
+    [
+        'no-lone-blocks',
+        '{ a(); }',
+        [
+            '1:1 Block is redundant.'
+        ]
+    ],
+    [
+        'no-lone-blocks',
+        '{ let a = 1; }',
+        []
+    ],
+    [
+        'no-lone-blocks',
+        '{ const a = 1; }',
+        []
+    ],
+    [
+        'no-lone-blocks',
+        '{ var a = 1; }',
+        [
+            '1:1 Block is redundant.'
+        ]
+    ],
+    [
+        'no-lone-blocks',
+        '{ class A {} }',
+        []
+    ],
+    [
+        'no-lone-blocks',
+        '{ function f() {} }',
+        []
+    ],
+    [
+        'no-lone-blocks',
+        'if (a) { b(); }',
+        []
+    ],
+    [
+        'no-lone-blocks',
+        'if (a) { { b(); } }',
+        [
+            '1:10 Nested block is redundant.'
+        ]
+    ],
+    [
+        'no-lone-blocks',
+        'if (a) { { let b = 1; } }',
+        [
+            '1:10 Nested block is redundant.'
+        ]
+    ],
+    [
+        'no-lone-blocks',
+        'if (a) { c(); { b(); } }',
+        [
+            '1:15 Nested block is redundant.'
+        ]
+    ],
+    [
+        'no-lone-blocks',
+        'if (a) { c(); { let b; } }',
+        []
+    ],
+    [
+        'no-lone-blocks',
+        'function f() { { a(); } }',
+        [
+            '1:16 Nested block is redundant.'
+        ]
+    ],
+    [
+        'no-lone-blocks',
+        'function f() { a(); { b(); } }',
+        [
+            '1:21 Nested block is redundant.'
+        ]
+    ],
+    [
+        'no-lone-blocks',
+        'function f() { { let a; } }',
+        [
+            '1:16 Nested block is redundant.'
+        ]
+    ],
+    [
+        'no-lone-blocks',
+        'function f() { a(); { let b; } }',
+        []
+    ],
+    [
+        'no-lone-blocks',
+        'class A { static { { a(); } } }',
+        [
+            '1:20 Nested block is redundant.'
+        ]
+    ],
+    [
+        'no-lone-blocks',
+        'class A { static { b(); { a(); } } }',
+        [
+            '1:25 Nested block is redundant.'
+        ]
+    ],
+    [
+        'no-lone-blocks',
+        'class A { static { { let a; } } }',
+        [
+            '1:20 Nested block is redundant.'
+        ]
+    ],
+    [
+        'no-lone-blocks',
+        'class A { static { b(); { let a; } } }',
+        []
+    ],
+    [
+        'no-lone-blocks',
+        'switch (a) { case 1: { b(); } }',
+        []
+    ],
+    [
+        'no-lone-blocks',
+        'switch (a) { case 1: { b(); } break; }',
+        [
+            '1:22 Block is redundant.'
+        ]
+    ],
+    [
+        'no-lone-blocks',
+        'switch (a) { case 1: b(); { c(); } }',
+        [
+            '1:27 Block is redundant.'
+        ]
+    ],
+    [
+        'no-lone-blocks',
+        'switch (a) { case 1: { let b; } break; }',
+        []
+    ],
+    [
+        'no-lone-blocks',
+        'switch (a) { default: {} }',
+        []
+    ],
+    [
+        'no-lone-blocks',
+        '{ { a(); } }',
+        [
+            '1:1 Block is redundant.',
+            '1:3 Nested block is redundant.'
+        ]
+    ],
+    [
+        'no-lone-blocks',
+        '{ { let a; } }',
+        [
+            '1:1 Block is redundant.',
+            '1:3 Nested block is redundant.'
+        ]
+    ],
+    [
+        'no-lone-blocks',
+        '{ let a; { b(); } }',
+        [
+            '1:10 Nested block is redundant.'
+        ]
+    ],
+    [
+        'no-lone-blocks',
+        '{ { b(); } let a; }',
+        [
+            '1:3 Nested block is redundant.'
+        ]
+    ],
+    [
+        'no-lone-blocks',
+        '{ a(); { let b; } c(); }',
+        [
+            '1:1 Block is redundant.'
+        ]
+    ],
+    [
+        'no-lone-blocks',
+        'for (;;) { { a(); } }',
+        [
+            '1:12 Nested block is redundant.'
+        ]
+    ],
+    [
+        'no-lone-blocks',
+        'try { a(); } catch { { b(); } }',
+        [
+            '1:22 Nested block is redundant.'
+        ]
+    ],
+    [
+        'no-lone-blocks',
+        '{ var a; let b; }',
+        []
+    ],
+    [
+        'no-lone-blocks',
+        '{ label: { let a; } }',
+        [
+            '1:1 Block is redundant.'
+        ]
+    ],
+    [
+        'no-lone-blocks',
+        '{ for (let i = 0; ;) {} }',
+        [
+            '1:1 Block is redundant.'
+        ]
+    ],
+    [
+        'no-lone-blocks',
+        '{ function f() { "use strict"; } }',
+        []
+    ],
+    [
+        'no-lone-blocks',
+        '"use strict";\n{ function f() {} }',
+        []
+    ],
+    [
+        'no-lone-blocks',
+        'function g() { "use strict"; { function f() {} } }',
+        []
+    ],
+    [
+        'no-lone-blocks',
+        'function g() { { function f() {} } }',
+        [
+            '1:16 Nested block is redundant.'
+        ]
+    ],
+    [
+        'no-lone-blocks',
+        'class A { m() { { function f() {} } } }',
+        [
+            '1:17 Nested block is redundant.'
+        ]
+    ],
+    [
+        'no-lone-blocks',
+        'const g = () => { "use strict"; { function f() {} } };',
+        []
+    ],
+    [
+        'no-lone-blocks',
+        'const g = () => { { function f() {} } };',
+        [
+            '1:19 Nested block is redundant.'
+        ]
+    ],
+    [
+        'no-lone-blocks',
+        'const g = () => { a(); { function f() {} } };',
+        []
+    ],
+    [
+        'no-lone-blocks',
+        'class A extends (() => { { function f() {} } return B; })() {}',
+        []
+    ],
+    [
+        'no-lone-blocks',
+        'export function g() { if (a) { { function f() {} } } }',
+        [
+            '1:32 Nested block is redundant.'
+        ]
+    ],
+    [
+        'no-loop-func',
+        'for (var i = 0; i < 10; i++) { arr.push(function () { return i; }); }',
+        [
+            "1:41 Function declared in a loop contains unsafe references to variable(s) 'i'."
+        ]
+    ],
+    [
+        'no-loop-func',
+        'for (let i = 0; i < 10; i++) { arr.push(() => i); }',
+        []
+    ],
+    [
+        'no-loop-func',
+        'let x = 0; for (let i = 0; i < 10; i++) { arr.push(() => x); } x = 5;',
+        [
+            "1:52 Function declared in a loop contains unsafe references to variable(s) 'x'."
+        ]
+    ],
+    [
+        'no-loop-func',
+        'let x = 0; x = 1; for (let i = 0; i < 10; i++) { arr.push(() => x); }',
+        []
+    ],
+    [
+        'no-loop-func',
+        'for (let i = 0; i < 10; i++) { let x = i; arr.push(() => x); x++; }',
+        []
+    ],
+    [
+        'no-loop-func',
+        'const c = 1; while (a) { arr.push(() => c); }',
+        []
+    ],
+    [
+        'no-loop-func',
+        'var a = 0; while (a < 10) { arr.push(function () { return a; }); a++; }',
+        [
+            "1:38 Function declared in a loop contains unsafe references to variable(s) 'a'."
+        ]
+    ],
+    [
+        'no-loop-func',
+        'var a = 0; do { arr.push(function () { return a; }); a++; } while (a < 10);',
+        [
+            "1:26 Function declared in a loop contains unsafe references to variable(s) 'a'."
+        ]
+    ],
+    [
+        'no-loop-func',
+        'var a = 0; for (const k in obj) { arr.push(() => a + k); a++; }',
+        [
+            "1:44 Function declared in a loop contains unsafe references to variable(s) 'a'."
+        ]
+    ],
+    [
+        'no-loop-func',
+        'var a = 0; for (const k of list) { arr.push(() => a + k); a++; }',
+        [
+            "1:45 Function declared in a loop contains unsafe references to variable(s) 'a'."
+        ]
+    ],
+    [
+        'no-loop-func',
+        'for (var i = 0; i < 10; i++) { (function () { return i; })(); }',
+        []
+    ],
+    [
+        'no-loop-func',
+        'for (var i = 0; i < 10; i++) { (() => i)(); }',
+        []
+    ],
+    [
+        'no-loop-func',
+        'for (var i = 0; i < 10; i++) { (function f() { return i + f; })(); }',
+        [
+            "1:33 Function declared in a loop contains unsafe references to variable(s) 'i'."
+        ]
+    ],
+    [
+        'no-loop-func',
+        'for (var i = 0; i < 10; i++) { (async function () { return i; })(); }',
+        [
+            "1:33 Function declared in a loop contains unsafe references to variable(s) 'i'."
+        ]
+    ],
+    [
+        'no-loop-func',
+        'for (var i = 0; i < 10; i++) { (function () { arr.push(() => i); })(); }',
+        [
+            "1:56 Function declared in a loop contains unsafe references to variable(s) 'i'."
+        ]
+    ],
+    [
+        'no-loop-func',
+        'for (var i = 0; i < 10; i++) { function g() { return i; } }',
+        [
+            "1:32 Function declared in a loop contains unsafe references to variable(s) 'i'."
+        ]
+    ],
+    [
+        'no-loop-func',
+        'for (var i = 0; i < 10; i++) { arr.push(function* () { yield i; }); }',
+        [
+            "1:41 Function declared in a loop contains unsafe references to variable(s) 'i'."
+        ]
+    ],
+    [
+        'no-loop-func',
+        'for (var i = (() => 1)(); i < 10; i++) { foo(); }',
+        []
+    ],
+    [
+        'no-loop-func',
+        'for (var i = 0; i < (() => 10)(); i++) { foo(); }',
+        []
+    ],
+    [
+        'no-loop-func',
+        'let x = 0; for (const k of (() => list)()) { x++; }',
+        []
+    ],
+    [
+        'no-loop-func',
+        'for (let i = 0; i < 10; i++) { for (var j = 0; j < 10; j++) { arr.push(() => i + j); } }',
+        [
+            "1:72 Function declared in a loop contains unsafe references to variable(s) 'j'."
+        ]
+    ],
+    [
+        'no-loop-func',
+        'var a = 0, b = 0; for (;;) { arr.push(() => a + b + a); a++; b++; }',
+        [
+            "1:39 Function declared in a loop contains unsafe references to variable(s) 'a', 'b'."
+        ]
+    ],
+    [
+        'no-loop-func',
+        'let y = 0; for (;;) { arr.push(() => y); } function g() { y = 1; }',
+        [
+            "1:32 Function declared in a loop contains unsafe references to variable(s) 'y'."
+        ]
+    ],
+    [
+        'no-loop-func',
+        'for (;;) { arr.push(() => Math.max(1, 2)); }',
+        []
+    ],
+    [
+        'no-loop-func',
+        'for (;;) { arr.push(() => undefinedVar); }',
+        []
+    ],
+    [
+        'no-loop-func',
+        'let x; for (;;) { x = 1; arr.push(() => x); }',
+        [
+            "1:35 Function declared in a loop contains unsafe references to variable(s) 'x'."
+        ]
+    ],
+    [
+        'no-loop-func',
+        'for (;;) { let x; arr.push(() => x); x = 2; }',
+        []
+    ],
+    [
+        'no-loop-func',
+        'for (;;) { for (;;) { let x = 0; arr.push(() => x); x = 1; } }',
+        []
+    ],
+    [
+        'no-loop-func',
+        'let z = 0; for (;;) { for (;;) { arr.push(() => z); } } z = 1;',
+        [
+            "1:43 Function declared in a loop contains unsafe references to variable(s) 'z'."
+        ]
+    ],
+    [
+        'no-loop-func',
+        'function outer() { let v = 0; for (;;) { arr.push(() => v); v++; } }',
+        [
+            "1:51 Function declared in a loop contains unsafe references to variable(s) 'v'."
+        ]
+    ],
+    [
+        'no-loop-func',
+        'for (var i = 0; i < 1; i++) { class A { m() { return i; } } }',
+        [
+            "1:42 Function declared in a loop contains unsafe references to variable(s) 'i'."
+        ]
+    ],
+    [
+        'no-loop-func',
+        'let w = 0; for (;;) { arr.push(() => w); } w = 1; for (;;) { arr.push(() => w); }',
+        [
+            "1:32 Function declared in a loop contains unsafe references to variable(s) 'w'."
+        ]
+    ],
+    [
+        'no-loop-func',
+        'for (;;) { const fn = (p) => p + 1; }',
+        []
+    ],
+    [
+        'no-loop-func',
+        'for (;;) { let q = 0; for (;;) { arr.push(() => q); } q = 1; }',
+        [
+            "1:43 Function declared in a loop contains unsafe references to variable(s) 'q'."
+        ]
+    ],
+    [
+        'no-loop-func',
+        'for (var i = 0; i < 1; i++) { arr.push(() => { { use(b); } return a + i; }); var a, b; }',
+        [
+            "1:40 Function declared in a loop contains unsafe references to variable(s) 'i'."
+        ]
+    ],
+    [
+        'no-loop-func',
+        'var x = 0; label: for (;;) { arr.push(() => x); x++; }',
+        [
+            "1:39 Function declared in a loop contains unsafe references to variable(s) 'x'."
+        ]
+    ],
+    [
+        'no-loop-func',
+        'for (var i in obj) { arr.push(() => i); }',
+        [
+            "1:31 Function declared in a loop contains unsafe references to variable(s) 'i'."
+        ]
+    ],
+    [
+        'no-loop-func',
+        'for (var i of list) { arr.push(() => i); }',
+        [
+            "1:32 Function declared in a loop contains unsafe references to variable(s) 'i'."
+        ]
+    ],
+    [
+        'no-loop-func',
+        'for (let i of list) { arr.push(() => i); }',
+        []
+    ],
+    [
+        'no-loop-func',
+        'while (a) { const fn = function named() { return a; }; }',
+        []
+    ],
+    [
+        'no-loop-func',
+        'for (var i = 0; i < 1; i++) { (function f() { return i; })(); }',
+        []
+    ],
+    [
+        'no-loss-of-precision',
+        'export const a = 10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001;',
+        [
+            '1:18 This number literal will lose precision at runtime.'
+        ]
+    ],
+    [
+        'no-loss-of-precision',
+        'export const a = 9007199254740993;',
+        [
+            '1:18 This number literal will lose precision at runtime.'
+        ]
+    ],
+    [
+        'no-loss-of-precision',
+        'export const a = 9007199254740992;',
+        []
+    ],
+    [
+        'no-loss-of-precision',
+        'export const a = 5123000000000000000000000000001;',
+        [
+            '1:18 This number literal will lose precision at runtime.'
+        ]
+    ],
+    [
+        'no-loss-of-precision',
+        'export const a = 0.1;',
+        []
+    ],
+    [
+        'no-loss-of-precision',
+        'export const a = 1.0000000000000001;',
+        [
+            '1:18 This number literal will lose precision at runtime.'
+        ]
+    ],
+    [
+        'no-loss-of-precision',
+        'export const a = 0;',
+        []
+    ],
+    [
+        'no-loss-of-precision',
+        'export const a = 0.0;',
+        []
+    ],
+    [
+        'no-loss-of-precision',
+        'export const a = 0e5;',
+        []
+    ],
+    [
+        'no-loss-of-precision',
+        'export const a = 0x20000000000001;',
+        [
+            '1:18 This number literal will lose precision at runtime.'
+        ]
+    ],
+    [
+        'no-loss-of-precision',
+        'export const a = 0x1F;',
+        []
+    ],
+    [
+        'no-loss-of-precision',
+        'export const a = 0b11111111111111111111111111111111111111111111111111111;',
+        []
+    ],
+    [
+        'no-loss-of-precision',
+        'export const a = 0B1;',
+        []
+    ],
+    [
+        'no-loss-of-precision',
+        'export const a = 0o377777777777777777777;',
+        [
+            '1:18 This number literal will lose precision at runtime.'
+        ]
+    ],
+    [
+        'no-loss-of-precision',
+        'export const a = 0o17;',
+        []
+    ],
+    [
+        'no-loss-of-precision',
+        'export const a = 1_000_000;',
+        []
+    ],
+    [
+        'no-loss-of-precision',
+        'export const a = 9_007_199_254_740_993;',
+        [
+            '1:18 This number literal will lose precision at runtime.'
+        ]
+    ],
+    [
+        'no-loss-of-precision',
+        'export const a = 12300000000000000000000000;',
+        []
+    ],
+    [
+        'no-loss-of-precision',
+        'export const a = 1e500;',
+        [
+            '1:18 This number literal will lose precision at runtime.'
+        ]
+    ],
+    [
+        'no-loss-of-precision',
+        'export const a = 2e-500;',
+        [
+            '1:18 This number literal will lose precision at runtime.'
+        ]
+    ],
+    [
+        'no-loss-of-precision',
+        'export const a = 5.;',
+        []
+    ],
+    [
+        'no-loss-of-precision',
+        'export const a = 5.e3;',
+        []
+    ],
+    [
+        'no-loss-of-precision',
+        'export const a = .5;',
+        []
+    ],
+    [
+        'no-loss-of-precision',
+        'export const a = .000000000000000000000000000000000001;',
+        []
+    ],
+    [
+        'no-loss-of-precision',
+        'export const a = 123.456e10;',
+        []
+    ],
+    [
+        'no-loss-of-precision',
+        'export const a = 1.23456789012345678e5;',
+        [
+            '1:18 This number literal will lose precision at runtime.'
+        ]
+    ],
+    [
+        'no-loss-of-precision',
+        'export const a = 900719925474099.3;',
+        []
+    ],
+    [
+        'no-loss-of-precision',
+        'export const a = 1n;',
+        []
+    ],
+    [
+        'no-loss-of-precision',
+        'export const a = 0.00001;',
+        []
+    ],
+    [
+        'no-loss-of-precision',
+        'export const a = 1.5E-7;',
+        []
+    ],
+    [
+        'no-loss-of-precision',
+        'export const a = 100;',
+        []
+    ],
+    [
+        'no-loss-of-precision',
+        'export const a = 100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000;',
+        []
+    ],
+    [
+        'no-loss-of-precision',
+        "export const a = '9007199254740993';",
+        []
+    ],
+    [
+        'no-loss-of-precision',
+        'export const a = 0x1fffffffffffff;',
+        []
+    ],
+    [
+        'no-loss-of-precision',
+        'export const a = 4.9406564584124654e-324;',
+        []
+    ],
+    [
+        'no-loss-of-precision',
+        'export const a = 0.0000;',
+        []
     ],
     [
         'no-misleading-character-class',
@@ -4197,6 +9985,660 @@ const ruleTests = [
         []
     ],
     [
+        'no-misleading-character-class',
+        'export const a = new RegExp("[A\\u0301]" + (1 != 2));',
+        [
+            '1:29 Unexpected combined character in character class.'
+        ]
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = new RegExp(("[A\\u0301]" || x) + (0 && x) + (1 ?? x) + (x || 1) + (1 && x));',
+        []
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = /[\\1\\u0301]/;',
+        [
+            '1:20 Unexpected combined character in character class.'
+        ]
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = /[\\377\\u0301\\48]/;',
+        [
+            '1:20 Unexpected combined character in character class.'
+        ]
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = /[\\\u{1f44d}\\u{1F3FB}]/;',
+        [
+            "1:20 Unexpected surrogate pair in character class. Use 'u' flag."
+        ]
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = /[\\u0041&&\\u0301]/v;',
+        []
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = /[\\u0041--\\u0301]/v;',
+        []
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = new RegExp("[A\\u0301]" + (1 + 1n));',
+        []
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = new RegExp("[A\\u0301]" + (null ?? 1) + (x ?? 1));',
+        []
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = new RegExp("[A\\u0301]" + ("a" ? 1 : 2) + (0 ? 1 : 2));',
+        [
+            '1:29 Unexpected combined character in character class.'
+        ]
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = new RegExp("[A\\u0301]" + x.y);',
+        []
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = new RegExp("[A\\u0301");',
+        []
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = new RegExp("[A\\u0301]", "uv");',
+        []
+    ],
+    [
+        'no-misleading-character-class',
+        'const r = /[A\\u0301]/;\nexport const a = new RegExp(r);',
+        [
+            '1:13 Unexpected combined character in character class.'
+        ]
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = new RegExp("[A\\u0301]" + `x`);',
+        [
+            '1:29 Unexpected combined character in character class.'
+        ]
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = /[A\u0301]/;',
+        [
+            '1:20 Unexpected combined character in character class.'
+        ]
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = /[A\u0301][A\u0301]/;',
+        [
+            '1:20 Unexpected combined character in character class.',
+            '1:24 Unexpected combined character in character class.'
+        ]
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = /[A\u0301B\u0301]/;',
+        [
+            '1:20 Unexpected combined character in character class.',
+            '1:22 Unexpected combined character in character class.'
+        ]
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = /[\\u0041\\u0301]/;',
+        [
+            '1:20 Unexpected combined character in character class.'
+        ]
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = /[\\x41\\u0301]/;',
+        [
+            '1:20 Unexpected combined character in character class.'
+        ]
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = /[\\cA\\u0301]/;',
+        [
+            '1:20 Unexpected combined character in character class.'
+        ]
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = /[\\n\\u0301]/;',
+        [
+            '1:20 Unexpected combined character in character class.'
+        ]
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = /[\\0\\u0301]/;',
+        [
+            '1:20 Unexpected combined character in character class.'
+        ]
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = /[\\d\\u0301]/;',
+        []
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = /[\\u0300-\\u0301]/;',
+        []
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = /[\\u0041-\\u0042\\u0301]/;',
+        [
+            '1:27 Unexpected combined character in character class.'
+        ]
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = /[\\u0041\\u0301-\\u0302]/;',
+        [
+            '1:20 Unexpected combined character in character class.'
+        ]
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = /[a\\u0301-]/;',
+        [
+            '1:20 Unexpected combined character in character class.'
+        ]
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = /[\\u{1F44D}\\u{1F3FB}]/u;',
+        [
+            '1:20 Unexpected modified Emoji in character class.'
+        ]
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = /[\\u{1F3FB}\\u{1F3FB}]/u;',
+        []
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = /[\\u{1F1EF}\\u{1F1F5}]/u;',
+        [
+            '1:20 Unexpected national flag in character class.'
+        ]
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = /[\\u{1F1EF}\\u{1F1F5}\\u{1F1EF}]/u;',
+        [
+            '1:20 Unexpected national flag in character class.',
+            '1:29 Unexpected national flag in character class.'
+        ]
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = /[\\uD83D\\uDC4D]/;',
+        [
+            "1:20 Unexpected surrogate pair in character class. Use 'u' flag."
+        ]
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = /[\\uD83D\\uDC4D]/u;',
+        []
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = /[\\u{D83D}\\u{DC4D}]/u;',
+        [
+            '1:20 Unexpected surrogate pair in character class.'
+        ]
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = /[\\u{D83D}\\uDC4D]/u;',
+        [
+            '1:20 Unexpected surrogate pair in character class.'
+        ]
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = /[\\u{1F468}\\u200D\\u{1F469}\\u200D\\u{1F466}]/u;',
+        [
+            '1:20 Unexpected joined character sequence in character class.'
+        ]
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = /[\\u{1F468}\\u200D\\u{1F469}x\\u{1F468}\\u200D\\u{1F469}]/u;',
+        [
+            '1:20 Unexpected joined character sequence in character class.',
+            '1:45 Unexpected joined character sequence in character class.'
+        ]
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = /[\\u200D\\u200D\\u200D]/u;',
+        []
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = /[a\\u200D]/u;',
+        []
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = /[\\p{L}\\u0301]/u;',
+        []
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = /[\\P{L}\\u0301]/u;',
+        []
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = /[\\q{abc}\\u0301]/v;',
+        []
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = /[[a]\\u0301]/v;',
+        []
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = /[\\u0301\\u0301]/;',
+        []
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = /[\\]\\u0301]/;',
+        [
+            '1:20 Unexpected combined character in character class.'
+        ]
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = /\\[a\\u0301]/;',
+        []
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = /[\\x\\u0301]/;',
+        [
+            '1:20 Unexpected combined character in character class.'
+        ]
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = /[\\u{41}\\u0301]/;',
+        [
+            '1:25 Unexpected combined character in character class.'
+        ]
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = /[\\8\\u0301]/;',
+        [
+            '1:20 Unexpected combined character in character class.'
+        ]
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = new RegExp("[\\u0041\\u0301]");',
+        [
+            '1:31 Unexpected combined character in character class.'
+        ]
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = new RegExp("[A\\u0301]", "u");',
+        [
+            '1:31 Unexpected combined character in character class.'
+        ]
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = new RegExp("[A\u0301]");',
+        [
+            '1:31 Unexpected combined character in character class.'
+        ]
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = new RegExp("[\\x41\\u0301]");',
+        [
+            '1:31 Unexpected combined character in character class.'
+        ]
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = new RegExp("[\\u{1F44D}\\u{1F3FB}]", "u");',
+        [
+            '1:31 Unexpected modified Emoji in character class.'
+        ]
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = new RegExp("[\\\n\\u0041\\u0301]");',
+        [
+            '2:1 Unexpected combined character in character class.'
+        ]
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = new RegExp(`[\\u0041\\u0301]`);',
+        [
+            '1:31 Unexpected combined character in character class.'
+        ]
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = new RegExp(`[A\r\n\\u0301]`);',
+        [
+            '1:32 Unexpected combined character in character class.'
+        ]
+    ],
+    [
+        'no-misleading-character-class',
+        `export const a = new RegExp(\`[\\u0041\\u0301\${x}]\`);`,
+        []
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = new RegExp(/[A\\u0301]/, "u");',
+        [
+            '1:31 Unexpected combined character in character class.'
+        ]
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = new RegExp(/[A\\u0301]/);',
+        [
+            '1:31 Unexpected combined character in character class.'
+        ]
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = new RegExp(/[A\\u0301]/, x);',
+        []
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = new RegExp(/[A\\u0301]/, /x/);',
+        [
+            '1:31 Unexpected combined character in character class.'
+        ]
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = new RegExp("[A\\u0301]", 1);',
+        [
+            '1:31 Unexpected combined character in character class.'
+        ]
+    ],
+    [
+        'no-misleading-character-class',
+        'const s = "[A\\u0301]";\nexport const a = new RegExp(s);',
+        [
+            '2:29 Unexpected combined character in character class.'
+        ]
+    ],
+    [
+        'no-misleading-character-class',
+        'let s = "[A\\u0301]";\nexport const a = new RegExp(s);',
+        [
+            '2:29 Unexpected combined character in character class.'
+        ]
+    ],
+    [
+        'no-misleading-character-class',
+        'let s = "[A\\u0301]";\ns = "";\nexport const a = new RegExp(s);',
+        []
+    ],
+    [
+        'no-misleading-character-class',
+        'var s = "[A\\u0301]", t = s + "x";\nexport const a = new RegExp("(" + t + ")");',
+        [
+            '2:29 Unexpected combined character in character class.'
+        ]
+    ],
+    [
+        'no-misleading-character-class',
+        'const {s} = x;\nexport const a = new RegExp(s);',
+        []
+    ],
+    [
+        'no-misleading-character-class',
+        'export function f(s) { return new RegExp(s); }',
+        []
+    ],
+    [
+        'no-misleading-character-class',
+        'var s = s + "[A\\u0301]";\nexport const a = new RegExp(s);',
+        []
+    ],
+    [
+        'no-misleading-character-class',
+        `const s = "A\\u0301";\nexport const a = new RegExp(\`[\${s}]\`);`,
+        [
+            '2:29 Unexpected combined character in character class.'
+        ]
+    ],
+    [
+        'no-misleading-character-class',
+        `export const a = new RegExp(\`[\${x}]\`);`,
+        []
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = new RegExp(x ? "[A\\u0301]" : "");',
+        []
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = new RegExp(1 ? "[A\\u0301]" : "");',
+        [
+            '1:29 Unexpected combined character in character class.'
+        ]
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = new RegExp(x || "[A\\u0301]");',
+        []
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = new RegExp("" || "[A\\u0301]");',
+        [
+            '1:29 Unexpected combined character in character class.'
+        ]
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = new RegExp("x" && "[A\\u0301]");',
+        [
+            '1:29 Unexpected combined character in character class.'
+        ]
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = new RegExp(null ?? "[A\\u0301]");',
+        [
+            '1:29 Unexpected combined character in character class.'
+        ]
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = new RegExp((x, "[A\\u0301]"));',
+        [
+            '1:30 Unexpected combined character in character class.'
+        ]
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = new RegExp(x = "[A\\u0301]");',
+        [
+            '1:29 Unexpected combined character in character class.'
+        ]
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = new RegExp(x += "[A\\u0301]");',
+        []
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = new RegExp("[A\\u0301]" + undefined);',
+        [
+            '1:29 Unexpected combined character in character class.'
+        ]
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = new RegExp("[A\\u0301]" + NaN + Infinity);',
+        [
+            '1:29 Unexpected combined character in character class.'
+        ]
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = new RegExp("[A\\u0301]" + window);',
+        []
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = new RegExp("[A\\u0301]" + void 0 + typeof 1 + -1 + +1 + !1 + ~1);',
+        [
+            '1:29 Unexpected combined character in character class.'
+        ]
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = new RegExp("[A\\u0301]" + -x);',
+        []
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = new RegExp("[A\\u0301]" + (1 - 1) + (2 * 3) + (1 / 2) + (5 % 3) + (2 ** 3));',
+        [
+            '1:29 Unexpected combined character in character class.'
+        ]
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = new RegExp("[A\\u0301]" + (1 === 1) + (1 !== 1) + (1 < 2) + (1 <= 2) + (1 > 2) + (1 >= 2));',
+        [
+            '1:29 Unexpected combined character in character class.'
+        ]
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = new RegExp("[A\\u0301]" + (1 << 2) + (8 >> 1) + (8 >>> 1) + (1 | 2) + (1 ^ 3) + (1 & 3));',
+        [
+            '1:29 Unexpected combined character in character class.'
+        ]
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = new RegExp("[A\\u0301]" + (1 == 1));',
+        [
+            '1:29 Unexpected combined character in character class.'
+        ]
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = new RegExp("[A\\u0301]" + (x in y));',
+        []
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = new RegExp("[A\\u0301]" + 1n);',
+        [
+            '1:29 Unexpected combined character in character class.'
+        ]
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = new RegExp("[A\\u0301]" + -1n);',
+        [
+            '1:29 Unexpected combined character in character class.'
+        ]
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = new RegExp("[A\\u0301]" + +1n);',
+        []
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = new RegExp("[A\\u0301]" + delete x.y);',
+        []
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = new RegExp("[A\\u0301]" + /x/);',
+        [
+            '1:29 Unexpected combined character in character class.'
+        ]
+    ],
+    [
+        'no-misleading-character-class',
+        `export const a = new RegExp(\`[A\\u0301]\${1}\`);`,
+        [
+            '1:29 Unexpected combined character in character class.'
+        ]
+    ],
+    [
+        'no-misleading-character-class',
+        `export const a = new RegExp(\`[A\\u0301]\${x}\`);`,
+        []
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = window.RegExp("[A\\u0301]");',
+        [
+            '1:34 Unexpected combined character in character class.'
+        ]
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = globalThis.RegExp("[A\\u0301]");',
+        [
+            '1:38 Unexpected combined character in character class.'
+        ]
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = new RegExp();',
+        []
+    ],
+    [
+        'no-misleading-character-class',
+        'export const a = f("[A\\u0301]");',
+        []
+    ],
+    [
+        'no-misleading-character-class',
+        'export function f(RegExp) { return new RegExp("[A\\u0301]"); }',
+        []
+    ],
+    [
         'no-misleading-indentation',
         'if (x)\n    a();\nelse if (y)\n    b();\n    c();',
         [
@@ -4245,6 +10687,300 @@ const ruleTests = [
         [
             "3:5 Statement is indented as part of the 'while' body, but is outside it."
         ]
+    ],
+    [
+        'no-multi-assign',
+        'a = b = c;',
+        [
+            '1:5 Unexpected chained assignment.'
+        ]
+    ],
+    [
+        'no-multi-assign',
+        'a = b = c = d;',
+        [
+            '1:5 Unexpected chained assignment.',
+            '1:9 Unexpected chained assignment.'
+        ]
+    ],
+    [
+        'no-multi-assign',
+        'a = b;',
+        []
+    ],
+    [
+        'no-multi-assign',
+        'let a = b = c;',
+        [
+            '1:9 Unexpected chained assignment.'
+        ]
+    ],
+    [
+        'no-multi-assign',
+        'const a = (b = c);',
+        [
+            '1:12 Unexpected chained assignment.'
+        ]
+    ],
+    [
+        'no-multi-assign',
+        'var a = b, c = d;',
+        []
+    ],
+    [
+        'no-multi-assign',
+        'a += b = c;',
+        [
+            '1:6 Unexpected chained assignment.'
+        ]
+    ],
+    [
+        'no-multi-assign',
+        'a = b += c;',
+        [
+            '1:5 Unexpected chained assignment.'
+        ]
+    ],
+    [
+        'no-multi-assign',
+        'class A { x = y = 1; }',
+        [
+            '1:15 Unexpected chained assignment.'
+        ]
+    ],
+    [
+        'no-multi-assign',
+        'class A { static x = y = 1; }',
+        [
+            '1:22 Unexpected chained assignment.'
+        ]
+    ],
+    [
+        'no-multi-assign',
+        'class A { [a = b] = 1; }',
+        []
+    ],
+    [
+        'no-multi-assign',
+        'f(a = b);',
+        []
+    ],
+    [
+        'no-multi-assign',
+        'a = f(b = c);',
+        []
+    ],
+    [
+        'no-multi-assign',
+        'for (let i = j = 0; ;) {}',
+        [
+            '1:14 Unexpected chained assignment.'
+        ]
+    ],
+    [
+        'no-multi-assign',
+        'a.b = c.d = e;',
+        [
+            '1:7 Unexpected chained assignment.'
+        ]
+    ],
+    [
+        'no-multi-assign',
+        '[a] = [b] = c;',
+        [
+            '1:7 Unexpected chained assignment.'
+        ]
+    ],
+    [
+        'no-multi-assign',
+        'a = (b, c = d);',
+        []
+    ],
+    [
+        'no-multi-assign',
+        'a ??= b ||= c;',
+        [
+            '1:7 Unexpected chained assignment.'
+        ]
+    ],
+    [
+        'no-multi-assign',
+        'const {x} = y = z;',
+        [
+            '1:13 Unexpected chained assignment.'
+        ]
+    ],
+    [
+        'no-multi-str',
+        "const a = 'line one \\\n line two';",
+        [
+            '1:11 Multiline support is limited to browsers supporting ES5 only.'
+        ]
+    ],
+    [
+        'no-multi-str',
+        "const a = 'line one \\n line two';",
+        []
+    ],
+    [
+        'no-multi-str',
+        "const a = 'abc';",
+        []
+    ],
+    [
+        'no-multi-str',
+        'const a = `line one\nline two`;',
+        []
+    ],
+    [
+        'no-multi-str',
+        "const a = 'a\\\r\nb';",
+        [
+            '1:11 Multiline support is limited to browsers supporting ES5 only.'
+        ]
+    ],
+    [
+        'no-multi-str',
+        "const a = 'a\\\rb';",
+        [
+            '1:11 Multiline support is limited to browsers supporting ES5 only.'
+        ]
+    ],
+    [
+        'no-multi-str',
+        "const a = 'a\u2028b';",
+        [
+            '1:11 Multiline support is limited to browsers supporting ES5 only.'
+        ]
+    ],
+    [
+        'no-multi-str',
+        "const a = 'a\u2029b';",
+        [
+            '1:11 Multiline support is limited to browsers supporting ES5 only.'
+        ]
+    ],
+    [
+        'no-multi-str',
+        'const a = "a\\\nb";',
+        [
+            '1:11 Multiline support is limited to browsers supporting ES5 only.'
+        ]
+    ],
+    [
+        'no-multi-str',
+        'const a = /a\\nb/;',
+        []
+    ],
+    [
+        'no-multi-str',
+        'const a = 1;',
+        []
+    ],
+    [
+        'no-multi-str',
+        "f('a\\\nb', 'c\\\nd');",
+        [
+            '1:3 Multiline support is limited to browsers supporting ES5 only.',
+            '2:5 Multiline support is limited to browsers supporting ES5 only.'
+        ]
+    ],
+    [
+        'no-multi-str',
+        "const a = {'a\\\nb': 1};",
+        [
+            '1:12 Multiline support is limited to browsers supporting ES5 only.'
+        ]
+    ],
+    [
+        'no-new',
+        'new Foo();',
+        [
+            "1:1 Do not use 'new' for side effects."
+        ]
+    ],
+    [
+        'no-new',
+        'new Foo;',
+        [
+            "1:1 Do not use 'new' for side effects."
+        ]
+    ],
+    [
+        'no-new',
+        '(new Foo());',
+        [
+            "1:1 Do not use 'new' for side effects."
+        ]
+    ],
+    [
+        'no-new',
+        'const a = new Foo();',
+        []
+    ],
+    [
+        'no-new',
+        'a = new Foo();',
+        []
+    ],
+    [
+        'no-new',
+        'new Foo(), b();',
+        []
+    ],
+    [
+        'no-new',
+        'if (new Foo()) {}',
+        []
+    ],
+    [
+        'no-new',
+        'f(new Foo());',
+        []
+    ],
+    [
+        'no-new',
+        'new new Foo()();',
+        [
+            "1:1 Do not use 'new' for side effects."
+        ]
+    ],
+    [
+        'no-new',
+        'new Foo().bar();',
+        []
+    ],
+    [
+        'no-new',
+        'new Foo().bar;',
+        []
+    ],
+    [
+        'no-new',
+        'function f() { new Foo(); }',
+        [
+            "1:16 Do not use 'new' for side effects."
+        ]
+    ],
+    [
+        'no-new',
+        'new (class {})();',
+        [
+            "1:1 Do not use 'new' for side effects."
+        ]
+    ],
+    [
+        'no-new',
+        'new Foo()\nnew Bar()',
+        [
+            "1:1 Do not use 'new' for side effects.",
+            "2:1 Do not use 'new' for side effects."
+        ]
+    ],
+    [
+        'no-new',
+        'void new Foo();',
+        []
     ],
     [
         'no-new-func',
@@ -4490,6 +11226,97 @@ const ruleTests = [
         []
     ],
     [
+        'no-object-constructor',
+        'const a = new Object();',
+        [
+            '1:11 The object literal notation {} is preferable.'
+        ]
+    ],
+    [
+        'no-object-constructor',
+        'const a = new Object;',
+        [
+            '1:11 The object literal notation {} is preferable.'
+        ]
+    ],
+    [
+        'no-object-constructor',
+        'const a = Object();',
+        [
+            '1:11 The object literal notation {} is preferable.'
+        ]
+    ],
+    [
+        'no-object-constructor',
+        'const a = new Object(b);',
+        []
+    ],
+    [
+        'no-object-constructor',
+        'const a = Object(b);',
+        []
+    ],
+    [
+        'no-object-constructor',
+        'const a = Object(...b);',
+        []
+    ],
+    [
+        'no-object-constructor',
+        'const a = Object?.();',
+        [
+            '1:11 The object literal notation {} is preferable.'
+        ]
+    ],
+    [
+        'no-object-constructor',
+        'const a = window.Object();',
+        []
+    ],
+    [
+        'no-object-constructor',
+        'const a = Object.create(null);',
+        []
+    ],
+    [
+        'no-object-constructor',
+        'function f(Object) { return new Object(); }',
+        []
+    ],
+    [
+        'no-object-constructor',
+        'const Object = class {};\nconst a = new Object();',
+        []
+    ],
+    [
+        'no-object-constructor',
+        'new Object();',
+        [
+            '1:1 The object literal notation {} is preferable.'
+        ]
+    ],
+    [
+        'no-object-constructor',
+        'Object();',
+        [
+            '1:1 The object literal notation {} is preferable.'
+        ]
+    ],
+    [
+        'no-object-constructor',
+        'const f = () => new Object();',
+        [
+            '1:17 The object literal notation {} is preferable.'
+        ]
+    ],
+    [
+        'no-object-constructor',
+        'const a = new (Object)();',
+        [
+            '1:11 The object literal notation {} is preferable.'
+        ]
+    ],
+    [
         'no-param-reassign',
         'export function f(a) { a = 1; }',
         [
@@ -4622,6 +11449,173 @@ const ruleTests = [
         ]
     ],
     [
+        'no-promise-executor-return',
+        'new Promise((resolve) => resolve(1));',
+        [
+            '1:26 Return values from promise executor functions cannot be read.'
+        ]
+    ],
+    [
+        'no-promise-executor-return',
+        'new Promise((resolve) => { resolve(1); });',
+        []
+    ],
+    [
+        'no-promise-executor-return',
+        'new Promise((resolve) => { return resolve(1); });',
+        [
+            '1:28 Return values from promise executor functions cannot be read.'
+        ]
+    ],
+    [
+        'no-promise-executor-return',
+        'new Promise(function (resolve) { return 1; });',
+        [
+            '1:34 Return values from promise executor functions cannot be read.'
+        ]
+    ],
+    [
+        'no-promise-executor-return',
+        'new Promise(function (resolve) { return; });',
+        []
+    ],
+    [
+        'no-promise-executor-return',
+        'new Promise((resolve) => void resolve(1));',
+        [
+            '1:26 Return values from promise executor functions cannot be read.'
+        ]
+    ],
+    [
+        'no-promise-executor-return',
+        'new Promise(async (resolve) => resolve(1));',
+        [
+            '1:32 Return values from promise executor functions cannot be read.'
+        ]
+    ],
+    [
+        'no-promise-executor-return',
+        'new Promise((resolve) => { function g() { return 1; } });',
+        []
+    ],
+    [
+        'no-promise-executor-return',
+        'new Promise((resolve) => { arr.map((x) => x); });',
+        []
+    ],
+    [
+        'no-promise-executor-return',
+        'function Promise() {} new Promise((resolve) => resolve(1));',
+        []
+    ],
+    [
+        'no-promise-executor-return',
+        'new Foo((resolve) => resolve(1));',
+        []
+    ],
+    [
+        'no-promise-executor-return',
+        'new Promise(executor, (resolve) => resolve(1));',
+        []
+    ],
+    [
+        'no-promise-executor-return',
+        'Promise((resolve) => resolve(1));',
+        []
+    ],
+    [
+        'no-promise-executor-return',
+        'new Promise((resolve) => (resolve(1)));',
+        [
+            '1:27 Return values from promise executor functions cannot be read.'
+        ]
+    ],
+    [
+        'no-promise-executor-return',
+        'new Promise(function (resolve) { if (a) { return resolve(1); } resolve(2); });',
+        [
+            '1:43 Return values from promise executor functions cannot be read.'
+        ]
+    ],
+    [
+        'no-promise-executor-return',
+        'new window.Promise((resolve) => resolve(1));',
+        []
+    ],
+    [
+        'no-promise-executor-return',
+        'new Promise((resolve) => { class A { m() { return 1; } } });',
+        []
+    ],
+    [
+        'no-proto',
+        'const a = obj.__proto__;',
+        [
+            "1:11 The '__proto__' property is deprecated."
+        ]
+    ],
+    [
+        'no-proto',
+        'const a = obj["__proto__"];',
+        [
+            "1:11 The '__proto__' property is deprecated."
+        ]
+    ],
+    [
+        'no-proto',
+        'const a = obj[`__proto__`];',
+        [
+            "1:11 The '__proto__' property is deprecated."
+        ]
+    ],
+    [
+        'no-proto',
+        'obj.__proto__ = b;',
+        [
+            "1:1 The '__proto__' property is deprecated."
+        ]
+    ],
+    [
+        'no-proto',
+        'const a = obj?.__proto__;',
+        [
+            "1:11 The '__proto__' property is deprecated."
+        ]
+    ],
+    [
+        'no-proto',
+        'const a = obj[__proto__];',
+        []
+    ],
+    [
+        'no-proto',
+        'const a = obj.__proto;',
+        []
+    ],
+    [
+        'no-proto',
+        'const a = {__proto__: b};',
+        []
+    ],
+    [
+        'no-proto',
+        'const a = Object.getPrototypeOf(obj);',
+        []
+    ],
+    [
+        'no-proto',
+        'const a = obj.__proto__.__proto__;',
+        [
+            "1:11 The '__proto__' property is deprecated.",
+            "1:11 The '__proto__' property is deprecated."
+        ]
+    ],
+    [
+        'no-proto',
+        'class A { #__proto__; m() { return this.#__proto__; } }',
+        []
+    ],
+    [
         'no-prototype-builtins',
         'x.hasOwnProperty("a");',
         [
@@ -4746,6 +11740,250 @@ const ruleTests = [
         ]
     ],
     [
+        'no-redeclare',
+        '/* global Promise */\nexport const a = Promise;',
+        [
+            "1:11 'Promise' is already defined as a built-in global variable."
+        ]
+    ],
+    [
+        'no-redeclare',
+        '/* globals self, window */\nexport const a = [self, window];',
+        [
+            "1:12 'self' is already defined as a built-in global variable.",
+            "1:18 'window' is already defined as a built-in global variable."
+        ]
+    ],
+    [
+        'no-redeclare',
+        '/*global foo, foo*/\nexport const a = foo;',
+        []
+    ],
+    [
+        'no-redeclare',
+        '/* global foo */\n/* global foo:writable */\nexport const a = foo;',
+        [
+            "2:11 'foo' is already defined."
+        ]
+    ],
+    [
+        'no-redeclare',
+        '/* global foo */ /* global bar, foo */\nexport const a = [foo, bar];',
+        [
+            "1:33 'foo' is already defined."
+        ]
+    ],
+    [
+        'no-redeclare',
+        '/* global Promise:off */\nexport const a = 1;',
+        []
+    ],
+    [
+        'no-redeclare',
+        '/* global URL -- description */\nexport const a = URL;',
+        [
+            "1:11 'URL' is already defined as a built-in global variable."
+        ]
+    ],
+    [
+        'no-redeclare',
+        '/* global foo */\nvar foo = 1;\nexport {foo};',
+        []
+    ],
+    [
+        'no-redeclare',
+        '// global Promise\nexport const a = Promise;',
+        []
+    ],
+    [
+        'no-redeclare',
+        '/* globalfoo */\nexport const a = 1;',
+        []
+    ],
+    [
+        'no-regex-spaces',
+        'const re = /a  b/;',
+        [
+            '1:12 Spaces are hard to count. Use {2}.'
+        ]
+    ],
+    [
+        'no-regex-spaces',
+        'const re = /a   b/;',
+        [
+            '1:12 Spaces are hard to count. Use {3}.'
+        ]
+    ],
+    [
+        'no-regex-spaces',
+        'const re = /a b/;',
+        []
+    ],
+    [
+        'no-regex-spaces',
+        'const re = /a  +/;',
+        []
+    ],
+    [
+        'no-regex-spaces',
+        'const re = /a   +/;',
+        [
+            '1:12 Spaces are hard to count. Use {2}.'
+        ]
+    ],
+    [
+        'no-regex-spaces',
+        'const re = /a  */;',
+        []
+    ],
+    [
+        'no-regex-spaces',
+        'const re = /a  {2}/;',
+        []
+    ],
+    [
+        'no-regex-spaces',
+        'const re = /a  ?/;',
+        []
+    ],
+    [
+        'no-regex-spaces',
+        'const re = /a  $/;',
+        [
+            '1:12 Spaces are hard to count. Use {2}.'
+        ]
+    ],
+    [
+        'no-regex-spaces',
+        'const re = /a  /;',
+        [
+            '1:12 Spaces are hard to count. Use {2}.'
+        ]
+    ],
+    [
+        'no-regex-spaces',
+        'const re = /[a  b]/;',
+        []
+    ],
+    [
+        'no-regex-spaces',
+        'const re = /[  ]  a/;',
+        [
+            '1:12 Spaces are hard to count. Use {2}.'
+        ]
+    ],
+    [
+        'no-regex-spaces',
+        'const re = /[ ]  [  ]/;',
+        [
+            '1:12 Spaces are hard to count. Use {2}.'
+        ]
+    ],
+    [
+        'no-regex-spaces',
+        'const re = /a  b   c/;',
+        [
+            '1:12 Spaces are hard to count. Use {2}.'
+        ]
+    ],
+    [
+        'no-regex-spaces',
+        'const re = /\\  a/;',
+        [
+            '1:12 Spaces are hard to count. Use {2}.'
+        ]
+    ],
+    [
+        'no-regex-spaces',
+        'const re = /[[  ]a]  /v;',
+        [
+            '1:12 Spaces are hard to count. Use {2}.'
+        ]
+    ],
+    [
+        'no-regex-spaces',
+        'const re = /[\\q{a  b}]/v;',
+        []
+    ],
+    [
+        'no-regex-spaces',
+        'const re = /[\\q{a  b}&&\\q{a  b}]/v;',
+        [
+            '1:12 Spaces are hard to count. Use {2}.'
+        ]
+    ],
+    [
+        'no-regex-spaces',
+        'const re = /[[a  b]--[b]]/v;',
+        []
+    ],
+    [
+        'no-regex-spaces',
+        'const re = new RegExp("a  b");',
+        [
+            '1:12 Spaces are hard to count. Use {2}.'
+        ]
+    ],
+    [
+        'no-regex-spaces',
+        'const re = RegExp("a   b", "g");',
+        [
+            '1:12 Spaces are hard to count. Use {3}.'
+        ]
+    ],
+    [
+        'no-regex-spaces',
+        'const re = new RegExp("a  b", flags);',
+        []
+    ],
+    [
+        'no-regex-spaces',
+        'const re = new RegExp("[  ]");',
+        []
+    ],
+    [
+        'no-regex-spaces',
+        'const re = new RegExp("a\\x20\\x20b");',
+        []
+    ],
+    [
+        'no-regex-spaces',
+        'const re = new RegExp("a \\x20b");',
+        []
+    ],
+    [
+        'no-regex-spaces',
+        'const re = new RegExp("a  (");',
+        []
+    ],
+    [
+        'no-regex-spaces',
+        'const RegExp = Foo; const re = new RegExp("a  b");',
+        []
+    ],
+    [
+        'no-regex-spaces',
+        'function f(RegExp) { return new RegExp("a  b"); }',
+        []
+    ],
+    [
+        'no-regex-spaces',
+        'const re = new RegExp(`a  b`);',
+        []
+    ],
+    [
+        'no-regex-spaces',
+        'const re = new window.RegExp("a  b");',
+        []
+    ],
+    [
+        'no-regex-spaces',
+        'const re = /(?<a>  )/u;',
+        [
+            '1:12 Spaces are hard to count. Use {2}.'
+        ]
+    ],
+    [
         'no-return-assign',
         'export function f(a) { return a = 1; }',
         [
@@ -4846,6 +12084,69 @@ const ruleTests = [
         'no-return-assign',
         'export function f(a) { return g(\n    a = 1\n); }',
         []
+    ],
+    [
+        'no-script-url',
+        "location.href = 'javascript:void(0)';",
+        [
+            '1:17 Script URL is a form of eval.'
+        ]
+    ],
+    [
+        'no-script-url',
+        "location.href = 'JavaScript:void(0)';",
+        [
+            '1:17 Script URL is a form of eval.'
+        ]
+    ],
+    [
+        'no-script-url',
+        "location.href = '  javascript:void(0)';",
+        []
+    ],
+    [
+        'no-script-url',
+        "location.href = 'javascript';",
+        []
+    ],
+    [
+        'no-script-url',
+        'location.href = `javascript:void(0)`;',
+        [
+            '1:17 Script URL is a form of eval.'
+        ]
+    ],
+    [
+        'no-script-url',
+        `location.href = \`javascript:\${code}\`;`,
+        []
+    ],
+    [
+        'no-script-url',
+        'location.href = tag`javascript:void(0)`;',
+        []
+    ],
+    [
+        'no-script-url',
+        "const s = '';",
+        []
+    ],
+    [
+        'no-script-url',
+        'const re = /javascript:/;',
+        []
+    ],
+    [
+        'no-script-url',
+        "const url = 'http://example.com';",
+        []
+    ],
+    [
+        'no-script-url',
+        "const obj = {'javascript:': 1};",
+        [
+            '1:14 Script URL is a form of eval.'
+        ]
     ],
     [
         'no-self-assign',
@@ -5148,6 +12449,123 @@ const ruleTests = [
         ]
     ],
     [
+        'no-self-compare',
+        'if (x.y === x . y) { f(); }',
+        [
+            '1:5 Comparing to itself is potentially pointless.'
+        ]
+    ],
+    [
+        'no-self-compare',
+        'if (x.y === x /* c */ . y) { f(); }',
+        [
+            '1:5 Comparing to itself is potentially pointless.'
+        ]
+    ],
+    [
+        'no-self-compare',
+        'if ("a b" === "ab") { f(); }',
+        []
+    ],
+    [
+        'no-self-compare',
+        `if (\`a \${b} c\` === \`a \${ b } c\`) { f(); }`,
+        [
+            '1:5 Comparing to itself is potentially pointless.'
+        ]
+    ],
+    [
+        'no-self-compare',
+        `if (\`a \${b} c\` === \`a \${b}  c\`) { f(); }`,
+        []
+    ],
+    [
+        'no-self-compare',
+        'if (/a b/ === /a b/) { f(); }',
+        [
+            '1:5 Comparing to itself is potentially pointless.'
+        ]
+    ],
+    [
+        'no-self-compare',
+        'if (/a b/ === /a  b/) { f(); }',
+        []
+    ],
+    [
+        'no-self-compare',
+        'if ((a) === a) { f(); }',
+        [
+            '1:5 Comparing to itself is potentially pointless.'
+        ]
+    ],
+    [
+        'no-self-compare',
+        'if ((a).b === a.b) { f(); }',
+        []
+    ],
+    [
+        'no-self-compare',
+        'if (a - -b === a - - b) { f(); }',
+        [
+            '1:5 Comparing to itself is potentially pointless.'
+        ]
+    ],
+    [
+        'no-self-compare',
+        'if (a - -b === a- -b) { f(); }',
+        [
+            '1:5 Comparing to itself is potentially pointless.'
+        ]
+    ],
+    [
+        'no-self-compare',
+        'if (typeof a === typeof  a) { f(); }',
+        [
+            '1:5 Comparing to itself is potentially pointless.'
+        ]
+    ],
+    [
+        'no-self-compare',
+        'if (a[0] === a[ 0 ]) { f(); }',
+        [
+            '1:5 Comparing to itself is potentially pointless.'
+        ]
+    ],
+    [
+        'no-self-compare',
+        'if ("a" === \'a\') { f(); }',
+        []
+    ],
+    [
+        'no-self-compare',
+        'if (f(a,) === f(a)) { f(); }',
+        []
+    ],
+    [
+        'no-self-compare',
+        'if (1 === 1.0) { f(); }',
+        []
+    ],
+    [
+        'no-self-compare',
+        'if (a < a) { f(); }',
+        [
+            '1:5 Comparing to itself is potentially pointless.'
+        ]
+    ],
+    [
+        'no-self-compare',
+        'if (a + b === a + c) { f(); }',
+        []
+    ],
+    [
+        'no-self-compare',
+        'if (a/* x */ === a) { f(); }',
+        [
+            '1:5 Comparing to itself is potentially pointless.'
+        ]
+    ],
+    [
         'no-sequences',
         'x(), y();',
         [
@@ -5258,6 +12676,128 @@ const ruleTests = [
         [
             '1:45 Setter cannot return a value.'
         ]
+    ],
+    [
+        'no-setter-return',
+        'export const a = [function (v) { return v; }];',
+        []
+    ],
+    [
+        'no-setter-return',
+        'export const a = {set: function (v) { return v; }};',
+        []
+    ],
+    [
+        'no-setter-return',
+        'Object.defineProperty(o, "x", {set: function (v) { return v; }}, y);',
+        [
+            '1:52 Setter cannot return a value.'
+        ]
+    ],
+    [
+        'no-setter-return',
+        'Object.defineProperty(o, "x", {set(v) { return v; }});',
+        [
+            '1:41 Setter cannot return a value.'
+        ]
+    ],
+    [
+        'no-setter-return',
+        'Object.defineProperty(o, "x", {set: (v) => v});',
+        [
+            '1:44 Setter cannot return a value.'
+        ]
+    ],
+    [
+        'no-setter-return',
+        'Object.defineProperty(o, "x", {set: function (v) { return v; }});',
+        [
+            '1:52 Setter cannot return a value.'
+        ]
+    ],
+    [
+        'no-setter-return',
+        'Reflect.defineProperty(o, "x", {set(v) { return v; }});',
+        [
+            '1:42 Setter cannot return a value.'
+        ]
+    ],
+    [
+        'no-setter-return',
+        'Object.create(null, {x: {set(v) { return v; }}});',
+        [
+            '1:35 Setter cannot return a value.'
+        ]
+    ],
+    [
+        'no-setter-return',
+        'Object.defineProperties(o, {x: {set(v) { return v; }}});',
+        [
+            '1:42 Setter cannot return a value.'
+        ]
+    ],
+    [
+        'no-setter-return',
+        'Object.defineProperties(o, {x: {"set": (v) => { return v; }}});',
+        [
+            '1:49 Setter cannot return a value.'
+        ]
+    ],
+    [
+        'no-setter-return',
+        'Object.defineProperties(o, {...{set(v) { return v; }}});',
+        []
+    ],
+    [
+        'no-setter-return',
+        'foo(o, "x", {set(v) { return v; }});',
+        []
+    ],
+    [
+        'no-setter-return',
+        'Object.defineProperty(o, "x", {get(v) { return v; }});',
+        []
+    ],
+    [
+        'no-setter-return',
+        'export const o = {set x(v) { return v; }};',
+        [
+            '1:30 Setter cannot return a value.'
+        ]
+    ],
+    [
+        'no-setter-return',
+        'export class A { set x(v) { return v; } static set y(v) { return; } }',
+        [
+            '1:29 Setter cannot return a value.'
+        ]
+    ],
+    [
+        'no-setter-return',
+        'Object?.defineProperty(o, "x", {set(v) { return v; }});',
+        [
+            '1:42 Setter cannot return a value.'
+        ]
+    ],
+    [
+        'no-setter-return',
+        'export function f(Object) { Object.defineProperty(o, "x", {set(v) { return v; }}); }',
+        []
+    ],
+    [
+        'no-setter-return',
+        'Object.defineProperty(o, "x", {[set]: (v) => v});',
+        []
+    ],
+    [
+        'no-setter-return',
+        'Object.defineProperty(o, "x", {set: (v) => { function g() { return 1; } return; }});',
+        []
+    ],
+    [
+        'no-setter-return',
+        'export function f(v) { return v; }',
+        []
     ],
     [
         'no-shadow',
@@ -5417,6 +12957,71 @@ const ruleTests = [
         'export function f() { for (let i = 0; i < 1; i++) { for (let i = 0; i < 1; i++) { x(i); } } }',
         [
             "1:62 'i' is already declared in the upper scope on line 1 column 32."
+        ]
+    ],
+    [
+        'no-shadow',
+        'var a = b ? function a() {} : function a() {};\nexport {a};',
+        []
+    ],
+    [
+        'no-shadow',
+        'var a = b || function a() {};\nexport {a};',
+        []
+    ],
+    [
+        'no-shadow',
+        'var a = b ? (c && function a() {}) : null;\nexport {a};',
+        []
+    ],
+    [
+        'no-shadow',
+        'var a = function a() {} ? b : c;\nexport {a};',
+        [
+            "1:18 'a' is already declared in the upper scope on line 1 column 5."
+        ]
+    ],
+    [
+        'no-shadow',
+        'var A = class A extends B {};\nexport {A};',
+        []
+    ],
+    [
+        'no-shadow',
+        'export function f(a = function a() {}) { return a; }',
+        []
+    ],
+    [
+        'no-shadow',
+        'export function f(a = class a {}) { return a; }',
+        []
+    ],
+    [
+        'no-shadow',
+        'var a = [function a() {}];\nexport {a};',
+        [
+            "1:19 'a' is already declared in the upper scope on line 1 column 5."
+        ]
+    ],
+    [
+        'no-shadow',
+        'var a;\na = function a() {};\nexport {a};',
+        [
+            "2:14 'a' is already declared in the upper scope on line 1 column 5."
+        ]
+    ],
+    [
+        'no-shadow',
+        'export function f(a) { return function a() {}; }',
+        [
+            "1:40 'a' is already declared in the upper scope on line 1 column 19."
+        ]
+    ],
+    [
+        'no-shadow',
+        'var a = function a() {}, b = function a() {};\nexport {a, b};',
+        [
+            "1:39 'a' is already declared in the upper scope on line 1 column 5."
         ]
     ],
     [
@@ -6254,6 +13859,66 @@ const ruleTests = [
     ],
     [
         'no-undef',
+        'export const a = [hasOwnProperty, isPrototypeOf, toString, constructor, valueOf, toLocaleString, propertyIsEnumerable];',
+        []
+    ],
+    [
+        'no-undef',
+        'export const a = Temporal.Now;',
+        []
+    ],
+    [
+        'no-undef',
+        'export const a = __defineGetter__;',
+        [
+            "1:18 '__defineGetter__' is not defined."
+        ]
+    ],
+    [
+        'no-undef',
+        '/* global foo */\nexport const a = foo;',
+        []
+    ],
+    [
+        'no-undef',
+        '/*global foo bar:writable*/\nexport const a = [foo, bar];',
+        []
+    ],
+    [
+        'no-undef',
+        '/* globals foo, bar */\nexport const a = [foo, bar, baz];',
+        [
+            "2:29 'baz' is not defined."
+        ]
+    ],
+    [
+        'no-undef',
+        '/* global foo -- bar */\nexport const a = [foo, bar];',
+        [
+            "2:24 'bar' is not defined."
+        ]
+    ],
+    [
+        'no-undef',
+        '/* global Promise:off */\nexport const a = Promise;',
+        [
+            "2:18 'Promise' is not defined."
+        ]
+    ],
+    [
+        'no-undef',
+        '/* global foo:readonly */\nexport const a = foo;',
+        []
+    ],
+    [
+        'no-undef',
+        '// global foo\nexport const a = foo;',
+        [
+            "2:18 'foo' is not defined."
+        ]
+    ],
+    [
+        'no-undef',
         'export function f() { return window.name; }',
         []
     ],
@@ -6277,6 +13942,148 @@ const ruleTests = [
     [
         'no-undef',
         'export function f() { return self.x; }',
+        []
+    ],
+    [
+        'no-undef-init',
+        'let a = undefined;',
+        [
+            "1:5 It's not necessary to initialize 'a' to undefined."
+        ]
+    ],
+    [
+        'no-undef-init',
+        'var a = undefined;',
+        [
+            "1:5 It's not necessary to initialize 'a' to undefined."
+        ]
+    ],
+    [
+        'no-undef-init',
+        'const a = undefined;',
+        []
+    ],
+    [
+        'no-undef-init',
+        'let a;',
+        []
+    ],
+    [
+        'no-undef-init',
+        'let a = null;',
+        []
+    ],
+    [
+        'no-undef-init',
+        'let a = void 0;',
+        []
+    ],
+    [
+        'no-undef-init',
+        'let a = 1, b = undefined, c = undefined;',
+        [
+            "1:12 It's not necessary to initialize 'b' to undefined.",
+            "1:27 It's not necessary to initialize 'c' to undefined."
+        ]
+    ],
+    [
+        'no-undef-init',
+        'let [a] = undefined;',
+        [
+            "1:5 It's not necessary to initialize '[a]' to undefined."
+        ]
+    ],
+    [
+        'no-undef-init',
+        'let {a} = undefined;',
+        [
+            "1:5 It's not necessary to initialize '{a}' to undefined."
+        ]
+    ],
+    [
+        'no-undef-init',
+        'let {a, b: [c]} = undefined;',
+        [
+            "1:5 It's not necessary to initialize '{a, b: [c]}' to undefined."
+        ]
+    ],
+    [
+        'no-undef-init',
+        'function f(undefined) { let a = undefined; }',
+        []
+    ],
+    [
+        'no-undef-init',
+        'function f() { var undefined; let a = undefined; }',
+        []
+    ],
+    [
+        'no-undef-init',
+        'function f() { let a = undefined; var undefined; }',
+        []
+    ],
+    [
+        'no-undef-init',
+        'function f() { let a = undefined; } function g() { var undefined; }',
+        [
+            "1:20 It's not necessary to initialize 'a' to undefined."
+        ]
+    ],
+    [
+        'no-undef-init',
+        'let a = window.undefined;',
+        []
+    ],
+    [
+        'no-undef-init',
+        'let a = (undefined);',
+        [
+            "1:5 It's not necessary to initialize 'a' to undefined."
+        ]
+    ],
+    [
+        'no-undef-init',
+        'for (let i = undefined; i < 10; i++) {}',
+        [
+            "1:10 It's not necessary to initialize 'i' to undefined."
+        ]
+    ],
+    [
+        'no-undef-init',
+        'for (var i = undefined; ;) {}',
+        [
+            "1:10 It's not necessary to initialize 'i' to undefined."
+        ]
+    ],
+    [
+        'no-undef-init',
+        'let a = undefined.b;',
+        []
+    ],
+    [
+        'no-undef-init',
+        'let a = /* c */ undefined;',
+        [
+            "1:5 It's not necessary to initialize 'a' to undefined."
+        ]
+    ],
+    [
+        'no-undef-init',
+        'let {a,\n    b} = undefined;',
+        [
+            "1:5 It's not necessary to initialize '{a,\n    b}' to undefined."
+        ]
+    ],
+    [
+        'no-undef-init',
+        'let undefinedValue = undefined;',
+        [
+            "1:5 It's not necessary to initialize 'undefinedValue' to undefined."
+        ]
+    ],
+    [
+        'no-undef-init',
+        'let a = Undefined;',
         []
     ],
     [
@@ -6631,6 +14438,258 @@ const ruleTests = [
         []
     ],
     [
+        'no-unmodified-loop-condition',
+        'let a = 1;\nfor (a = 0; a < 10;) { f(); }',
+        [
+            "2:13 'a' is not modified in this loop."
+        ]
+    ],
+    [
+        'no-unmodified-loop-condition',
+        'let a = 1;\nfor (; a < 10;) { a++; }',
+        []
+    ],
+    [
+        'no-unmodified-loop-condition',
+        'let a = 1;\nfor (let b = a++; a < 10;) { f(b); }',
+        [
+            "2:19 'a' is not modified in this loop."
+        ]
+    ],
+    [
+        'no-unmodified-loop-condition',
+        'let a = 1;\nwhile (a) { f(() => { a = 0; }); }',
+        []
+    ],
+    [
+        'no-unmodified-loop-condition',
+        'let a = 1;\nconst g = () => { a = 0; };\nwhile (a) { g(); }',
+        [
+            "3:8 'a' is not modified in this loop."
+        ]
+    ],
+    [
+        'no-unmodified-loop-condition',
+        'let a = 1;\nfunction g() { a = 0; }\nwhile (a) { g(); }',
+        []
+    ],
+    [
+        'no-unmodified-loop-condition',
+        'let a = 1;\nfunction g() { a = 0; }\nwhile (a) { f(); }',
+        [
+            "3:8 'a' is not modified in this loop."
+        ]
+    ],
+    [
+        'no-unmodified-loop-condition',
+        'let a = 1;\nfunction g() { return () => { a = 0; }; }\nwhile (a) { g()(); }',
+        []
+    ],
+    [
+        'no-unmodified-loop-condition',
+        'let a = 1;\nexport default function () { a = 0; }\nwhile (a) { f(); }',
+        [
+            "3:8 'a' is not modified in this loop."
+        ]
+    ],
+    [
+        'no-unmodified-loop-condition',
+        'let a = 1;\nwhile (a < b) { b++; }',
+        [
+            "2:8 'a' is not modified in this loop."
+        ]
+    ],
+    [
+        'no-unmodified-loop-condition',
+        'let a = 1;\nlet b = 2;\nwhile (a < b) { f(); }',
+        [
+            "3:8 'a' is not modified in this loop.",
+            "3:12 'b' is not modified in this loop."
+        ]
+    ],
+    [
+        'no-unmodified-loop-condition',
+        'let a = 1;\nwhile (a < f()) { g(); }',
+        []
+    ],
+    [
+        'no-unmodified-loop-condition',
+        'let a = 1;\nwhile (a < b.c) { g(); }',
+        []
+    ],
+    [
+        'no-unmodified-loop-condition',
+        'let a = 1;\nwhile (a ? b : c) { b++; }',
+        [
+            "2:8 'a' is not modified in this loop."
+        ]
+    ],
+    [
+        'no-unmodified-loop-condition',
+        'let a = 1;\nwhile (a && b) { b++; }',
+        [
+            "2:8 'a' is not modified in this loop."
+        ]
+    ],
+    [
+        'no-unmodified-loop-condition',
+        'let a = 1;\nwhile (!a) { f(); }',
+        [
+            "2:9 'a' is not modified in this loop."
+        ]
+    ],
+    [
+        'no-unmodified-loop-condition',
+        'let a = 1;\nwhile (a.b) { f(); }',
+        []
+    ],
+    [
+        'no-unmodified-loop-condition',
+        'let a = 1;\nwhile (f(a)) { g(); }',
+        []
+    ],
+    [
+        'no-unmodified-loop-condition',
+        `let a = 1;\nwhile (\`\${a}\`) { g(); }`,
+        [
+            "2:11 'a' is not modified in this loop."
+        ]
+    ],
+    [
+        'no-unmodified-loop-condition',
+        `let a = 1;\nwhile (tag\`\${a}\`) { g(); }`,
+        [
+            "2:14 'a' is not modified in this loop."
+        ]
+    ],
+    [
+        'no-unmodified-loop-condition',
+        'let a = 1;\nwhile ((a = 2)) { g(); }',
+        []
+    ],
+    [
+        'no-unmodified-loop-condition',
+        'let a = 1;\ndo { f(); } while (a);',
+        [
+            "2:20 'a' is not modified in this loop."
+        ]
+    ],
+    [
+        'no-unmodified-loop-condition',
+        'while (window) { f(); }',
+        [
+            "1:8 'window' is not modified in this loop."
+        ]
+    ],
+    [
+        'no-unmodified-loop-condition',
+        'while (undeclared) { f(); }',
+        []
+    ],
+    [
+        'no-unmodified-loop-condition',
+        'for (;;) { f(); }',
+        []
+    ],
+    [
+        'no-unmodified-loop-condition',
+        'var a = 1;\nwhile (a) { var a = 0; }',
+        []
+    ],
+    [
+        'no-unmodified-loop-condition',
+        'let a = 1;\nwhile (a < (() => b)) { b++; }',
+        [
+            "2:8 'a' is not modified in this loop."
+        ]
+    ],
+    [
+        'no-unneeded-ternary',
+        'const a = b ? true : false;',
+        [
+            '1:11 Unnecessary use of boolean literals in conditional expression.'
+        ]
+    ],
+    [
+        'no-unneeded-ternary',
+        'const a = b ? false : true;',
+        [
+            '1:11 Unnecessary use of boolean literals in conditional expression.'
+        ]
+    ],
+    [
+        'no-unneeded-ternary',
+        'const a = b ? true : true;',
+        [
+            '1:11 Unnecessary use of boolean literals in conditional expression.'
+        ]
+    ],
+    [
+        'no-unneeded-ternary',
+        'const a = b ? false : false;',
+        [
+            '1:11 Unnecessary use of boolean literals in conditional expression.'
+        ]
+    ],
+    [
+        'no-unneeded-ternary',
+        'const a = b ? 1 : 0;',
+        []
+    ],
+    [
+        'no-unneeded-ternary',
+        'const a = b ? true : c;',
+        []
+    ],
+    [
+        'no-unneeded-ternary',
+        'const a = b ? c : false;',
+        []
+    ],
+    [
+        'no-unneeded-ternary',
+        'const a = b ? b : c;',
+        []
+    ],
+    [
+        'no-unneeded-ternary',
+        'const a = x === 1 ? true : false;',
+        [
+            '1:11 Unnecessary use of boolean literals in conditional expression.'
+        ]
+    ],
+    [
+        'no-unneeded-ternary',
+        'const a = f() ? false : true;',
+        [
+            '1:11 Unnecessary use of boolean literals in conditional expression.'
+        ]
+    ],
+    [
+        'no-unneeded-ternary',
+        'const a = b ? (c ? true : false) : false;',
+        [
+            '1:16 Unnecessary use of boolean literals in conditional expression.'
+        ]
+    ],
+    [
+        'no-unneeded-ternary',
+        'const a = b ? !0 : !1;',
+        []
+    ],
+    [
+        'no-unneeded-ternary',
+        "const a = b ? 'true' : 'false';",
+        []
+    ],
+    [
+        'no-unneeded-ternary',
+        'const a = b\n    ? true\n    : false;',
+        [
+            '1:11 Unnecessary use of boolean literals in conditional expression.'
+        ]
+    ],
+    [
         'no-unreachable',
         'export function f() { return 1; x(); }',
         [
@@ -6939,7 +14998,9 @@ const ruleTests = [
     [
         'no-unreachable-loop',
         'for (const a of x) { break; }',
-        []
+        [
+            '1:1 Invalid loop. Its body allows only one iteration.'
+        ]
     ],
     [
         'no-unreachable-loop',
@@ -7031,6 +15092,37 @@ const ruleTests = [
         'for (;;) { break; }',
         [
             '1:1 Invalid loop. Its body allows only one iteration.'
+        ]
+    ],
+    [
+        'no-unreachable-loop',
+        'for (const a of x) { break; }',
+        [
+            '1:1 Invalid loop. Its body allows only one iteration.'
+        ]
+    ],
+    [
+        'no-unreachable-loop',
+        'for (const a in x) { return; }',
+        [
+            "1:22 (parse) Parsing error: 'return' outside of function"
+        ]
+    ],
+    [
+        'no-unreachable-loop',
+        'for (const a of x) { if (a) { continue; } break; }',
+        []
+    ],
+    [
+        'no-unreachable-loop',
+        'for (const a of x) { f(a); }',
+        []
+    ],
+    [
+        'no-unreachable-loop',
+        'a: for (const b of x) { for (;;) { continue a; } }',
+        [
+            '1:25 Invalid loop. Its body allows only one iteration.'
         ]
     ],
     [
@@ -8579,6 +16671,3182 @@ const ruleTests = [
         ]
     ],
     [
+        'no-unused-vars',
+        'export function f(o) { var x; for (x in o) { return false; } return true; }',
+        []
+    ],
+    [
+        'no-unused-vars',
+        'export function f(o) { for (var x in o) return false; return true; }',
+        []
+    ],
+    [
+        'no-unused-vars',
+        'export function f(o) { for (const x of o) { f(); return; } }',
+        [
+            "1:35 'x' is assigned a value but never used."
+        ]
+    ],
+    [
+        'no-unused-vars',
+        'export function f(o) { for (const x of o) {} }',
+        [
+            "1:35 'x' is assigned a value but never used."
+        ]
+    ],
+    [
+        'no-unused-vars',
+        'export function f(o) { for (const x of o) { return x; } }',
+        []
+    ],
+    [
+        'no-unused-vars',
+        'export function f(a) { let b = 0; for (const x of a) { b = g(b, x); } }',
+        []
+    ],
+    [
+        'no-unused-vars',
+        'export function f(a) { let b = 0; b = g(b); }',
+        [
+            "1:19 'a' is defined but never used. Allowed unused args must match /^_/u.",
+            "1:35 'b' is assigned a value but never used."
+        ]
+    ],
+    [
+        'no-unused-vars',
+        'export function f(a) { let b = 0; while (a) { b = g(b); } }',
+        []
+    ],
+    [
+        'no-unused-vars',
+        'export function f(a) { let b = 0; return () => { b = g(b); }; }',
+        [
+            "1:19 'a' is defined but never used. Allowed unused args must match /^_/u."
+        ]
+    ],
+    [
+        'no-unused-vars',
+        '/*global exports:true*/\nexport const a = 1;',
+        [
+            "1:10 'exports' is defined but never used."
+        ]
+    ],
+    [
+        'no-unused-vars',
+        '/* global foo, bar */\nexport const a = foo;',
+        [
+            "1:16 'bar' is defined but never used."
+        ]
+    ],
+    [
+        'no-unused-vars',
+        '/* global foo */\nfoo = 1;',
+        [
+            "1:11 'foo' is defined but never used."
+        ]
+    ],
+    [
+        'no-unused-vars',
+        '/* global foo */\nfoo += 1;',
+        [
+            "1:11 'foo' is defined but never used."
+        ]
+    ],
+    [
+        'no-unused-vars',
+        '/* global foo:off */\nexport const a = 1;',
+        []
+    ],
+    [
+        'no-unused-vars',
+        '/* global foo */ /* global foo */\nexport const a = 1;',
+        [
+            "1:11 'foo' is defined but never used."
+        ]
+    ],
+    [
+        'no-useless-assignment',
+        'export function f() { let v = "used"; doSomething(v); v = "unused"; }',
+        [
+            "1:55 The value assigned to 'v' is not used in subsequent statements."
+        ]
+    ],
+    [
+        'no-useless-assignment',
+        'export function f() { let v = 1; v = 2; return v; }',
+        [
+            "1:27 The value assigned to 'v' is not used in subsequent statements."
+        ]
+    ],
+    [
+        'no-useless-assignment',
+        'export function f() { let v = 1; return v; }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 1; if (a) { v = 2; } return v; }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v; if (a) { v = 1; } else { v = 2; } return v; }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 0; if (a) { v = 1; } else { v = 2; } return v; }',
+        [
+            "1:28 The value assigned to 'v' is not used in subsequent statements."
+        ]
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 0; a ? (v = 1) : (v = 2); return v; }',
+        [
+            "1:28 The value assigned to 'v' is not used in subsequent statements."
+        ]
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 0; return a && (v = 1); }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 0; if (a && (v = a.b)) { return v; } return 0; }',
+        [
+            "1:28 The value assigned to 'v' is not used in subsequent statements."
+        ]
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 0; if (a || (v = a.b)) { return v; } return 0; }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 0; if (a ?? (v = a.b)) { return v; } return 0; }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 0; if (a && (v = 1)) { return 1; } return v; }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 0; while (a && (v = a.next())) { use(v); } }',
+        [
+            "1:28 The value assigned to 'v' is not used in subsequent statements."
+        ]
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 0; do { use(v); v = a.next(); } while (v); }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 0; do { v = a.next(); } while (v); }',
+        [
+            "1:28 The value assigned to 'v' is not used in subsequent statements."
+        ]
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 0; do { v = a.next(); } while (true); }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 0; while (a) { use(v); v = a.next(); } }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 0; while (a) { v = a.next(); use(v); } }',
+        [
+            "1:28 The value assigned to 'v' is not used in subsequent statements."
+        ]
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 0; while (true) { v = a.next(); if (v) { break; } } return v; }',
+        [
+            "1:28 The value assigned to 'v' is not used in subsequent statements."
+        ]
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 0; for (let i = 0; i < a; i++) { v += i; } return v; }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 0; for (let i = 0; i < a; i++) { v = i; } }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { for (let i = 0; i < a;) { i = 5; } }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { for (let i = 0; ; i++) { if (i > a) { break; } } }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { for (let i = 0; i < a; i++) { if (i) { continue; } use(i); } }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 0; for (const x of a) { use(v); v = x; } }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 0; for (const x of a) { v = x; } return v; }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 0; for (const x in a) { v = x; } }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 1; for (v of a) { use(v); } }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 1; for ({v = 2} of a) { use(v); } }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 1; for (const {x = v} of a) { use(x); } }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 1; outer: for (;;) { for (;;) { v = 2; continue outer; } } }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 1; outer: for (;;) { for (;;) { v = 2; break outer; } } return v; }',
+        [
+            "1:28 The value assigned to 'v' is not used in subsequent statements."
+        ]
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 1; block: { v = 2; if (a) { break block; } v = 3; } return v; }',
+        [
+            "1:28 The value assigned to 'v' is not used in subsequent statements."
+        ]
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 1; switch (a) { case 1: v = 2; break; case 2: v = 3; default: use(v); } }',
+        [
+            "1:56 The value assigned to 'v' is not used in subsequent statements."
+        ]
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 1; switch (a) { case 1: v = 2; break; case 2: v = 3; } return v; }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 1; switch (v = 2, a) { case v: return 1; } return 0; }',
+        [
+            "1:28 The value assigned to 'v' is not used in subsequent statements."
+        ]
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 1; switch (a) { case 1: v = 2; } }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 1; switch (a) { default: v = 2; case 1: return v; } }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 1; try { v = 2; foo(); } catch (e) { } return v; }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 1; try { foo(); } catch (e) { use(v); } }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 1; try { foo(); } catch (e) { v = 2; } }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 1; try { foo(); } catch (e) { v = 2; } finally { use(v); } }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 1; try { foo(); } finally { v = 2; } use(v); }',
+        [
+            "1:28 The value assigned to 'v' is not used in subsequent statements."
+        ]
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 1; try { foo(); } finally { v = 2; } }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 1; try { foo(); } catch { v = 2; return; } finally { use(v); } }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 1; try { v = 0; } catch ({message = v}) { use(message); } }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 1; try { foo(); } catch { v = 2; throw a; } finally { use(v); } }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 1; for (;;) { try { v = 0; } finally { break; } } }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 1; for (;;) { try { foo(); } finally { v = 2; } break; } return v; }',
+        [
+            "1:28 The value assigned to 'v' is not used in subsequent statements."
+        ]
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 1; v = 2; v = 3; return v; }',
+        [
+            "1:28 The value assigned to 'v' is not used in subsequent statements.",
+            "1:35 The value assigned to 'v' is not used in subsequent statements."
+        ]
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 1; v++; }',
+        [
+            "1:35 The value assigned to 'v' is not used in subsequent statements."
+        ]
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 1; v++; return v; }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 1; v += 2; }',
+        [
+            "1:35 The value assigned to 'v' is not used in subsequent statements."
+        ]
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 1; v ||= 2; }',
+        [
+            "1:35 The value assigned to 'v' is not used in subsequent statements."
+        ]
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 1; v ||= 2; return v; }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 1; v = v + 1; }',
+        [
+            "1:35 The value assigned to 'v' is not used in subsequent statements."
+        ]
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 1; v = (v = 2); return v; }',
+        [
+            "1:28 The value assigned to 'v' is not used in subsequent statements.",
+            "1:40 The value assigned to 'v' is not used in subsequent statements."
+        ]
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 1; const {x = v} = a; v = 2; return x; }',
+        [
+            "1:54 The value assigned to 'v' is not used in subsequent statements."
+        ]
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v; [v = 1] = a; return v; }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let x, y; [x, y = x] = a; return y; }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let x = 1, y = 2; [x, y] = [y, x]; return x + y; }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let x = 1; ({a: x, ...a} = a); }',
+        [
+            "1:46 The value assigned to 'a' is not used in subsequent statements."
+        ]
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let x = 1; ({[x]: x} = a); return x; }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let x = 1; [a.b, x] = a; }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let x = 1; a[x] = (x = 2); return a; }',
+        [
+            "1:43 The value assigned to 'x' is not used in subsequent statements."
+        ]
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let x = 1; (x = 2).y = 3; return x; }',
+        [
+            "1:28 The value assigned to 'x' is not used in subsequent statements."
+        ]
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let x = 1; a.b += (x = 3); }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let x = 1; a.b ||= x; x = 2; }',
+        [
+            "1:46 The value assigned to 'x' is not used in subsequent statements."
+        ]
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let x = 1; a.b++; x++; }',
+        [
+            "1:42 The value assigned to 'x' is not used in subsequent statements."
+        ]
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let x = 1; return () => x; }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let x = 1; x = 2; return () => x; }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let x = 1; const g = () => { x = 2; }; g(); return x; }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let x = 1; class A { [x] = 1; static { x; } } x = 2; return A; }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let x = 1; class A extends (x = 2, B) { [x] = 1; } return A; }',
+        [
+            "1:28 The value assigned to 'x' is not used in subsequent statements."
+        ]
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let x = 1; class A { y = x; } x = 2; return A; }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function* f(a) { let x = 1; try { yield; x = 2; } finally { use(x); } }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function* f(a) { let x = 1; yield x; x = 2; yield; }',
+        [
+            "1:45 The value assigned to 'x' is not used in subsequent statements."
+        ]
+    ],
+    [
+        'no-useless-assignment',
+        'export function* f(a) { let x = 1; x = 2; yield* a; }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let x = 1; return; x = 2; }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let x = 1; if (a) { return x; } x = 2; }',
+        [
+            "1:56 The value assigned to 'x' is not used in subsequent statements."
+        ]
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let x = 1; throw x; }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let x = 1; x = 2; throw a; }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'let x = 1; x = 2; export {x};',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export let y = 1; y = 2;',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'let z = 1; z = 2; use(z);',
+        [
+            "1:5 The value assigned to 'z' is not used in subsequent statements."
+        ]
+    ],
+    [
+        'no-useless-assignment',
+        'let z = 1; z = 2; export default z;',
+        [
+            "1:5 The value assigned to 'z' is not used in subsequent statements."
+        ]
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { a = 1; return a; }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { a = 1; }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { a = 1; use(a); a = 2; }',
+        [
+            "1:39 The value assigned to 'a' is not used in subsequent statements."
+        ]
+    ],
+    [
+        'no-useless-assignment',
+        'export function f() { let w = 1; w = 2; }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export const f = (a) => (a = 1, a);',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export const f = (a) => (a = 1);',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f() { let v = 1; v = 2; function g() { return v; } return g; }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f() { var v = 1; var v = 2; return v; }',
+        [
+            "1:27 The value assigned to 'v' is not used in subsequent statements."
+        ]
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 1; with (a) { v = 2; } return v; }',
+        [
+            "1:35 (parse) Parsing error: 'with' in strict mode"
+        ]
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 1; a?.b(v = 2); return v; }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 1; label: v = 2; return v; }',
+        [
+            "1:28 The value assigned to 'v' is not used in subsequent statements."
+        ]
+    ],
+    [
+        'no-useless-assignment',
+        `export function f(a) { let v = 1; v = 2; return \`\${v}\`; }`,
+        [
+            "1:28 The value assigned to 'v' is not used in subsequent statements."
+        ]
+    ],
+    [
+        'no-useless-assignment',
+        'class A { static { let s = 1; s = 2; use(s); s = 3; } }',
+        [
+            "1:24 The value assigned to 's' is not used in subsequent statements.",
+            "1:46 The value assigned to 's' is not used in subsequent statements."
+        ]
+    ],
+    [
+        'no-useless-assignment',
+        'class A { m() { let s = 1; s = 2; return s; } }',
+        [
+            "1:21 The value assigned to 's' is not used in subsequent statements."
+        ]
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 1; if (a) { return; v = 2; } return v; }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 1; while (true) { v = 2; } use(v); }',
+        [
+            "1:28 The value assigned to 'v' is not used in subsequent statements.",
+            "1:50 The value assigned to 'v' is not used in subsequent statements."
+        ]
+    ],
+    [
+        'no-useless-assignment',
+        'export function f() { let a = 1, b = 2, c = 3, d = 4, e = 5, f1 = 6, g = 7, h = 8, i = 9, j = 10, k = 11, l = 12' +
+            ', m = 13, n = 14, o = 15, p = 16; let q = 17, r = 18, s = 19, t = 20, u = 21, v = 22, w = 23, x = 24, y = 25, z ' +
+            '= 26, a1 = 27, b1 = 28, c1 = 29, d1 = 30, e1 = 31, f2 = 32; a = 0; f2 = 0; return [a, b, c, d, e, f1, g, h, i, j' +
+            ', k, l, m, n, o, p, q, r, s, t, u, v, w, x, y, z, a1, b1, c1, d1, e1, f2]; }',
+        [
+            "1:27 The value assigned to 'a' is not used in subsequent statements.",
+            "1:276 The value assigned to 'f2' is not used in subsequent statements."
+        ]
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 1; for (let i = 0; i < 10; i++) { for (let j = 0; j < 10; j++) { use(v); } v = i; } }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 1; for (;;) { for (;;) { v = 2; } } }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 1; import(v = "x"); return v; }',
+        [
+            "1:28 The value assigned to 'v' is not used in subsequent statements."
+        ]
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v; v = 1; const {[v]: w} = a; return w; }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 0; do { use(v); v = 1; } while (false); }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 0; do { if (a) { break; } v = 1; } while (false); return v; }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 0; while (false) { v = 1; v = 2; } return v; }',
+        [
+            "1:51 The value assigned to 'v' is not used in subsequent statements."
+        ]
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 0; for (v = 3; false;) { v = 1; } return v; }',
+        [
+            "1:28 The value assigned to 'v' is not used in subsequent statements."
+        ]
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 0; for (; false;) { v = 1; } }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 1; try { v = 2; foo(); } catch { use(v); } }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 1; try { v = 2; } catch { } use(v); }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 1; try { foo(); } catch { } v = 2; try { bar(); } finally { use(v); } }',
+        [
+            "1:28 The value assigned to 'v' is not used in subsequent statements."
+        ]
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 1; v = 2; try { foo(); } catch { } }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 1; if (a) { v = 2; } else if (b) { v = 3; } else { return 0; } return v; }',
+        [
+            "1:28 The value assigned to 'v' is not used in subsequent statements."
+        ]
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 1; switch (a) { case 1: v = 2; default: v = 3; case 3: return v; } }',
+        [
+            "1:56 The value assigned to 'v' is not used in subsequent statements."
+        ]
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 1; switch (a) { case 1: return v; default: v = 3; case 3: v = 4; } return v; }',
+        [
+            "1:75 The value assigned to 'v' is not used in subsequent statements."
+        ]
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 1; const g = function () { v = 3; }; v = 2; g(); return v; }',
+        [
+            "1:28 The value assigned to 'v' is not used in subsequent statements."
+        ]
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = a ? 1 : 2; v = 3; return v; }',
+        [
+            "1:28 The value assigned to 'v' is not used in subsequent statements."
+        ]
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 1; return a?.[v = 2]?.(v); }',
+        [
+            "1:28 The value assigned to 'v' is not used in subsequent statements."
+        ]
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 1; a?.b.c(v = 2); }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let { b = 1 } = a; b = 2; return b; }',
+        [
+            "1:30 The value assigned to 'b' is not used in subsequent statements."
+        ]
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v; for (let i = 0; i < a; i++) { if (i) { v = i; continue; } use(v); } }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 1; for (const x of a) { if (x) { v = 2; break; } } return v; }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let v = 1; L: for (const x of a) { for (const y of x) { v = 3; continue L; } use(v); } }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let x = 1; [, a.b, ...x] = a; return x; }',
+        [
+            "1:28 The value assigned to 'x' is not used in subsequent statements."
+        ]
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let x = 1; [, a.b, ...x] = a; }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f(a) { let x = 1; class A { y = 1; [x] = 2; } x = 2; return [A, x]; }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f() { let v = 1; function g() {} v = 2; return [v, g]; }',
+        [
+            "1:27 The value assigned to 'v' is not used in subsequent statements."
+        ]
+    ],
+    [
+        'no-useless-backreference',
+        'const re = /\\k<abc>(?<\\u0061bc>x)/;',
+        [
+            "1:12 Backreference '\\k<abc>' will be ignored. It references group '(?<\\u0061bc>x)' which appears later in " +
+                'the pattern.'
+        ]
+    ],
+    [
+        'no-useless-backreference',
+        'const re = /(?<\\ud835\\udc00>x)|\\k<\u{1d400}>/u;',
+        [
+            "1:12 Backreference '\\k<\u{1d400}>' will be ignored. It references group '(?<\\ud835\\udc00>x)' which is in " +
+                'another alternative.'
+        ]
+    ],
+    [
+        'no-useless-backreference',
+        "const re = new RegExp('\\\\1(a)', 'gg');",
+        [
+            "1:12 Backreference '\\1' will be ignored. It references group '(a)' which appears later in the pattern."
+        ]
+    ],
+    [
+        'no-useless-backreference',
+        "const re = new RegExp('\\\\1(a)', 'uu');",
+        [
+            "1:12 Backreference '\\1' will be ignored. It references group '(a)' which appears later in the pattern."
+        ]
+    ],
+    [
+        'no-useless-backreference',
+        "const re = new RegExp('\\\\1(a)', 'uv');",
+        []
+    ],
+    [
+        'no-useless-backreference',
+        'const re = /(a)\\1/;',
+        []
+    ],
+    [
+        'no-useless-backreference',
+        'const re = /\\1(a)/;',
+        [
+            "1:12 Backreference '\\1' will be ignored. It references group '(a)' which appears later in the pattern."
+        ]
+    ],
+    [
+        'no-useless-backreference',
+        'const re = /(a\\1)/;',
+        [
+            "1:12 Backreference '\\1' will be ignored. It references group '(a\\1)' from within that group."
+        ]
+    ],
+    [
+        'no-useless-backreference',
+        'const re = /(a)|\\1/;',
+        [
+            "1:12 Backreference '\\1' will be ignored. It references group '(a)' which is in another alternative."
+        ]
+    ],
+    [
+        'no-useless-backreference',
+        'const re = /(?<n>a)|\\k<n>/;',
+        [
+            "1:12 Backreference '\\k<n>' will be ignored. It references group '(?<n>a)' which is in another alternative."
+        ]
+    ],
+    [
+        'no-useless-backreference',
+        'const re = /\\k<n>(?<n>a)/;',
+        [
+            "1:12 Backreference '\\k<n>' will be ignored. It references group '(?<n>a)' which appears later in the pattern."
+        ]
+    ],
+    [
+        'no-useless-backreference',
+        'const re = /(?<n>a\\k<n>)/;',
+        [
+            "1:12 Backreference '\\k<n>' will be ignored. It references group '(?<n>a\\k<n>)' from within that group."
+        ]
+    ],
+    [
+        'no-useless-backreference',
+        'const re = /(?<=(a)\\1)/;',
+        [
+            "1:12 Backreference '\\1' will be ignored. It references group '(a)' which appears before in the same lookbehind."
+        ]
+    ],
+    [
+        'no-useless-backreference',
+        'const re = /(?<=\\1(a))/;',
+        []
+    ],
+    [
+        'no-useless-backreference',
+        'const re = /(?<!(a)\\1)/;',
+        [
+            "1:12 Backreference '\\1' will be ignored. It references group '(a)' which appears before in the same lookbehind."
+        ]
+    ],
+    [
+        'no-useless-backreference',
+        'const re = /(?=(a))\\1/;',
+        []
+    ],
+    [
+        'no-useless-backreference',
+        'const re = /(?!(a))\\1/;',
+        [
+            "1:12 Backreference '\\1' will be ignored. It references group '(a)' which is in a negative lookaround."
+        ]
+    ],
+    [
+        'no-useless-backreference',
+        'const re = /(?<!(a))\\1/;',
+        [
+            "1:12 Backreference '\\1' will be ignored. It references group '(a)' which is in a negative lookaround."
+        ]
+    ],
+    [
+        'no-useless-backreference',
+        'const re = /(?!(a)b)\\1/;',
+        [
+            "1:12 Backreference '\\1' will be ignored. It references group '(a)' which is in a negative lookaround."
+        ]
+    ],
+    [
+        'no-useless-backreference',
+        'const re = /((a)|b)\\2/;',
+        []
+    ],
+    [
+        'no-useless-backreference',
+        'const re = /(?:(a)|b)\\1/;',
+        []
+    ],
+    [
+        'no-useless-backreference',
+        'const re = /(a)(?:b|\\1)/;',
+        []
+    ],
+    [
+        'no-useless-backreference',
+        'const re = /(?:(a)|(b))\\1/;',
+        []
+    ],
+    [
+        'no-useless-backreference',
+        'const re = /(?:a|(?<n>b))\\k<n>/;',
+        []
+    ],
+    [
+        'no-useless-backreference',
+        'const re = /(?<n>a)|(?<n>b)|\\k<n>/;',
+        [
+            "1:12 Backreference '\\k<n>' will be ignored. It references group '(?<n>a)' and another group which is in ano" +
+                'ther alternative.'
+        ]
+    ],
+    [
+        'no-useless-backreference',
+        'const re = /(?:(?<n>a)|(?<n>b))\\k<n>/;',
+        []
+    ],
+    [
+        'no-useless-backreference',
+        'const re = /(?:(?<n>a)|(?<n>b)|(?<n>c))\\k<n>/;',
+        []
+    ],
+    [
+        'no-useless-backreference',
+        'const re = /(?<n>a)\\k<n>|(?<n>b)/;',
+        []
+    ],
+    [
+        'no-useless-backreference',
+        'const re = /(?:\\k<n>(?<n>a)|(?<n>b))/;',
+        [
+            "1:12 Backreference '\\k<n>' will be ignored. It references group '(?<n>a)' which appears later in the pattern."
+        ]
+    ],
+    [
+        'no-useless-backreference',
+        'const re = /\\k<n>(?:(?<n>a)|(?<n>b))/;',
+        [
+            "1:12 Backreference '\\k<n>' will be ignored. It references group '(?<n>a)' and another group which appears l" +
+                'ater in the pattern.'
+        ]
+    ],
+    [
+        'no-useless-backreference',
+        'const re = /(?:\\k<n>|(?<n>a))|(?<n>b)/;',
+        [
+            "1:12 Backreference '\\k<n>' will be ignored. It references group '(?<n>a)' and another group which is in ano" +
+                'ther alternative.'
+        ]
+    ],
+    [
+        'no-useless-backreference',
+        'const re = /\\k<n>(?:(?<n>a)|(?<n>b)|(?<n>c))/;',
+        [
+            "1:12 Backreference '\\k<n>' will be ignored. It references group '(?<n>a)' and other 2 groups which appears " +
+                'later in the pattern.'
+        ]
+    ],
+    [
+        'no-useless-backreference',
+        'const re = /(a)\\2(b)/;',
+        [
+            "1:12 Backreference '\\2' will be ignored. It references group '(b)' which appears later in the pattern."
+        ]
+    ],
+    [
+        'no-useless-backreference',
+        'const re = /(a)\\10/;',
+        []
+    ],
+    [
+        'no-useless-backreference',
+        'const re = /\\1/;',
+        []
+    ],
+    [
+        'no-useless-backreference',
+        'const re = /[\\1](a)/;',
+        []
+    ],
+    [
+        'no-useless-backreference',
+        'const re = /\\1(a)/u;',
+        [
+            "1:12 Backreference '\\1' will be ignored. It references group '(a)' which appears later in the pattern."
+        ]
+    ],
+    [
+        'no-useless-backreference',
+        'const re = /(?<\\u0061>x)\\k<a>/;',
+        []
+    ],
+    [
+        'no-useless-backreference',
+        'const re = /\\k<a>(?<\\u{61}>x)/u;',
+        [
+            "1:12 Backreference '\\k<a>' will be ignored. It references group '(?<\\u{61}>x)' which appears later in the pattern."
+        ]
+    ],
+    [
+        'no-useless-backreference',
+        'const re = /(a)+\\1/;',
+        []
+    ],
+    [
+        'no-useless-backreference',
+        'const re = /(?<=(?<n>a)\\k<n>)b/;',
+        [
+            "1:12 Backreference '\\k<n>' will be ignored. It references group '(?<n>a)' which appears before in the same " +
+                'lookbehind.'
+        ]
+    ],
+    [
+        'no-useless-backreference',
+        'const re = /(?<=(?=(a))\\1)/;',
+        [
+            "1:12 Backreference '\\1' will be ignored. It references group '(a)' which appears before in the same lookbehind."
+        ]
+    ],
+    [
+        'no-useless-backreference',
+        'const re = /(?<=\\1(?=(a)))/;',
+        []
+    ],
+    [
+        'no-useless-backreference',
+        'const re = /(?=(?<=(a))\\1)/;',
+        []
+    ],
+    [
+        'no-useless-backreference',
+        'const re = /(?i:(a))\\1|\\1(?-i:b)(c)/;',
+        [
+            "1:12 Backreference '\\1' will be ignored. It references group '(a)' which is in another alternative."
+        ]
+    ],
+    [
+        'no-useless-backreference',
+        'const re = /\\k<a>/;',
+        []
+    ],
+    [
+        'no-useless-backreference',
+        'const re = /[\\k<a>]\\1(a)/;',
+        [
+            "1:12 Backreference '\\1' will be ignored. It references group '(a)' which appears later in the pattern."
+        ]
+    ],
+    [
+        'no-useless-backreference',
+        'const re = /[(]\\1(a)/;',
+        [
+            "1:12 Backreference '\\1' will be ignored. It references group '(a)' which appears later in the pattern."
+        ]
+    ],
+    [
+        'no-useless-backreference',
+        'const re = /\\(\\1(a)/;',
+        [
+            "1:12 Backreference '\\1' will be ignored. It references group '(a)' which appears later in the pattern."
+        ]
+    ],
+    [
+        'no-useless-backreference',
+        "const re = new RegExp('\\\\1(a)');",
+        [
+            "1:12 Backreference '\\1' will be ignored. It references group '(a)' which appears later in the pattern."
+        ]
+    ],
+    [
+        'no-useless-backreference',
+        "const re = RegExp('\\\\1(a)', 'u');",
+        [
+            "1:12 Backreference '\\1' will be ignored. It references group '(a)' which appears later in the pattern."
+        ]
+    ],
+    [
+        'no-useless-backreference',
+        "const re = new RegExp('\\\\1(a)', flags);",
+        [
+            "1:12 Backreference '\\1' will be ignored. It references group '(a)' which appears later in the pattern."
+        ]
+    ],
+    [
+        'no-useless-backreference',
+        'const re = new RegExp(`\\\\1(a)`);',
+        [
+            "1:12 Backreference '\\1' will be ignored. It references group '(a)' which appears later in the pattern."
+        ]
+    ],
+    [
+        'no-useless-backreference',
+        `const re = new RegExp(\`\\\\1(a)\${x}\`);`,
+        []
+    ],
+    [
+        'no-useless-backreference',
+        "const re = new RegExp('\\\\1(a', 'g');",
+        []
+    ],
+    [
+        'no-useless-backreference',
+        'const re = new RegExp(pattern);',
+        []
+    ],
+    [
+        'no-useless-backreference',
+        'const re = new RegExp();',
+        []
+    ],
+    [
+        'no-useless-backreference',
+        "const re = window.RegExp('\\\\1(a)');",
+        [
+            "1:12 Backreference '\\1' will be ignored. It references group '(a)' which appears later in the pattern."
+        ]
+    ],
+    [
+        'no-useless-backreference',
+        "const re = globalThis.RegExp('\\\\1(a)');",
+        [
+            "1:12 Backreference '\\1' will be ignored. It references group '(a)' which appears later in the pattern."
+        ]
+    ],
+    [
+        'no-useless-backreference',
+        "const re = foo.RegExp('\\\\1(a)');",
+        []
+    ],
+    [
+        'no-useless-backreference',
+        "const RegExp = Foo; const re = new RegExp('\\\\1(a)');",
+        []
+    ],
+    [
+        'no-useless-call',
+        'foo.call(undefined, 1);',
+        [
+            "1:1 Unnecessary '.call()'."
+        ]
+    ],
+    [
+        'no-useless-call',
+        'foo.call(null, 1);',
+        [
+            "1:1 Unnecessary '.call()'."
+        ]
+    ],
+    [
+        'no-useless-call',
+        'foo.call(void 0, 1);',
+        [
+            "1:1 Unnecessary '.call()'."
+        ]
+    ],
+    [
+        'no-useless-call',
+        'foo.call(this, 1);',
+        []
+    ],
+    [
+        'no-useless-call',
+        'foo.call();',
+        []
+    ],
+    [
+        'no-useless-call',
+        'foo.apply(undefined, [1, 2]);',
+        [
+            "1:1 Unnecessary '.apply()'."
+        ]
+    ],
+    [
+        'no-useless-call',
+        'foo.apply(null, args);',
+        []
+    ],
+    [
+        'no-useless-call',
+        'foo.apply(undefined);',
+        []
+    ],
+    [
+        'no-useless-call',
+        'obj.foo.call(obj, 1);',
+        [
+            "1:1 Unnecessary '.call()'."
+        ]
+    ],
+    [
+        'no-useless-call',
+        'obj.foo.call(other, 1);',
+        []
+    ],
+    [
+        'no-useless-call',
+        'obj.foo.apply(obj, [1]);',
+        [
+            "1:1 Unnecessary '.apply()'."
+        ]
+    ],
+    [
+        'no-useless-call',
+        'obj.foo.apply(obj, args);',
+        []
+    ],
+    [
+        'no-useless-call',
+        'a.b.c.call(a.b, 1);',
+        [
+            "1:1 Unnecessary '.call()'."
+        ]
+    ],
+    [
+        'no-useless-call',
+        'a.b.c.call(a.c, 1);',
+        []
+    ],
+    [
+        'no-useless-call',
+        'a[0].c.call(a[0], 1);',
+        [
+            "1:1 Unnecessary '.call()'."
+        ]
+    ],
+    [
+        'no-useless-call',
+        'a[0].c.call(a[0x0], 1);',
+        []
+    ],
+    [
+        'no-useless-call',
+        'a.b.c.call((a).b, 1);',
+        []
+    ],
+    [
+        'no-useless-call',
+        'a.b.call((a), 1);',
+        [
+            "1:1 Unnecessary '.call()'."
+        ]
+    ],
+    [
+        'no-useless-call',
+        'a[1n].c.call(a[1n], 1);',
+        [
+            "1:1 Unnecessary '.call()'."
+        ]
+    ],
+    [
+        'no-useless-call',
+        'a.b.call(a , 1);',
+        [
+            "1:1 Unnecessary '.call()'."
+        ]
+    ],
+    [
+        'no-useless-call',
+        'a.b.call(/* x */ a, 1);',
+        [
+            "1:1 Unnecessary '.call()'."
+        ]
+    ],
+    [
+        'no-useless-call',
+        'obj?.foo.call(obj, 1);',
+        [
+            "1:1 Unnecessary '.call()'."
+        ]
+    ],
+    [
+        'no-useless-call',
+        'obj.foo?.call(obj, 1);',
+        [
+            "1:1 Unnecessary '.call()'."
+        ]
+    ],
+    [
+        'no-useless-call',
+        '(obj?.foo).call(obj, 1);',
+        [
+            "1:1 Unnecessary '.call()'."
+        ]
+    ],
+    [
+        'no-useless-call',
+        'obj.foo["call"](obj, 1);',
+        []
+    ],
+    [
+        'no-useless-call',
+        'class A { #call() {} m() { this.#call(undefined); } }',
+        []
+    ],
+    [
+        'no-useless-call',
+        'foo.bind(undefined);',
+        []
+    ],
+    [
+        'no-useless-call',
+        'foo.call(...args);',
+        []
+    ],
+    [
+        'no-useless-call',
+        'this.foo.call(this, 1);',
+        [
+            "1:1 Unnecessary '.call()'."
+        ]
+    ],
+    [
+        'no-useless-call',
+        'obj.foo.call(...args);',
+        []
+    ],
+    [
+        'no-useless-call',
+        'foo.call(undefined);',
+        [
+            "1:1 Unnecessary '.call()'."
+        ]
+    ],
+    [
+        'no-useless-catch',
+        'try { foo(); } catch (e) { throw e; }',
+        [
+            '1:1 Unnecessary try/catch wrapper.'
+        ]
+    ],
+    [
+        'no-useless-catch',
+        'try { foo(); } catch (e) { throw e; } finally { bar(); }',
+        [
+            '1:16 Unnecessary catch clause.'
+        ]
+    ],
+    [
+        'no-useless-catch',
+        'try { foo(); } catch (e) { bar(); throw e; }',
+        []
+    ],
+    [
+        'no-useless-catch',
+        'try { foo(); } catch (e) { throw err; }',
+        []
+    ],
+    [
+        'no-useless-catch',
+        'try { foo(); } catch { throw e; }',
+        []
+    ],
+    [
+        'no-useless-catch',
+        'try { foo(); } catch ({message}) { throw message; }',
+        []
+    ],
+    [
+        'no-useless-catch',
+        'try { foo(); } catch (e) { throw new Error(e); }',
+        []
+    ],
+    [
+        'no-useless-catch',
+        'try { foo(); } catch (e) { }',
+        []
+    ],
+    [
+        'no-useless-catch',
+        'try { foo(); } catch (e) { throw e; bar(); }',
+        [
+            '1:1 Unnecessary try/catch wrapper.'
+        ]
+    ],
+    [
+        'no-useless-catch',
+        'try { foo(); } finally { bar(); }',
+        []
+    ],
+    [
+        'no-useless-computed-key',
+        "const a = {['b']: 1};",
+        [
+            "1:12 Unnecessarily computed property ['b'] found."
+        ]
+    ],
+    [
+        'no-useless-computed-key',
+        'const a = {[0]: 1, [1.5]: 2, [0x10]: 3};',
+        [
+            '1:12 Unnecessarily computed property [0] found.',
+            '1:20 Unnecessarily computed property [1.5] found.',
+            '1:30 Unnecessarily computed property [0x10] found.'
+        ]
+    ],
+    [
+        'no-useless-computed-key',
+        'const a = {[b]: 1};',
+        []
+    ],
+    [
+        'no-useless-computed-key',
+        'const a = {[`b`]: 1};',
+        []
+    ],
+    [
+        'no-useless-computed-key',
+        'const a = {[1n]: 1, [true]: 2, [null]: 3, [/x/]: 4};',
+        []
+    ],
+    [
+        'no-useless-computed-key',
+        "const a = {['__proto__']: 1};",
+        []
+    ],
+    [
+        'no-useless-computed-key',
+        "const a = {'__proto__': 1, ['__proto__']() {}, get ['b']() { return 1; }};",
+        [
+            "1:48 Unnecessarily computed property ['b'] found."
+        ]
+    ],
+    [
+        'no-useless-computed-key',
+        "const {['__proto__']: a, ['b']: c} = obj;",
+        [
+            "1:8 Unnecessarily computed property ['__proto__'] found.",
+            "1:26 Unnecessarily computed property ['b'] found."
+        ]
+    ],
+    [
+        'no-useless-computed-key',
+        "({['a']: b} = obj);",
+        [
+            "1:3 Unnecessarily computed property ['a'] found."
+        ]
+    ],
+    [
+        'no-useless-computed-key',
+        "const a = {['b']() {}, async *['c']() {}};",
+        [
+            "1:12 Unnecessarily computed property ['b'] found.",
+            "1:24 Unnecessarily computed property ['c'] found."
+        ]
+    ],
+    [
+        'no-useless-computed-key',
+        "class A { ['b']() {} static ['c']() {} }",
+        [
+            "1:11 Unnecessarily computed property ['b'] found.",
+            "1:22 Unnecessarily computed property ['c'] found."
+        ]
+    ],
+    [
+        'no-useless-computed-key',
+        "class A { ['constructor']() {} static ['constructor']() {} }",
+        [
+            "1:32 Unnecessarily computed property ['constructor'] found."
+        ]
+    ],
+    [
+        'no-useless-computed-key',
+        "class A { static ['prototype']() {} ['prototype']() {} }",
+        [
+            "1:37 Unnecessarily computed property ['prototype'] found."
+        ]
+    ],
+    [
+        'no-useless-computed-key',
+        "class A { ['b'] = 1; static ['c'] = 2; ['d']; }",
+        [
+            "1:11 Unnecessarily computed property ['b'] found.",
+            "1:22 Unnecessarily computed property ['c'] found.",
+            "1:40 Unnecessarily computed property ['d'] found."
+        ]
+    ],
+    [
+        'no-useless-computed-key',
+        "class A { ['constructor']; static ['constructor']; static ['prototype']; ['prototype']; }",
+        [
+            "1:74 Unnecessarily computed property ['prototype'] found."
+        ]
+    ],
+    [
+        'no-useless-computed-key',
+        "class A { get ['b']() { return 1; } set ['b'](v) {} }",
+        [
+            "1:11 Unnecessarily computed property ['b'] found.",
+            "1:37 Unnecessarily computed property ['b'] found."
+        ]
+    ],
+    [
+        'no-useless-computed-key',
+        "class A { 'b'() {} b = 1; [b] = 2; }",
+        []
+    ],
+    [
+        'no-useless-computed-key',
+        "const a = {[ 'b' ]: 1, [('c')]: 2};",
+        [
+            "1:12 Unnecessarily computed property ['b'] found.",
+            "1:24 Unnecessarily computed property ['c'] found."
+        ]
+    ],
+    [
+        'no-useless-computed-key',
+        "const a = {['b' + 'c']: 1};",
+        []
+    ],
+    [
+        'no-useless-concat',
+        'const s = "a" + "b";',
+        [
+            '1:15 Unexpected string concatenation of literals.'
+        ]
+    ],
+    [
+        'no-useless-concat',
+        'const s = "a" + `b`;',
+        [
+            '1:15 Unexpected string concatenation of literals.'
+        ]
+    ],
+    [
+        'no-useless-concat',
+        'const s = `a` + `b`;',
+        [
+            '1:15 Unexpected string concatenation of literals.'
+        ]
+    ],
+    [
+        'no-useless-concat',
+        'const s = "a" + "b" + "c";',
+        [
+            '1:15 Unexpected string concatenation of literals.',
+            '1:21 Unexpected string concatenation of literals.'
+        ]
+    ],
+    [
+        'no-useless-concat',
+        'const s = foo + "a" + "b";',
+        [
+            '1:21 Unexpected string concatenation of literals.'
+        ]
+    ],
+    [
+        'no-useless-concat',
+        'const s = "a" + "b" + foo;',
+        [
+            '1:15 Unexpected string concatenation of literals.'
+        ]
+    ],
+    [
+        'no-useless-concat',
+        'const s = "a" + (foo + "b");',
+        []
+    ],
+    [
+        'no-useless-concat',
+        'const s = "a" + ("b" + foo);',
+        [
+            '1:15 Unexpected string concatenation of literals.'
+        ]
+    ],
+    [
+        'no-useless-concat',
+        'const s = ("a") + ("b");',
+        [
+            '1:17 Unexpected string concatenation of literals.'
+        ]
+    ],
+    [
+        'no-useless-concat',
+        'const s = "a" /* + */ + "b";',
+        [
+            '1:23 Unexpected string concatenation of literals.'
+        ]
+    ],
+    [
+        'no-useless-concat',
+        'const s = "a" /* x */ + /* y */ "b";',
+        [
+            '1:23 Unexpected string concatenation of literals.'
+        ]
+    ],
+    [
+        'no-useless-concat',
+        'const s = "a" +\n    "b";',
+        []
+    ],
+    [
+        'no-useless-concat',
+        'const s = "a"\n    + "b";',
+        []
+    ],
+    [
+        'no-useless-concat',
+        'const s = `a\nb` + "c";',
+        [
+            '2:4 Unexpected string concatenation of literals.'
+        ]
+    ],
+    [
+        'no-useless-concat',
+        'const s = "a" + `b\nc`;',
+        [
+            '1:15 Unexpected string concatenation of literals.'
+        ]
+    ],
+    [
+        'no-useless-concat',
+        'const s = "a" + 1;',
+        []
+    ],
+    [
+        'no-useless-concat',
+        'const s = 1 + 2;',
+        []
+    ],
+    [
+        'no-useless-concat',
+        'const s = "a" - "b";',
+        []
+    ],
+    [
+        'no-useless-concat',
+        'const s = foo + bar;',
+        []
+    ],
+    [
+        'no-useless-concat',
+        'const s = "a" + foo + "b";',
+        []
+    ],
+    [
+        'no-useless-concat',
+        "x += 'a' + 'b';",
+        [
+            '1:10 Unexpected string concatenation of literals.'
+        ]
+    ],
+    [
+        'no-useless-concat',
+        'const s = ("a" + "b") + "c";',
+        [
+            '1:16 Unexpected string concatenation of literals.',
+            '1:23 Unexpected string concatenation of literals.'
+        ]
+    ],
+    [
+        'no-useless-constructor',
+        'class A { constructor() {} }',
+        [
+            '1:11 Useless constructor.'
+        ]
+    ],
+    [
+        'no-useless-constructor',
+        'class A { constructor() { doSomething(); } }',
+        []
+    ],
+    [
+        'no-useless-constructor',
+        'class A { constructor(a) {} }',
+        [
+            '1:11 Useless constructor.'
+        ]
+    ],
+    [
+        'no-useless-constructor',
+        "class A { constructor() { 'use strict'; } }",
+        []
+    ],
+    [
+        'no-useless-constructor',
+        'class A extends B { constructor() {} }',
+        []
+    ],
+    [
+        'no-useless-constructor',
+        'class A extends B { constructor() { super(); } }',
+        [
+            '1:21 Useless constructor.'
+        ]
+    ],
+    [
+        'no-useless-constructor',
+        'class A extends B { constructor(a, b) { super(a, b); } }',
+        [
+            '1:21 Useless constructor.'
+        ]
+    ],
+    [
+        'no-useless-constructor',
+        'class A extends B { constructor(a, b) { super(b, a); } }',
+        []
+    ],
+    [
+        'no-useless-constructor',
+        'class A extends B { constructor(a, b) { super(a); } }',
+        []
+    ],
+    [
+        'no-useless-constructor',
+        'class A extends B { constructor(a) { super(a, 1); } }',
+        []
+    ],
+    [
+        'no-useless-constructor',
+        'class A extends B { constructor(...args) { super(...args); } }',
+        [
+            '1:21 Useless constructor.'
+        ]
+    ],
+    [
+        'no-useless-constructor',
+        'class A extends B { constructor(a, ...args) { super(a, ...args); } }',
+        [
+            '1:21 Useless constructor.'
+        ]
+    ],
+    [
+        'no-useless-constructor',
+        'class A extends B { constructor(...args) { super(args); } }',
+        []
+    ],
+    [
+        'no-useless-constructor',
+        'class A extends B { constructor(a) { super(...a); } }',
+        []
+    ],
+    [
+        'no-useless-constructor',
+        'class A extends B { constructor() { super(...arguments); } }',
+        [
+            '1:21 Useless constructor.'
+        ]
+    ],
+    [
+        'no-useless-constructor',
+        'class A extends B { constructor(a, b) { super(...arguments); } }',
+        [
+            '1:21 Useless constructor.'
+        ]
+    ],
+    [
+        'no-useless-constructor',
+        'class A extends B { constructor(a = 1) { super(...arguments); } }',
+        []
+    ],
+    [
+        'no-useless-constructor',
+        'class A extends B { constructor({a}) { super(a); } }',
+        []
+    ],
+    [
+        'no-useless-constructor',
+        'class A extends B { constructor(...[a]) { super(...arguments); } }',
+        [
+            '1:21 Useless constructor.'
+        ]
+    ],
+    [
+        'no-useless-constructor',
+        'class A extends B { constructor(...[a]) { super(...a); } }',
+        []
+    ],
+    [
+        'no-useless-constructor',
+        'class A extends B { constructor() { super(...foo); } }',
+        []
+    ],
+    [
+        'no-useless-constructor',
+        'class A extends B { constructor() { super(); doSomething(); } }',
+        []
+    ],
+    [
+        'no-useless-constructor',
+        'class A extends B { constructor() { super.foo(); } }',
+        []
+    ],
+    [
+        'no-useless-constructor',
+        'class A extends B { constructor() { foo(); } }',
+        []
+    ],
+    [
+        'no-useless-constructor',
+        'class A extends B { constructor() { return; } }',
+        []
+    ],
+    [
+        'no-useless-constructor',
+        'class A { method() {} static constructor() {} }',
+        []
+    ],
+    [
+        'no-useless-constructor',
+        "class A { 'constructor'() {} }",
+        [
+            '1:11 Useless constructor.'
+        ]
+    ],
+    [
+        'no-useless-constructor',
+        'const C = class extends B { constructor(a) { super(a); } };',
+        [
+            '1:29 Useless constructor.'
+        ]
+    ],
+    [
+        'no-useless-constructor',
+        'class A extends B { constructor(a) { super(a.b); } }',
+        []
+    ],
+    [
+        'no-useless-escape',
+        'const re = /\u{1f600}\\./u;',
+        []
+    ],
+    [
+        'no-useless-escape',
+        'const s = `\\a``x`;',
+        [
+            '1:12 Unnecessary escape character: \\a.'
+        ]
+    ],
+    [
+        'no-useless-escape',
+        "const s = '\\\u2028';",
+        []
+    ],
+    [
+        'no-useless-escape',
+        'const s = `\\\r\nx`;',
+        []
+    ],
+    [
+        'no-useless-escape',
+        "const s = '\\a';",
+        [
+            '1:12 Unnecessary escape character: \\a.'
+        ]
+    ],
+    [
+        'no-useless-escape',
+        'const s = "\\a";',
+        [
+            '1:12 Unnecessary escape character: \\a.'
+        ]
+    ],
+    [
+        'no-useless-escape',
+        "const s = '\\'';",
+        []
+    ],
+    [
+        'no-useless-escape',
+        'const s = "\\"";',
+        []
+    ],
+    [
+        'no-useless-escape',
+        'const s = \'\\"\';',
+        [
+            '1:12 Unnecessary escape character: \\".'
+        ]
+    ],
+    [
+        'no-useless-escape',
+        'const s = "\\\'";',
+        [
+            "1:12 Unnecessary escape character: \\'."
+        ]
+    ],
+    [
+        'no-useless-escape',
+        "const s = '\\\\';",
+        []
+    ],
+    [
+        'no-useless-escape',
+        "const s = '\\n\\r\\v\\t\\b\\f\\x41\\u0041\\u{41}';",
+        []
+    ],
+    [
+        'no-useless-escape',
+        "const s = '\\0';",
+        []
+    ],
+    [
+        'no-useless-escape',
+        "const s = '\\#\\@\\.\\-';",
+        [
+            '1:12 Unnecessary escape character: \\#.',
+            '1:14 Unnecessary escape character: \\@.',
+            '1:16 Unnecessary escape character: \\..',
+            '1:18 Unnecessary escape character: \\-.'
+        ]
+    ],
+    [
+        'no-useless-escape',
+        "const s = 'a\\\nb';",
+        []
+    ],
+    [
+        'no-useless-escape',
+        "const s = 'a\\\r\nb';",
+        []
+    ],
+    [
+        'no-useless-escape',
+        "const s = '\\\u{1f600}';",
+        [
+            '1:12 Unnecessary escape character: \\\u{1f600}.'
+        ]
+    ],
+    [
+        'no-useless-escape',
+        "const s = '\\\u00e9';",
+        [
+            '1:12 Unnecessary escape character: \\\u00e9.'
+        ]
+    ],
+    [
+        'no-useless-escape',
+        "const s = 'a\\\\\\b\\c';",
+        [
+            '1:17 Unnecessary escape character: \\c.'
+        ]
+    ],
+    [
+        'no-useless-escape',
+        'const s = `\\a`;',
+        [
+            '1:12 Unnecessary escape character: \\a.'
+        ]
+    ],
+    [
+        'no-useless-escape',
+        'const s = `\\``;',
+        []
+    ],
+    [
+        'no-useless-escape',
+        `const s = \`\\\${x}\`;`,
+        []
+    ],
+    [
+        'no-useless-escape',
+        'const s = `\\$`;',
+        [
+            '1:12 Unnecessary escape character: \\$.'
+        ]
+    ],
+    [
+        'no-useless-escape',
+        'const s = `\\$a`;',
+        [
+            '1:12 Unnecessary escape character: \\$.'
+        ]
+    ],
+    [
+        'no-useless-escape',
+        'const s = `$\\{x}`;',
+        []
+    ],
+    [
+        'no-useless-escape',
+        'const s = `\\{x}`;',
+        [
+            '1:12 Unnecessary escape character: \\{.'
+        ]
+    ],
+    [
+        'no-useless-escape',
+        `const s = \`a\${x}\\{\`;`,
+        [
+            '1:17 Unnecessary escape character: \\{.'
+        ]
+    ],
+    [
+        'no-useless-escape',
+        `const s = \`\\$\${x}\`;`,
+        [
+            '1:12 Unnecessary escape character: \\$.'
+        ]
+    ],
+    [
+        'no-useless-escape',
+        `const s = \`\\\\\${x}\`;`,
+        []
+    ],
+    [
+        'no-useless-escape',
+        'const s = `\\\'\\"`;',
+        [
+            "1:12 Unnecessary escape character: \\'.",
+            '1:14 Unnecessary escape character: \\".'
+        ]
+    ],
+    [
+        'no-useless-escape',
+        `const s = \`a\${b}\\.\${c}\\.\`;`,
+        [
+            '1:17 Unnecessary escape character: \\..',
+            '1:23 Unnecessary escape character: \\..'
+        ]
+    ],
+    [
+        'no-useless-escape',
+        'const s = tag`\\a`;',
+        []
+    ],
+    [
+        'no-useless-escape',
+        `const s = tag\`a\${\`\\a\`}\`;`,
+        [
+            '1:19 Unnecessary escape character: \\a.'
+        ]
+    ],
+    [
+        'no-useless-escape',
+        `const s = \`a\${tag\`\\a\`}\`;`,
+        []
+    ],
+    [
+        'no-useless-escape',
+        "const s = {'\\a': 1};",
+        [
+            '1:13 Unnecessary escape character: \\a.'
+        ]
+    ],
+    [
+        'no-useless-escape',
+        "import x from './a\\.js';",
+        [
+            '1:19 Unnecessary escape character: \\..'
+        ]
+    ],
+    [
+        'no-useless-escape',
+        "'use \\strict';",
+        [
+            '1:6 Unnecessary escape character: \\s.'
+        ]
+    ],
+    [
+        'no-useless-escape',
+        'const re = /\\a/;',
+        [
+            '1:13 Unnecessary escape character: \\a.'
+        ]
+    ],
+    [
+        'no-useless-escape',
+        'const re = /\\a/i.source;',
+        [
+            '1:13 Unnecessary escape character: \\a.'
+        ]
+    ],
+    [
+        'no-useless-escape',
+        'const re = /\\//;',
+        []
+    ],
+    [
+        'no-useless-escape',
+        'const re = /[\\/]/;',
+        [
+            '1:14 Unnecessary escape character: \\/.'
+        ]
+    ],
+    [
+        'no-useless-escape',
+        'const re = /\\-/;',
+        [
+            '1:13 Unnecessary escape character: \\-.'
+        ]
+    ],
+    [
+        'no-useless-escape',
+        'const re = /[a\\-z]/;',
+        []
+    ],
+    [
+        'no-useless-escape',
+        'const re = /[\\-az]/;',
+        [
+            '1:14 Unnecessary escape character: \\-.'
+        ]
+    ],
+    [
+        'no-useless-escape',
+        'const re = /[az\\-]/;',
+        [
+            '1:16 Unnecessary escape character: \\-.'
+        ]
+    ],
+    [
+        'no-useless-escape',
+        'const re = /[^\\-az]/;',
+        []
+    ],
+    [
+        'no-useless-escape',
+        'const re = /[\\-]/;',
+        [
+            '1:14 Unnecessary escape character: \\-.'
+        ]
+    ],
+    [
+        'no-useless-escape',
+        'const re = /[\\-]/u;',
+        [
+            '1:14 Unnecessary escape character: \\-.'
+        ]
+    ],
+    [
+        'no-useless-escape',
+        'const re = /[a\\-z]/u;',
+        []
+    ],
+    [
+        'no-useless-escape',
+        'const re = /[\\^]/;',
+        []
+    ],
+    [
+        'no-useless-escape',
+        'const re = /[a\\^]/;',
+        [
+            '1:15 Unnecessary escape character: \\^.'
+        ]
+    ],
+    [
+        'no-useless-escape',
+        'const re = /[^\\^]/;',
+        [
+            '1:15 Unnecessary escape character: \\^.'
+        ]
+    ],
+    [
+        'no-useless-escape',
+        'const re = /\\^/;',
+        []
+    ],
+    [
+        'no-useless-escape',
+        'const re = /[\\.\\*\\+\\?\\(\\)\\{\\}\\|\\$]/;',
+        [
+            '1:14 Unnecessary escape character: \\..',
+            '1:16 Unnecessary escape character: \\*.',
+            '1:18 Unnecessary escape character: \\+.',
+            '1:20 Unnecessary escape character: \\?.',
+            '1:22 Unnecessary escape character: \\(.',
+            '1:24 Unnecessary escape character: \\).',
+            '1:26 Unnecessary escape character: \\{.',
+            '1:28 Unnecessary escape character: \\}.',
+            '1:30 Unnecessary escape character: \\|.',
+            '1:32 Unnecessary escape character: \\$.'
+        ]
+    ],
+    [
+        'no-useless-escape',
+        'const re = /\\.\\*\\+\\?\\(\\)\\{\\}\\|\\$\\[\\]/;',
+        []
+    ],
+    [
+        'no-useless-escape',
+        'const re = /[\\[\\]\\\\]/;',
+        [
+            '1:14 Unnecessary escape character: \\[.'
+        ]
+    ],
+    [
+        'no-useless-escape',
+        'const re = /[\\.]/u;',
+        [
+            '1:14 Unnecessary escape character: \\..'
+        ]
+    ],
+    [
+        'no-useless-escape',
+        'const re = /\\k/;',
+        []
+    ],
+    [
+        'no-useless-escape',
+        'const re = /[\\k]/;',
+        [
+            '1:14 Unnecessary escape character: \\k.'
+        ]
+    ],
+    [
+        'no-useless-escape',
+        'const re = /\\B[\\B]/;',
+        [
+            '1:16 Unnecessary escape character: \\B.'
+        ]
+    ],
+    [
+        'no-useless-escape',
+        'const re = /\\b[\\b]/;',
+        []
+    ],
+    [
+        'no-useless-escape',
+        'const re = /\\8\\9[\\8]/;',
+        []
+    ],
+    [
+        'no-useless-escape',
+        'const re = /\\1\\2\\012[\\1]/;',
+        []
+    ],
+    [
+        'no-useless-escape',
+        'const re = /\\p\\P\\x\\u\\c/;',
+        []
+    ],
+    [
+        'no-useless-escape',
+        'const re = /\\c1[\\c1][\\c_]/;',
+        []
+    ],
+    [
+        'no-useless-escape',
+        'const re = /\\cA/;',
+        []
+    ],
+    [
+        'no-useless-escape',
+        'const re = /\\d\\D\\w\\W\\s\\S/;',
+        []
+    ],
+    [
+        'no-useless-escape',
+        'const re = /\\p{L}[\\p{L}]/u;',
+        []
+    ],
+    [
+        'no-useless-escape',
+        'const re = /\\u{41}\\x41\\u0041/u;',
+        []
+    ],
+    [
+        'no-useless-escape',
+        'const re = /\\u{41}/;',
+        []
+    ],
+    [
+        'no-useless-escape',
+        'const re = /\\ud83d\\ude00/u;',
+        []
+    ],
+    [
+        'no-useless-escape',
+        'const re = /\\\u{1f600}/;',
+        [
+            '1:13 Unnecessary escape character: \\\ud83d.'
+        ]
+    ],
+    [
+        'no-useless-escape',
+        'const re = /[\\\u{1f600}]/;',
+        [
+            '1:14 Unnecessary escape character: \\\ud83d.'
+        ]
+    ],
+    [
+        'no-useless-escape',
+        'const re = /\\\u00e9\\ /;',
+        [
+            '1:13 Unnecessary escape character: \\\u00e9.',
+            '1:15 Unnecessary escape character: \\ .'
+        ]
+    ],
+    [
+        'no-useless-escape',
+        'const re = /\\\'\\"/;',
+        [
+            "1:13 Unnecessary escape character: \\'.",
+            '1:15 Unnecessary escape character: \\".'
+        ]
+    ],
+    [
+        'no-useless-escape',
+        'const re = /\\#\\:\\%/;',
+        [
+            '1:13 Unnecessary escape character: \\#.',
+            '1:15 Unnecessary escape character: \\:.',
+            '1:17 Unnecessary escape character: \\%.'
+        ]
+    ],
+    [
+        'no-useless-escape',
+        'const re = /(?<a>x)\\k<a>/;',
+        []
+    ],
+    [
+        'no-useless-escape',
+        'const re = /(?<\\u0061>x)\\k<a>/;',
+        []
+    ],
+    [
+        'no-useless-escape',
+        'const re = /(?<=\\a)(?<!\\a)(?=\\a)(?!\\a)(?:\\a)/;',
+        [
+            '1:17 Unnecessary escape character: \\a.',
+            '1:24 Unnecessary escape character: \\a.',
+            '1:30 Unnecessary escape character: \\a.',
+            '1:36 Unnecessary escape character: \\a.',
+            '1:42 Unnecessary escape character: \\a.'
+        ]
+    ],
+    [
+        'no-useless-escape',
+        'const re = /(a)\\1\\a/;',
+        [
+            '1:18 Unnecessary escape character: \\a.'
+        ]
+    ],
+    [
+        'no-useless-escape',
+        'const re = /\\0\\00\\07/;',
+        []
+    ],
+    [
+        'no-useless-escape',
+        'const re = /[\\q{\\&\\-}]/v;',
+        [
+            '1:17 Unnecessary escape character: \\&.'
+        ]
+    ],
+    [
+        'no-useless-escape',
+        'const re = /[\\.]/v;',
+        [
+            '1:14 Unnecessary escape character: \\..'
+        ]
+    ],
+    [
+        'no-useless-escape',
+        'const re = /[\\-]/v;',
+        []
+    ],
+    [
+        'no-useless-escape',
+        'const re = /[\\(\\)\\[\\]\\{\\}\\/\\|\\-\\\\]/v;',
+        []
+    ],
+    [
+        'no-useless-escape',
+        'const re = /[\\&\\&]/v;',
+        [
+            '1:14 Unnecessary escape character: \\&.'
+        ]
+    ],
+    [
+        'no-useless-escape',
+        'const re = /[&\\&]/v;',
+        []
+    ],
+    [
+        'no-useless-escape',
+        'const re = /[\\&&]/v;',
+        []
+    ],
+    [
+        'no-useless-escape',
+        'const re = /[a\\&b]/v;',
+        [
+            '1:15 Unnecessary escape character: \\&.'
+        ]
+    ],
+    [
+        'no-useless-escape',
+        'const re = /[\\!\\#\\$\\%\\*\\+\\,\\.\\:\\;\\<\\=\\>\\?\\@\\`\\~]/v;',
+        [
+            '1:14 Unnecessary escape character: \\!.',
+            '1:16 Unnecessary escape character: \\#.',
+            '1:18 Unnecessary escape character: \\$.',
+            '1:20 Unnecessary escape character: \\%.',
+            '1:22 Unnecessary escape character: \\*.',
+            '1:24 Unnecessary escape character: \\+.',
+            '1:26 Unnecessary escape character: \\,.',
+            '1:28 Unnecessary escape character: \\..',
+            '1:30 Unnecessary escape character: \\:.',
+            '1:32 Unnecessary escape character: \\;.',
+            '1:34 Unnecessary escape character: \\<.',
+            '1:36 Unnecessary escape character: \\=.',
+            '1:38 Unnecessary escape character: \\>.',
+            '1:40 Unnecessary escape character: \\?.',
+            '1:42 Unnecessary escape character: \\@.',
+            '1:44 Unnecessary escape character: \\`.',
+            '1:46 Unnecessary escape character: \\~.'
+        ]
+    ],
+    [
+        'no-useless-escape',
+        'const re = /[\\^]/v;',
+        []
+    ],
+    [
+        'no-useless-escape',
+        'const re = /[^\\^]/v;',
+        [
+            '1:15 Unnecessary escape character: \\^.'
+        ]
+    ],
+    [
+        'no-useless-escape',
+        'const re = /[a^\\^]/v;',
+        []
+    ],
+    [
+        'no-useless-escape',
+        'const re = /[^^\\^]/v;',
+        []
+    ],
+    [
+        'no-useless-escape',
+        'const re = /[^a^\\^]/v;',
+        []
+    ],
+    [
+        'no-useless-escape',
+        'const re = /[\\^\\^]/v;',
+        []
+    ],
+    [
+        'no-useless-escape',
+        'const re = /[[\\.]--[a]]/v;',
+        [
+            '1:15 Unnecessary escape character: \\..'
+        ]
+    ],
+    [
+        'no-useless-escape',
+        'const re = /[\\.&&\\.]/v;',
+        [
+            '1:14 Unnecessary escape character: \\..',
+            '1:18 Unnecessary escape character: \\..'
+        ]
+    ],
+    [
+        'no-useless-escape',
+        'const re = /[\\q{\\.|\\&}]/v;',
+        [
+            '1:17 Unnecessary escape character: \\..',
+            '1:20 Unnecessary escape character: \\&.'
+        ]
+    ],
+    [
+        'no-useless-escape',
+        'const re = /[\\q{a\\&&}]/v;',
+        []
+    ],
+    [
+        'no-useless-escape',
+        'const re = /[\\q{\\b}\\b]/v;',
+        []
+    ],
+    [
+        'no-useless-escape',
+        'const re = /\\-/;',
+        [
+            '1:13 Unnecessary escape character: \\-.'
+        ]
+    ],
+    [
+        'no-useless-escape',
+        'const re = /[a-z\\-]/;',
+        [
+            '1:17 Unnecessary escape character: \\-.'
+        ]
+    ],
+    [
+        'no-useless-escape',
+        'const re = /[\\--a]/;',
+        [
+            '1:14 Unnecessary escape character: \\-.'
+        ]
+    ],
+    [
+        'no-useless-escape',
+        "const re = new RegExp('\\\\a');",
+        []
+    ],
+    [
+        'no-useless-escape',
+        'const re = /\\a/\n    ;',
+        [
+            '1:13 Unnecessary escape character: \\a.'
+        ]
+    ],
+    [
+        'no-useless-rename',
+        'const {a: a} = obj;',
+        [
+            '1:8 Destructuring assignment a unnecessarily renamed.'
+        ]
+    ],
+    [
+        'no-useless-rename',
+        'const {a: b} = obj;',
+        []
+    ],
+    [
+        'no-useless-rename',
+        'const {a} = obj;',
+        []
+    ],
+    [
+        'no-useless-rename',
+        "const {'a': a} = obj;",
+        [
+            '1:8 Destructuring assignment a unnecessarily renamed.'
+        ]
+    ],
+    [
+        'no-useless-rename',
+        'const {1: a} = obj;',
+        []
+    ],
+    [
+        'no-useless-rename',
+        'const {[a]: a} = obj;',
+        []
+    ],
+    [
+        'no-useless-rename',
+        'const {a: a = 1} = obj;',
+        [
+            '1:8 Destructuring assignment a unnecessarily renamed.'
+        ]
+    ],
+    [
+        'no-useless-rename',
+        'const {a: {a}} = obj;',
+        []
+    ],
+    [
+        'no-useless-rename',
+        'const {a: {b: b}} = obj;',
+        [
+            '1:12 Destructuring assignment b unnecessarily renamed.'
+        ]
+    ],
+    [
+        'no-useless-rename',
+        'const {a: a, ...rest} = obj;',
+        [
+            '1:8 Destructuring assignment a unnecessarily renamed.'
+        ]
+    ],
+    [
+        'no-useless-rename',
+        '({a: a} = obj);',
+        [
+            '1:3 Destructuring assignment a unnecessarily renamed.'
+        ]
+    ],
+    [
+        'no-useless-rename',
+        '({a: this.a} = obj);',
+        []
+    ],
+    [
+        'no-useless-rename',
+        'function f({a: a}) {}',
+        [
+            '1:13 Destructuring assignment a unnecessarily renamed.'
+        ]
+    ],
+    [
+        'no-useless-rename',
+        'const {a: [a]} = obj;',
+        []
+    ],
+    [
+        'no-useless-rename',
+        "import {a as a} from 'x';",
+        [
+            '1:9 Import a unnecessarily renamed.'
+        ]
+    ],
+    [
+        'no-useless-rename',
+        "import {a as b} from 'x';",
+        []
+    ],
+    [
+        'no-useless-rename',
+        "import {a} from 'x';",
+        []
+    ],
+    [
+        'no-useless-rename',
+        "import {'a' as a} from 'x';",
+        [
+            '1:9 Import a unnecessarily renamed.'
+        ]
+    ],
+    [
+        'no-useless-rename',
+        "import a from 'x'; import * as b from 'y';",
+        []
+    ],
+    [
+        'no-useless-rename',
+        'const a = 1; export {a as a};',
+        [
+            '1:22 Export a unnecessarily renamed.'
+        ]
+    ],
+    [
+        'no-useless-rename',
+        'const a = 1; export {a as b};',
+        []
+    ],
+    [
+        'no-useless-rename',
+        'const a = 1; export {a};',
+        []
+    ],
+    [
+        'no-useless-rename',
+        "const a = 1; export {a as 'a'};",
+        [
+            '1:22 Export a unnecessarily renamed.'
+        ]
+    ],
+    [
+        'no-useless-rename',
+        "export {a as a} from 'x';",
+        [
+            '1:9 Export a unnecessarily renamed.'
+        ]
+    ],
+    [
+        'no-useless-rename',
+        "export {'a' as 'a'} from 'x';",
+        [
+            '1:9 Export a unnecessarily renamed.'
+        ]
+    ],
+    [
+        'no-useless-rename',
+        "export {'a' as a} from 'x';",
+        [
+            '1:9 Export a unnecessarily renamed.'
+        ]
+    ],
+    [
+        'no-useless-rename',
+        "export {default as default} from 'x';",
+        [
+            '1:9 Export default unnecessarily renamed.'
+        ]
+    ],
+    [
+        'no-useless-return',
+        'function f() { return; }',
+        [
+            '1:16 Unnecessary return statement.'
+        ]
+    ],
+    [
+        'no-useless-return',
+        'function f() { foo(); return; }',
+        [
+            '1:23 Unnecessary return statement.'
+        ]
+    ],
+    [
+        'no-useless-return',
+        'function f(a) { if (a) { return; } }',
+        [
+            '1:26 Unnecessary return statement.'
+        ]
+    ],
+    [
+        'no-useless-return',
+        'function f(a) { if (a) { return; } foo(); }',
+        []
+    ],
+    [
+        'no-useless-return',
+        'function f(a) { if (a) { return; } else { foo(); } }',
+        [
+            '1:26 Unnecessary return statement.'
+        ]
+    ],
+    [
+        'no-useless-return',
+        'function f(a) { if (a) { foo(); } else { return; } }',
+        [
+            '1:42 Unnecessary return statement.'
+        ]
+    ],
+    [
+        'no-useless-return',
+        'function f(a) { if (a) { return; } return; }',
+        [
+            '1:26 Unnecessary return statement.',
+            '1:36 Unnecessary return statement.'
+        ]
+    ],
+    [
+        'no-useless-return',
+        'function f(a) { if (a) { return; } return 1; }',
+        []
+    ],
+    [
+        'no-useless-return',
+        'function f() { return; foo(); }',
+        []
+    ],
+    [
+        'no-useless-return',
+        'function f() { return 1; }',
+        []
+    ],
+    [
+        'no-useless-return',
+        'function f(a) { for (;;) { return; } }',
+        []
+    ],
+    [
+        'no-useless-return',
+        'function f(a) { while (a) { if (a) { return; } } }',
+        []
+    ],
+    [
+        'no-useless-return',
+        'function f(a) { for (const x of a) { return; } }',
+        []
+    ],
+    [
+        'no-useless-return',
+        'function f(a) { try { foo(); } finally { return; } }',
+        []
+    ],
+    [
+        'no-useless-return',
+        'function f(a) { try { foo(); return; } catch (e) { bar(); } }',
+        [
+            '1:30 Unnecessary return statement.'
+        ]
+    ],
+    [
+        'no-useless-return',
+        'function f(a) { try { foo(); return; } finally { bar(); } }',
+        [
+            '1:30 Unnecessary return statement.'
+        ]
+    ],
+    [
+        'no-useless-return',
+        'function f(a) { try { foo(); return; } catch (e) { bar(); } baz(); }',
+        []
+    ],
+    [
+        'no-useless-return',
+        'function f(a) { try { foo(); } catch (e) { return; } }',
+        [
+            '1:44 Unnecessary return statement.'
+        ]
+    ],
+    [
+        'no-useless-return',
+        'function f(a) { try { foo(); } catch (e) { return; } finally { bar(); } }',
+        []
+    ],
+    [
+        'no-useless-return',
+        'function f(a) { try { foo(); } catch (e) { return; } finally { } }',
+        [
+            '1:44 Unnecessary return statement.'
+        ]
+    ],
+    [
+        'no-useless-return',
+        'function f(a) { try { foo(); } catch (e) { return; } bar(); }',
+        []
+    ],
+    [
+        'no-useless-return',
+        'function f(a) { try { if (a) { return; } } catch (e) { bar(); } }',
+        [
+            '1:32 Unnecessary return statement.'
+        ]
+    ],
+    [
+        'no-useless-return',
+        'function f(a) { try { try { return; } finally { foo(); } bar(); } catch (e) {} }',
+        []
+    ],
+    [
+        'no-useless-return',
+        'function f(a) { switch (a) { case 1: return; case 2: foo(); } }',
+        []
+    ],
+    [
+        'no-useless-return',
+        'function f(a) { switch (a) { case 1: foo(); return; default: } }',
+        [
+            '1:45 Unnecessary return statement.'
+        ]
+    ],
+    [
+        'no-useless-return',
+        'function f(a) { switch (a) { case 1: return; break; case 2: foo(); } }',
+        []
+    ],
+    [
+        'no-useless-return',
+        'function f(a) { switch (a) { case 1: if (a) { return; } break; case 2: foo(); } }',
+        [
+            '1:47 Unnecessary return statement.'
+        ]
+    ],
+    [
+        'no-useless-return',
+        'function f(a) { switch (a) { case 1: if (a) { return; } break; case 2: foo(); } bar(); }',
+        []
+    ],
+    [
+        'no-useless-return',
+        'function f(a) { switch (a) { case 1: return; case 2: case 3: } }',
+        [
+            '1:38 Unnecessary return statement.'
+        ]
+    ],
+    [
+        'no-useless-return',
+        'function f(a) { switch (a) { case 1: return; case 2: break; } foo(); }',
+        []
+    ],
+    [
+        'no-useless-return',
+        'function f(a) { switch (a) { case 1: return; } }',
+        [
+            '1:38 Unnecessary return statement.'
+        ]
+    ],
+    [
+        'no-useless-return',
+        'function f(a) { if (a) { return; } function g() {} }',
+        [
+            '1:26 Unnecessary return statement.'
+        ]
+    ],
+    [
+        'no-useless-return',
+        'function f(a) { if (a) { return; } { } }',
+        [
+            '1:26 Unnecessary return statement.'
+        ]
+    ],
+    [
+        'no-useless-return',
+        'function f(a) { if (a) { return; } ; }',
+        []
+    ],
+    [
+        'no-useless-return',
+        'function f(a) { if (a) { return; } else { throw a; } }',
+        [
+            '1:26 Unnecessary return statement.'
+        ]
+    ],
+    [
+        'no-useless-return',
+        'function f(a) { if (a) { return; } else { throw a; } foo(); }',
+        []
+    ],
+    [
+        'no-useless-return',
+        'function f(a) { label: { if (a) { return; } break label; } }',
+        [
+            '1:35 Unnecessary return statement.'
+        ]
+    ],
+    [
+        'no-useless-return',
+        'function f(a) { label: { if (a) { return; } break label; } foo(); }',
+        []
+    ],
+    [
+        'no-useless-return',
+        'function f(a) { label: { if (a) { return; } } }',
+        [
+            '1:35 Unnecessary return statement.'
+        ]
+    ],
+    [
+        'no-useless-return',
+        'function f(a) { if (a) { return; } else if (b) { return; } }',
+        [
+            '1:26 Unnecessary return statement.',
+            '1:50 Unnecessary return statement.'
+        ]
+    ],
+    [
+        'no-useless-return',
+        'function f(a) { if (a) { if (b) { return; } } else { foo(); } }',
+        [
+            '1:35 Unnecessary return statement.'
+        ]
+    ],
+    [
+        'no-useless-return',
+        'function f(a) { switch (a) { case 1: { return; } case 2: { break; } } foo(); }',
+        []
+    ],
+    [
+        'no-useless-return',
+        'function f(a) { switch (a) { case 1: return; default: { if (a) { break; } } } }',
+        []
+    ],
+    [
+        'no-useless-return',
+        'const f = () => { foo(); return; };',
+        [
+            '1:26 Unnecessary return statement.'
+        ]
+    ],
+    [
+        'no-useless-return',
+        'function f() { foo(); return; function g() { return; } }',
+        [
+            '1:23 Unnecessary return statement.',
+            '1:46 Unnecessary return statement.'
+        ]
+    ],
+    [
+        'no-useless-return',
+        'function f(a) { switch (a) { case 1: if (a) { return; } else { return; } break; case 2: foo(); } }',
+        []
+    ],
+    [
+        'no-useless-return',
+        'function f(a) { x: switch (a) { case 1: if (a) { return; } break x; case 2: foo(); } }',
+        [
+            '1:50 Unnecessary return statement.'
+        ]
+    ],
+    [
+        'no-useless-return',
+        'function f(a) { throw a; return; }',
+        []
+    ],
+    [
+        'no-useless-return',
+        'function f(a) { with (a) { return; } }',
+        [
+            "1:17 (parse) Parsing error: 'with' in strict mode"
+        ]
+    ],
+    [
+        'no-useless-return',
+        'class A { m() { return; } }',
+        [
+            '1:17 Unnecessary return statement.'
+        ]
+    ],
+    [
+        'no-useless-return',
+        'function f(a) { if (a) { return; } return; foo(); }',
+        []
+    ],
+    [
+        'no-useless-return',
+        'function f(a) { try { return; } catch (e) { } }',
+        [
+            '1:23 Unnecessary return statement.'
+        ]
+    ],
+    [
+        'no-useless-return',
+        'function f(a) { try { foo(); } catch (e) { if (a) { return; } } finally { bar(); } }',
+        []
+    ],
+    [
+        'no-useless-return',
+        'function f(a) { if (a) { try { return; } finally { foo(); } } bar(); }',
+        []
+    ],
+    [
+        'no-useless-return',
+        'function f(a) { switch (a) { case 1: return; } foo(); }',
+        []
+    ],
+    [
+        'no-useless-return',
+        'function f(a) { switch (a) { default: if (b) { return; } } }',
+        [
+            '1:48 Unnecessary return statement.'
+        ]
+    ],
+    [
+        'no-useless-return',
+        'function f(a) { if (a) { return; } else { return; } }',
+        [
+            '1:26 Unnecessary return statement.',
+            '1:43 Unnecessary return statement.'
+        ]
+    ],
+    [
+        'no-useless-return',
+        'function f(a) { foo(); if (a) { return; } return; }',
+        [
+            '1:33 Unnecessary return statement.',
+            '1:43 Unnecessary return statement.'
+        ]
+    ],
+    [
+        'no-useless-return',
+        'const f = (a) => { if (a) { return; } };',
+        [
+            '1:29 Unnecessary return statement.'
+        ]
+    ],
+    [
+        'no-useless-return',
+        'function f(a) { do { return; } while (a); }',
+        []
+    ],
+    [
+        'no-useless-return',
+        'function f(a) { for (const k in a) { if (k) { return; } } }',
+        []
+    ],
+    [
+        'no-useless-return',
+        'function f(a) { label: { return; } }',
+        [
+            '1:26 Unnecessary return statement.'
+        ]
+    ],
+    [
+        'no-useless-return',
+        'function f(a) { label: { if (a) { return; } else { break label; } } foo(); }',
+        []
+    ],
+    [
+        'no-useless-return',
+        'function f(a) { try { throw a; } catch (e) { return; } }',
+        [
+            '1:46 Unnecessary return statement.'
+        ]
+    ],
+    [
+        'no-useless-return',
+        'function f(a) { try { return; } catch (e) { return; } finally { foo(); } }',
+        [
+            '1:23 Unnecessary return statement.'
+        ]
+    ],
+    [
         'no-var',
         'var a = 1; export {a};',
         [
@@ -8603,6 +19871,573 @@ const ruleTests = [
         [
             '1:23 Unexpected var, use let or const instead.'
         ]
+    ],
+    [
+        'operator-assignment',
+        'a = a + 1;',
+        [
+            '1:1 Assignment (=) can be replaced with operator assignment (+=).'
+        ]
+    ],
+    [
+        'operator-assignment',
+        'a = a - 1;',
+        [
+            '1:1 Assignment (=) can be replaced with operator assignment (-=).'
+        ]
+    ],
+    [
+        'operator-assignment',
+        'a = a * 2;',
+        [
+            '1:1 Assignment (=) can be replaced with operator assignment (*=).'
+        ]
+    ],
+    [
+        'operator-assignment',
+        'a = 2 * a;',
+        [
+            '1:1 Assignment (=) can be replaced with operator assignment (*=).'
+        ]
+    ],
+    [
+        'operator-assignment',
+        'a = 2 + a;',
+        []
+    ],
+    [
+        'operator-assignment',
+        'a = a / 2;',
+        [
+            '1:1 Assignment (=) can be replaced with operator assignment (/=).'
+        ]
+    ],
+    [
+        'operator-assignment',
+        'a = a % 2;',
+        [
+            '1:1 Assignment (=) can be replaced with operator assignment (%=).'
+        ]
+    ],
+    [
+        'operator-assignment',
+        'a = a ** 2;',
+        [
+            '1:1 Assignment (=) can be replaced with operator assignment (**=).'
+        ]
+    ],
+    [
+        'operator-assignment',
+        'a = a << 1;',
+        [
+            '1:1 Assignment (=) can be replaced with operator assignment (<<=).'
+        ]
+    ],
+    [
+        'operator-assignment',
+        'a = a >> 1;',
+        [
+            '1:1 Assignment (=) can be replaced with operator assignment (>>=).'
+        ]
+    ],
+    [
+        'operator-assignment',
+        'a = a >>> 1;',
+        [
+            '1:1 Assignment (=) can be replaced with operator assignment (>>>=).'
+        ]
+    ],
+    [
+        'operator-assignment',
+        'a = a & 1;',
+        [
+            '1:1 Assignment (=) can be replaced with operator assignment (&=).'
+        ]
+    ],
+    [
+        'operator-assignment',
+        'a = 1 & a;',
+        [
+            '1:1 Assignment (=) can be replaced with operator assignment (&=).'
+        ]
+    ],
+    [
+        'operator-assignment',
+        'a = a | 1;',
+        [
+            '1:1 Assignment (=) can be replaced with operator assignment (|=).'
+        ]
+    ],
+    [
+        'operator-assignment',
+        'a = 1 | a;',
+        [
+            '1:1 Assignment (=) can be replaced with operator assignment (|=).'
+        ]
+    ],
+    [
+        'operator-assignment',
+        'a = a ^ 1;',
+        [
+            '1:1 Assignment (=) can be replaced with operator assignment (^=).'
+        ]
+    ],
+    [
+        'operator-assignment',
+        'a = 1 ^ a;',
+        [
+            '1:1 Assignment (=) can be replaced with operator assignment (^=).'
+        ]
+    ],
+    [
+        'operator-assignment',
+        'a = a == 1;',
+        []
+    ],
+    [
+        'operator-assignment',
+        'a = a && b;',
+        []
+    ],
+    [
+        'operator-assignment',
+        'a = b + c;',
+        []
+    ],
+    [
+        'operator-assignment',
+        'a += 1;',
+        []
+    ],
+    [
+        'operator-assignment',
+        'a.b = a.b + 1;',
+        [
+            '1:1 Assignment (=) can be replaced with operator assignment (+=).'
+        ]
+    ],
+    [
+        'operator-assignment',
+        'a.b = a["b"] + 1;',
+        []
+    ],
+    [
+        'operator-assignment',
+        'a[0] = a[0] + 1;',
+        [
+            '1:1 Assignment (=) can be replaced with operator assignment (+=).'
+        ]
+    ],
+    [
+        'operator-assignment',
+        'a[0] = a[1] + 1;',
+        []
+    ],
+    [
+        'operator-assignment',
+        'a[1] = a[1.0] + 1;',
+        [
+            '1:1 Assignment (=) can be replaced with operator assignment (+=).'
+        ]
+    ],
+    [
+        'operator-assignment',
+        'a["1"] = a[1] + 1;',
+        []
+    ],
+    [
+        'operator-assignment',
+        'a[1n] = a[1n] + 1;',
+        [
+            '1:1 Assignment (=) can be replaced with operator assignment (+=).'
+        ]
+    ],
+    [
+        'operator-assignment',
+        'a[1n] = a[0x1n] + 1;',
+        [
+            '1:1 Assignment (=) can be replaced with operator assignment (+=).'
+        ]
+    ],
+    [
+        'operator-assignment',
+        'a[1n] = a[1] + 1;',
+        []
+    ],
+    [
+        'operator-assignment',
+        'a[/x/g] = a[/x/g] + 1;',
+        [
+            '1:1 Assignment (=) can be replaced with operator assignment (+=).'
+        ]
+    ],
+    [
+        'operator-assignment',
+        'a[/x/g] = a[/x/i] + 1;',
+        []
+    ],
+    [
+        'operator-assignment',
+        'a[/x/] = a["/x/"] + 1;',
+        []
+    ],
+    [
+        'operator-assignment',
+        'a[b] = a[b] + 1;',
+        [
+            '1:1 Assignment (=) can be replaced with operator assignment (+=).'
+        ]
+    ],
+    [
+        'operator-assignment',
+        'a[b] = a[c] + 1;',
+        []
+    ],
+    [
+        'operator-assignment',
+        'a[b()] = a[b()] + 1;',
+        []
+    ],
+    [
+        'operator-assignment',
+        'a.b.c = a.b.c * 2;',
+        [
+            '1:1 Assignment (=) can be replaced with operator assignment (*=).'
+        ]
+    ],
+    [
+        'operator-assignment',
+        'a.b = a?.b + 1;',
+        [
+            '1:1 Assignment (=) can be replaced with operator assignment (+=).'
+        ]
+    ],
+    [
+        'operator-assignment',
+        'this.x = this.x + 1;',
+        [
+            '1:1 Assignment (=) can be replaced with operator assignment (+=).'
+        ]
+    ],
+    [
+        'operator-assignment',
+        'class A { #x; m() { this.#x = this.#x + 1; } }',
+        [
+            '1:21 Assignment (=) can be replaced with operator assignment (+=).'
+        ]
+    ],
+    [
+        'operator-assignment',
+        'class A extends B { m() { super.x = super.x + 1; } }',
+        [
+            '1:27 Assignment (=) can be replaced with operator assignment (+=).'
+        ]
+    ],
+    [
+        'operator-assignment',
+        '[a] = [a] + 1;',
+        []
+    ],
+    [
+        'operator-assignment',
+        'a = (a) + 1;',
+        [
+            '1:1 Assignment (=) can be replaced with operator assignment (+=).'
+        ]
+    ],
+    [
+        'operator-assignment',
+        'a = a + b + c;',
+        []
+    ],
+    [
+        'operator-assignment',
+        'a = b + a + c;',
+        []
+    ],
+    [
+        'operator-assignment',
+        'a.b = a.c + 1;',
+        []
+    ],
+    [
+        'operator-assignment',
+        'a = (a + 1) * 2;',
+        []
+    ],
+    [
+        'prefer-arrow-callback',
+        'foo(function() {});',
+        [
+            '1:5 Unexpected function expression.'
+        ]
+    ],
+    [
+        'prefer-arrow-callback',
+        'foo(function bar() {});',
+        [
+            '1:5 Unexpected function expression.'
+        ]
+    ],
+    [
+        'prefer-arrow-callback',
+        'foo(function bar() { bar(); });',
+        []
+    ],
+    [
+        'prefer-arrow-callback',
+        'foo(function bar(bar) { bar(); });',
+        [
+            '1:5 Unexpected function expression.'
+        ]
+    ],
+    [
+        'prefer-arrow-callback',
+        'foo(function() { this.x; });',
+        []
+    ],
+    [
+        'prefer-arrow-callback',
+        'foo(function() { this.x; }.bind(this));',
+        [
+            '1:5 Unexpected function expression.'
+        ]
+    ],
+    [
+        'prefer-arrow-callback',
+        'foo(function() { this.x; }.bind(that));',
+        []
+    ],
+    [
+        'prefer-arrow-callback',
+        'foo(function() { x; }.bind(that));',
+        [
+            '1:5 Unexpected function expression.'
+        ]
+    ],
+    [
+        'prefer-arrow-callback',
+        'foo(function() { x; }.bind(this).bind(that));',
+        [
+            '1:5 Unexpected function expression.'
+        ]
+    ],
+    [
+        'prefer-arrow-callback',
+        'foo(function() { this.x; }.bind(that).bind(this));',
+        []
+    ],
+    [
+        'prefer-arrow-callback',
+        'foo(function() { x; }.bind);',
+        []
+    ],
+    [
+        'prefer-arrow-callback',
+        'foo(function() { x; }.bind?.(this));',
+        [
+            '1:5 Unexpected function expression.'
+        ]
+    ],
+    [
+        'prefer-arrow-callback',
+        'foo((function() { x; })?.bind(this));',
+        [
+            '1:6 Unexpected function expression.'
+        ]
+    ],
+    [
+        'prefer-arrow-callback',
+        'foo((function() { x; }?.bind)(this));',
+        [
+            '1:6 Unexpected function expression.'
+        ]
+    ],
+    [
+        'prefer-arrow-callback',
+        'foo(function() { x; }[bind](this));',
+        [
+            '1:5 Unexpected function expression.'
+        ]
+    ],
+    [
+        'prefer-arrow-callback',
+        'foo(function() { x; }["bind"](this));',
+        []
+    ],
+    [
+        'prefer-arrow-callback',
+        'foo(function() { x; }.call(this));',
+        []
+    ],
+    [
+        'prefer-arrow-callback',
+        'foo(function() { arguments; });',
+        []
+    ],
+    [
+        'prefer-arrow-callback',
+        'foo(function(arguments) { arguments; });',
+        [
+            "1:14 (parse) Parsing error: Binding 'arguments' in strict mode"
+        ]
+    ],
+    [
+        'prefer-arrow-callback',
+        'foo(function() { return () => arguments; });',
+        []
+    ],
+    [
+        'prefer-arrow-callback',
+        'foo(function() { return function() { arguments; }; });',
+        [
+            '1:5 Unexpected function expression.'
+        ]
+    ],
+    [
+        'prefer-arrow-callback',
+        'foo(function*() {});',
+        []
+    ],
+    [
+        'prefer-arrow-callback',
+        'foo(async function() {});',
+        [
+            '1:5 Unexpected function expression.'
+        ]
+    ],
+    [
+        'prefer-arrow-callback',
+        'new Foo(function() {});',
+        [
+            '1:9 Unexpected function expression.'
+        ]
+    ],
+    [
+        'prefer-arrow-callback',
+        'foo(a || function() {});',
+        [
+            '1:10 Unexpected function expression.'
+        ]
+    ],
+    [
+        'prefer-arrow-callback',
+        'foo(a ? function() {} : b);',
+        [
+            '1:9 Unexpected function expression.'
+        ]
+    ],
+    [
+        'prefer-arrow-callback',
+        'foo(function() {} ? a : b);',
+        []
+    ],
+    [
+        'prefer-arrow-callback',
+        '(function() {})();',
+        []
+    ],
+    [
+        'prefer-arrow-callback',
+        'const f = function() {};',
+        []
+    ],
+    [
+        'prefer-arrow-callback',
+        'foo(function() { super.x; });',
+        [
+            "1:18 (parse) Parsing error: 'super' keyword outside a method"
+        ]
+    ],
+    [
+        'prefer-arrow-callback',
+        'class A extends B { m() { foo(function() { super.x; }); } }',
+        [
+            "1:44 (parse) Parsing error: 'super' keyword outside a method"
+        ]
+    ],
+    [
+        'prefer-arrow-callback',
+        'foo(function() { new.target; });',
+        []
+    ],
+    [
+        'prefer-arrow-callback',
+        'foo(function() { return function() { this.x; }; });',
+        [
+            '1:5 Unexpected function expression.'
+        ]
+    ],
+    [
+        'prefer-arrow-callback',
+        'foo(function() { return () => this.x; });',
+        []
+    ],
+    [
+        'prefer-arrow-callback',
+        'foo(function() { class A { x = this.y; } });',
+        []
+    ],
+    [
+        'prefer-arrow-callback',
+        'foo(function() { class A { m() { this.y; } } });',
+        [
+            '1:5 Unexpected function expression.'
+        ]
+    ],
+    [
+        'prefer-arrow-callback',
+        'foo(function() { class A extends B { x = super.y; } });',
+        []
+    ],
+    [
+        'prefer-arrow-callback',
+        'foo(function() { const g = () => new.target; });',
+        []
+    ],
+    [
+        'prefer-arrow-callback',
+        'foo(function f() {}.bind(this));',
+        [
+            '1:5 Unexpected function expression.'
+        ]
+    ],
+    [
+        'prefer-arrow-callback',
+        'foo(function f() { f; }.bind(this));',
+        []
+    ],
+    [
+        'prefer-arrow-callback',
+        'foo?.(function() {});',
+        [
+            '1:7 Unexpected function expression.'
+        ]
+    ],
+    [
+        'prefer-arrow-callback',
+        'foo(function() {}.x);',
+        []
+    ],
+    [
+        'prefer-arrow-callback',
+        'foo(...function() {});',
+        []
+    ],
+    [
+        'prefer-arrow-callback',
+        'function f() { this.x; }',
+        []
+    ],
+    [
+        'prefer-arrow-callback',
+        'this.x;',
+        []
+    ],
+    [
+        'prefer-arrow-callback',
+        'const m = import.meta;',
+        []
     ],
     [
         'prefer-const',
@@ -8643,7 +20478,9 @@ const ruleTests = [
     [
         'prefer-const',
         'let a; a = 1; export {a};',
-        []
+        [
+            "1:8 'a' is never reassigned. Use 'const' instead."
+        ]
     ],
     [
         'prefer-const',
@@ -8692,12 +20529,16 @@ const ruleTests = [
     [
         'prefer-const',
         'let a; [a] = [1]; export {a};',
-        []
+        [
+            "1:9 'a' is never reassigned. Use 'const' instead."
+        ]
     ],
     [
         'prefer-const',
         'let a; ({a} = {}); export {a};',
-        []
+        [
+            "1:10 'a' is never reassigned. Use 'const' instead."
+        ]
     ],
     [
         'prefer-const',
@@ -8725,18 +20566,23 @@ const ruleTests = [
         'prefer-const',
         'let a = 1, b; b = 1; export {a, b};',
         [
-            "1:5 'a' is never reassigned. Use 'const' instead."
+            "1:5 'a' is never reassigned. Use 'const' instead.",
+            "1:15 'b' is never reassigned. Use 'const' instead."
         ]
     ],
     [
         'prefer-const',
         'export function f() { let a; a = 1; return a; }',
-        []
+        [
+            "1:30 'a' is never reassigned. Use 'const' instead."
+        ]
     ],
     [
         'prefer-const',
         'let a; x(); a = 1; export {a};',
-        []
+        [
+            "1:13 'a' is never reassigned. Use 'const' instead."
+        ]
     ],
     [
         'prefer-const',
@@ -8751,12 +20597,17 @@ const ruleTests = [
     [
         'prefer-const',
         'let a, b; [a, b] = [1, 2]; export {a, b};',
-        []
+        [
+            "1:12 'a' is never reassigned. Use 'const' instead.",
+            "1:15 'b' is never reassigned. Use 'const' instead."
+        ]
     ],
     [
         'prefer-const',
         'let a, b = 1; [a, b] = [1, 2]; export {a, b};',
-        []
+        [
+            "1:16 'a' is never reassigned. Use 'const' instead."
+        ]
     ],
     [
         'prefer-const',
@@ -8766,11 +20617,242 @@ const ruleTests = [
     [
         'prefer-const',
         'let a; a ||= 1; export {a};',
-        []
+        [
+            "1:8 'a' is never reassigned. Use 'const' instead."
+        ]
     ],
     [
         'prefer-const',
         'let a; ({a = 1} = {}); export {a};',
+        [
+            "1:10 'a' is never reassigned. Use 'const' instead."
+        ]
+    ],
+    [
+        'prefer-const',
+        'export function f(b) { let a; [a, b.c] = [1, 2]; return a; }',
+        []
+    ],
+    [
+        'prefer-const',
+        'let a; ({a, b: x} = {}); export {a};',
+        [
+            "1:10 'a' is never reassigned. Use 'const' instead."
+        ]
+    ],
+    [
+        'prefer-const',
+        'let x = 1; export function f() { let a; ({a, b: x} = {}); return [a, x]; }',
+        []
+    ],
+    [
+        'prefer-const',
+        'let a; a = 1; export {a};',
+        [
+            "1:8 'a' is never reassigned. Use 'const' instead."
+        ]
+    ],
+    [
+        'prefer-const',
+        'let a; if (x) { a = 1; } export {a};',
+        []
+    ],
+    [
+        'prefer-const',
+        'let a; { a = 1; } export {a};',
+        []
+    ],
+    [
+        'prefer-const',
+        'let a; f(a); a = 1; export {a};',
+        [
+            "1:5 'a' is never reassigned. Use 'const' instead."
+        ]
+    ],
+    [
+        'prefer-const',
+        'let a; a = 1; a = 2; export {a};',
+        []
+    ],
+    [
+        'prefer-const',
+        'let a; for (a of x) { f(a); } export {a};',
+        []
+    ],
+    [
+        'prefer-const',
+        'let a; f(a = 1); export {a};',
+        []
+    ],
+    [
+        'prefer-const',
+        'let a; [a] = [1]; export {a};',
+        [
+            "1:9 'a' is never reassigned. Use 'const' instead."
+        ]
+    ],
+    [
+        'prefer-const',
+        'let a; let b; [a, b] = [1, 2]; export {a, b};',
+        [
+            "1:16 'a' is never reassigned. Use 'const' instead.",
+            "1:19 'b' is never reassigned. Use 'const' instead."
+        ]
+    ],
+    [
+        'prefer-const',
+        'let a; [a, x.y] = [1, 2]; export {a};',
+        []
+    ],
+    [
+        'prefer-const',
+        'let a; ({a, b: x.y} = {}); export {a};',
+        []
+    ],
+    [
+        'prefer-const',
+        'let a; ({a, ...x.y} = {}); export {a};',
+        []
+    ],
+    [
+        'prefer-const',
+        'let a; [a = 1, x.y = 2] = []; export {a};',
+        []
+    ],
+    [
+        'prefer-const',
+        'let a; [a, ...x.y] = []; export {a};',
+        [
+            "1:9 'a' is never reassigned. Use 'const' instead."
+        ]
+    ],
+    [
+        'prefer-const',
+        'let a; [, a] = []; export {a};',
+        [
+            "1:11 'a' is never reassigned. Use 'const' instead."
+        ]
+    ],
+    [
+        'prefer-const',
+        'let b = 0; export function f() { let a; [a, b] = [1, 2]; return a; }',
+        []
+    ],
+    [
+        'prefer-const',
+        'let b = 0; export function f() { let a; ({a, b} = {}); return a; }',
+        []
+    ],
+    [
+        'prefer-const',
+        'export function f(b) { let a; [a, b] = [1, 2]; return [a, b]; }',
+        []
+    ],
+    [
+        'prefer-const',
+        'export function f(b) { let a; ({a, c: b} = {}); return [a, b]; }',
+        []
+    ],
+    [
+        'prefer-const',
+        'export function f() { let a; let b; [a, b] = [1, 2]; return [a, b]; }',
+        [
+            "1:38 'a' is never reassigned. Use 'const' instead.",
+            "1:41 'b' is never reassigned. Use 'const' instead."
+        ]
+    ],
+    [
+        'prefer-const',
+        'export function f() { let a; ({a, b: [c]} = {}); return a; }',
+        [
+            "1:32 'a' is never reassigned. Use 'const' instead."
+        ]
+    ],
+    [
+        'prefer-const',
+        'export function f() { let a; ({a = 1} = {}); return a; }',
+        [
+            "1:32 'a' is never reassigned. Use 'const' instead."
+        ]
+    ],
+    [
+        'prefer-const',
+        'export function f() { let a; [[a]] = [[1]]; return a; }',
+        [
+            "1:32 'a' is never reassigned. Use 'const' instead."
+        ]
+    ],
+    [
+        'prefer-const',
+        'let a; switch (x) { case 1: a = 1; } export {a};',
+        []
+    ],
+    [
+        'prefer-const',
+        'export class A { static { let a; a = 1; f(a); } }',
+        [
+            "1:34 'a' is never reassigned. Use 'const' instead."
+        ]
+    ],
+    [
+        'prefer-const',
+        'let a; label: a = 1; export {a};',
+        []
+    ],
+    [
+        'prefer-const',
+        'let a; if (x) a = 1; export {a};',
+        []
+    ],
+    [
+        'prefer-const',
+        'let a = 1, b; b = 1; export {a, b};',
+        [
+            "1:5 'a' is never reassigned. Use 'const' instead.",
+            "1:15 'b' is never reassigned. Use 'const' instead."
+        ]
+    ],
+    [
+        'prefer-const',
+        'for (let a of x) { f(a); }',
+        [
+            "1:10 'a' is never reassigned. Use 'const' instead."
+        ]
+    ],
+    [
+        'prefer-const',
+        'for (let a = 0; a < 1;) { f(a); }',
+        []
+    ],
+    [
+        'prefer-const',
+        'for (let a in x) { f(a); }',
+        [
+            "1:10 'a' is never reassigned. Use 'const' instead."
+        ]
+    ],
+    [
+        'prefer-const',
+        'let a; a ||= 1; export {a};',
+        [
+            "1:8 'a' is never reassigned. Use 'const' instead."
+        ]
+    ],
+    [
+        'prefer-const',
+        'let a; a += 1; export {a};',
+        [
+            "1:8 'a' is never reassigned. Use 'const' instead."
+        ]
+    ],
+    [
+        'prefer-const',
+        'let a; a++; export {a};',
+        []
+    ],
+    [
+        'prefer-const',
+        'let a; export function f() { a = 1; }',
         []
     ],
     [
@@ -8907,6 +20989,723 @@ const ruleTests = [
         'prefer-destructuring',
         'const a = b[0n];',
         []
+    ],
+    [
+        'prefer-exponentiation-operator',
+        'Math.pow(a, b);',
+        [
+            "1:1 Use the '**' operator instead of 'Math.pow'."
+        ]
+    ],
+    [
+        'prefer-exponentiation-operator',
+        'Math["pow"](a, b);',
+        [
+            "1:1 Use the '**' operator instead of 'Math.pow'."
+        ]
+    ],
+    [
+        'prefer-exponentiation-operator',
+        'Math?.pow(a, b);',
+        [
+            "1:1 Use the '**' operator instead of 'Math.pow'."
+        ]
+    ],
+    [
+        'prefer-exponentiation-operator',
+        'Math.pow?.(a, b);',
+        [
+            "1:1 Use the '**' operator instead of 'Math.pow'."
+        ]
+    ],
+    [
+        'prefer-exponentiation-operator',
+        '(0, Math.pow)(a, b);',
+        [
+            "1:1 Use the '**' operator instead of 'Math.pow'."
+        ]
+    ],
+    [
+        'prefer-exponentiation-operator',
+        '(Math?.pow)(a, b);',
+        [
+            "1:1 Use the '**' operator instead of 'Math.pow'."
+        ]
+    ],
+    [
+        'prefer-exponentiation-operator',
+        'window.Math.pow(a, b);',
+        [
+            "1:1 Use the '**' operator instead of 'Math.pow'."
+        ]
+    ],
+    [
+        'prefer-exponentiation-operator',
+        'globalThis.Math.pow(a, b);',
+        [
+            "1:1 Use the '**' operator instead of 'Math.pow'."
+        ]
+    ],
+    [
+        'prefer-exponentiation-operator',
+        'self.Math.pow(a, b);',
+        [
+            "1:1 Use the '**' operator instead of 'Math.pow'."
+        ]
+    ],
+    [
+        'prefer-exponentiation-operator',
+        'global.Math.pow(a, b);',
+        []
+    ],
+    [
+        'prefer-exponentiation-operator',
+        'window.window.Math.pow(a, b);',
+        []
+    ],
+    [
+        'prefer-exponentiation-operator',
+        'new Math.pow(a, b);',
+        []
+    ],
+    [
+        'prefer-exponentiation-operator',
+        'Math.pow;',
+        []
+    ],
+    [
+        'prefer-exponentiation-operator',
+        'Math.max(a, b);',
+        []
+    ],
+    [
+        'prefer-exponentiation-operator',
+        'const M = Math; M.pow(a, b);',
+        [
+            "1:17 Use the '**' operator instead of 'Math.pow'."
+        ]
+    ],
+    [
+        'prefer-exponentiation-operator',
+        'let M; M = Math; M.pow(a, b);',
+        [
+            "1:18 Use the '**' operator instead of 'Math.pow'."
+        ]
+    ],
+    [
+        'prefer-exponentiation-operator',
+        'const {pow} = Math; pow(a, b);',
+        [
+            "1:21 Use the '**' operator instead of 'Math.pow'."
+        ]
+    ],
+    [
+        'prefer-exponentiation-operator',
+        'const {pow: p} = Math; p(a, b);',
+        [
+            "1:24 Use the '**' operator instead of 'Math.pow'."
+        ]
+    ],
+    [
+        'prefer-exponentiation-operator',
+        'const {pow = 1} = Math; pow(a, b);',
+        [
+            "1:25 Use the '**' operator instead of 'Math.pow'."
+        ]
+    ],
+    [
+        'prefer-exponentiation-operator',
+        'const {max} = Math; max(a, b);',
+        []
+    ],
+    [
+        'prefer-exponentiation-operator',
+        'const [pow] = Math; pow(a, b);',
+        []
+    ],
+    [
+        'prefer-exponentiation-operator',
+        'function f(m = Math) { m.pow(a, b); }',
+        [
+            "1:24 Use the '**' operator instead of 'Math.pow'."
+        ]
+    ],
+    [
+        'prefer-exponentiation-operator',
+        'const p = Math.pow; p(a, b);',
+        [
+            "1:21 Use the '**' operator instead of 'Math.pow'."
+        ]
+    ],
+    [
+        'prefer-exponentiation-operator',
+        '(a || Math).pow(a, b);',
+        [
+            "1:1 Use the '**' operator instead of 'Math.pow'."
+        ]
+    ],
+    [
+        'prefer-exponentiation-operator',
+        '(a ? Math : b).pow(a, b);',
+        [
+            "1:1 Use the '**' operator instead of 'Math.pow'."
+        ]
+    ],
+    [
+        'prefer-exponentiation-operator',
+        '(a ? b : Math).pow(a, b);',
+        [
+            "1:1 Use the '**' operator instead of 'Math.pow'."
+        ]
+    ],
+    [
+        'prefer-exponentiation-operator',
+        '(a = Math).pow(a, b);',
+        [
+            "1:1 Use the '**' operator instead of 'Math.pow'."
+        ]
+    ],
+    [
+        'prefer-exponentiation-operator',
+        'const {pow} = {}; pow(a, b);',
+        []
+    ],
+    [
+        'prefer-exponentiation-operator',
+        'function f(Math) { Math.pow(a, b); }',
+        []
+    ],
+    [
+        'prefer-exponentiation-operator',
+        'Math = {}; Math.pow(a, b);',
+        []
+    ],
+    [
+        'prefer-exponentiation-operator',
+        'let a = b, b = a; a.pow(1, 2);',
+        []
+    ],
+    [
+        'prefer-exponentiation-operator',
+        'let M = 1; M = Math; M.pow(1, 2);',
+        [
+            "1:22 Use the '**' operator instead of 'Math.pow'."
+        ]
+    ],
+    [
+        'prefer-exponentiation-operator',
+        'let M = Math; M = 1; M.pow(1, 2);',
+        [
+            "1:22 Use the '**' operator instead of 'Math.pow'."
+        ]
+    ],
+    [
+        'prefer-exponentiation-operator',
+        'import M from "m"; M.pow(1, 2);',
+        []
+    ],
+    [
+        'prefer-exponentiation-operator',
+        'for (const M of [Math]) M.pow(1, 2);',
+        []
+    ],
+    [
+        'prefer-exponentiation-operator',
+        'const {"pow": p} = Math; p(1, 2);',
+        [
+            "1:26 Use the '**' operator instead of 'Math.pow'."
+        ]
+    ],
+    [
+        'prefer-exponentiation-operator',
+        'Math.pow.call(null, 1, 2);',
+        []
+    ],
+    [
+        'prefer-exponentiation-operator',
+        'const M = window; M.Math.pow(a, b);',
+        [
+            "1:19 Use the '**' operator instead of 'Math.pow'."
+        ]
+    ],
+    [
+        'prefer-exponentiation-operator',
+        'const {Math: {pow}} = window; pow(a, b);',
+        [
+            "1:31 Use the '**' operator instead of 'Math.pow'."
+        ]
+    ],
+    [
+        'prefer-exponentiation-operator',
+        'const {[k]: pow} = Math; pow(a, b);',
+        []
+    ],
+    [
+        'prefer-exponentiation-operator',
+        'class A { #pow() {} m() { Math.#pow(a, b); } }',
+        []
+    ],
+    [
+        'prefer-exponentiation-operator',
+        'const x = Math; ({pow: x.y} = Math); x.y(1, 2);',
+        []
+    ],
+    [
+        'prefer-exponentiation-operator',
+        'let x; ({pow: x} = Math); x(1, 2);',
+        [
+            "1:27 Use the '**' operator instead of 'Math.pow'."
+        ]
+    ],
+    [
+        'prefer-exponentiation-operator',
+        'let x; [x] = Math; x(1, 2);',
+        []
+    ],
+    [
+        'prefer-exponentiation-operator',
+        'Math.pow(a, b)?.c;',
+        [
+            "1:1 Use the '**' operator instead of 'Math.pow'."
+        ]
+    ],
+    [
+        'prefer-numeric-literals',
+        'parseInt("111110111", 2);',
+        [
+            '1:1 Use binary literals instead of parseInt().'
+        ]
+    ],
+    [
+        'prefer-numeric-literals',
+        'parseInt("767", 8);',
+        [
+            '1:1 Use octal literals instead of parseInt().'
+        ]
+    ],
+    [
+        'prefer-numeric-literals',
+        'parseInt("1F7", 16);',
+        [
+            '1:1 Use hexadecimal literals instead of parseInt().'
+        ]
+    ],
+    [
+        'prefer-numeric-literals',
+        'parseInt("1F7", 10);',
+        []
+    ],
+    [
+        'prefer-numeric-literals',
+        'parseInt(`1F7`, 16);',
+        [
+            '1:1 Use hexadecimal literals instead of parseInt().'
+        ]
+    ],
+    [
+        'prefer-numeric-literals',
+        `parseInt(\`1F\${a}\`, 16);`,
+        []
+    ],
+    [
+        'prefer-numeric-literals',
+        'parseInt(a, 16);',
+        []
+    ],
+    [
+        'prefer-numeric-literals',
+        'parseInt("1F7", a);',
+        []
+    ],
+    [
+        'prefer-numeric-literals',
+        'parseInt("1F7", "16");',
+        []
+    ],
+    [
+        'prefer-numeric-literals',
+        'parseInt(1, 16);',
+        []
+    ],
+    [
+        'prefer-numeric-literals',
+        'parseInt("1F7");',
+        []
+    ],
+    [
+        'prefer-numeric-literals',
+        'parseInt("1F7", 16, 1);',
+        []
+    ],
+    [
+        'prefer-numeric-literals',
+        'Number.parseInt("1F7", 16);',
+        [
+            '1:1 Use hexadecimal literals instead of Number.parseInt().'
+        ]
+    ],
+    [
+        'prefer-numeric-literals',
+        'Number?.parseInt("1F7", 16);',
+        [
+            '1:1 Use hexadecimal literals instead of Number?.parseInt().'
+        ]
+    ],
+    [
+        'prefer-numeric-literals',
+        'Number["parseInt"]("1F7", 16);',
+        [
+            '1:1 Use hexadecimal literals instead of Number["parseInt"]().'
+        ]
+    ],
+    [
+        'prefer-numeric-literals',
+        '(Number?.parseInt)("1F7", 16);',
+        [
+            '1:1 Use hexadecimal literals instead of Number?.parseInt().'
+        ]
+    ],
+    [
+        'prefer-numeric-literals',
+        'Number.parseFloat("1F7", 16);',
+        []
+    ],
+    [
+        'prefer-numeric-literals',
+        'window.parseInt("1F7", 16);',
+        []
+    ],
+    [
+        'prefer-numeric-literals',
+        'parseInt?.("1F7", 16);',
+        [
+            '1:1 Use hexadecimal literals instead of parseInt().'
+        ]
+    ],
+    [
+        'prefer-numeric-literals',
+        'function f(parseInt) { parseInt("1F7", 16); }',
+        []
+    ],
+    [
+        'prefer-numeric-literals',
+        'function f(Number) { Number.parseInt("1F7", 16); }',
+        []
+    ],
+    [
+        'prefer-numeric-literals',
+        'new parseInt("1F7", 16);',
+        []
+    ],
+    [
+        'prefer-numeric-literals',
+        'parseInt /* c */ ("1F7", 16);',
+        [
+            '1:1 Use hexadecimal literals instead of parseInt().'
+        ]
+    ],
+    [
+        'prefer-numeric-literals',
+        'parseInt("1F7", 0x10);',
+        [
+            '1:1 Use hexadecimal literals instead of parseInt().'
+        ]
+    ],
+    [
+        'prefer-numeric-literals',
+        'parseInt(...a, 16);',
+        []
+    ],
+    [
+        'prefer-object-has-own',
+        'Object.prototype.hasOwnProperty.call(obj, "a");',
+        [
+            "1:1 Use 'Object.hasOwn()' instead of 'Object.prototype.hasOwnProperty.call()'."
+        ]
+    ],
+    [
+        'prefer-object-has-own',
+        'Object.hasOwnProperty.call(obj, "a");',
+        [
+            "1:1 Use 'Object.hasOwn()' instead of 'Object.prototype.hasOwnProperty.call()'."
+        ]
+    ],
+    [
+        'prefer-object-has-own',
+        '({}).hasOwnProperty.call(obj, "a");',
+        [
+            "1:1 Use 'Object.hasOwn()' instead of 'Object.prototype.hasOwnProperty.call()'."
+        ]
+    ],
+    [
+        'prefer-object-has-own',
+        '({a: 1}).hasOwnProperty.call(obj, "a");',
+        []
+    ],
+    [
+        'prefer-object-has-own',
+        'Object.prototype["hasOwnProperty"]["call"](obj, "a");',
+        [
+            "1:1 Use 'Object.hasOwn()' instead of 'Object.prototype.hasOwnProperty.call()'."
+        ]
+    ],
+    [
+        'prefer-object-has-own',
+        'Object["prototype"].hasOwnProperty.call(obj, "a");',
+        [
+            "1:1 Use 'Object.hasOwn()' instead of 'Object.prototype.hasOwnProperty.call()'."
+        ]
+    ],
+    [
+        'prefer-object-has-own',
+        'Object.prototype.hasOwnProperty.apply(obj, ["a"]);',
+        []
+    ],
+    [
+        'prefer-object-has-own',
+        'Object.prototype.isPrototypeOf.call(obj, "a");',
+        []
+    ],
+    [
+        'prefer-object-has-own',
+        'Object.prototype.hasOwnProperty(obj, "a");',
+        []
+    ],
+    [
+        'prefer-object-has-own',
+        'Foo.prototype.hasOwnProperty.call(obj, "a");',
+        []
+    ],
+    [
+        'prefer-object-has-own',
+        'obj.hasOwnProperty("a");',
+        []
+    ],
+    [
+        'prefer-object-has-own',
+        'Object.prototype.hasOwnProperty?.call(obj, "a");',
+        [
+            "1:1 Use 'Object.hasOwn()' instead of 'Object.prototype.hasOwnProperty.call()'."
+        ]
+    ],
+    [
+        'prefer-object-has-own',
+        'Object?.prototype.hasOwnProperty.call(obj, "a");',
+        [
+            "1:1 Use 'Object.hasOwn()' instead of 'Object.prototype.hasOwnProperty.call()'."
+        ]
+    ],
+    [
+        'prefer-object-has-own',
+        'function f(Object) { Object.prototype.hasOwnProperty.call(obj, "a"); }',
+        []
+    ],
+    [
+        'prefer-object-has-own',
+        'function f(Object) { ({}).hasOwnProperty.call(obj, "a"); }',
+        []
+    ],
+    [
+        'prefer-object-has-own',
+        'const Object = {}; Object.prototype.hasOwnProperty.call(obj, "a");',
+        []
+    ],
+    [
+        'prefer-object-has-own',
+        '{ const Object = {}; } Object.prototype.hasOwnProperty.call(obj, "a");',
+        [
+            "1:24 Use 'Object.hasOwn()' instead of 'Object.prototype.hasOwnProperty.call()'."
+        ]
+    ],
+    [
+        'prefer-object-has-own',
+        'function f() { Object.prototype.hasOwnProperty.call(obj, "a"); }',
+        [
+            "1:16 Use 'Object.hasOwn()' instead of 'Object.prototype.hasOwnProperty.call()'."
+        ]
+    ],
+    [
+        'prefer-object-has-own',
+        'class A { static { const Object = 1; Object.prototype.hasOwnProperty.call(a, b); } }',
+        []
+    ],
+    [
+        'prefer-object-has-own',
+        'class A { x = Object.prototype.hasOwnProperty.call(a, b); }',
+        [
+            "1:15 Use 'Object.hasOwn()' instead of 'Object.prototype.hasOwnProperty.call()'."
+        ]
+    ],
+    [
+        'prefer-object-has-own',
+        'Object.prototype.prototype.hasOwnProperty.call(obj, "a");',
+        []
+    ],
+    [
+        'prefer-object-has-own',
+        'Object.x.hasOwnProperty.call(obj, "a");',
+        []
+    ],
+    [
+        'prefer-object-spread',
+        'Object.assign({}, foo);',
+        [
+            '1:1 Use an object spread instead of `Object.assign` eg: `{ ...foo }`.'
+        ]
+    ],
+    [
+        'prefer-object-spread',
+        'Object.assign({});',
+        [
+            '1:1 Use an object literal instead of `Object.assign`. eg: `{ foo: bar }`.'
+        ]
+    ],
+    [
+        'prefer-object-spread',
+        'Object.assign({foo: bar});',
+        [
+            '1:1 Use an object literal instead of `Object.assign`. eg: `{ foo: bar }`.'
+        ]
+    ],
+    [
+        'prefer-object-spread',
+        'Object.assign(foo, bar);',
+        []
+    ],
+    [
+        'prefer-object-spread',
+        'Object.assign();',
+        []
+    ],
+    [
+        'prefer-object-spread',
+        'Object.assign({}, ...foo);',
+        []
+    ],
+    [
+        'prefer-object-spread',
+        'Object.assign(...foo);',
+        []
+    ],
+    [
+        'prefer-object-spread',
+        'Object.assign({get a() { return 1; }}, foo);',
+        []
+    ],
+    [
+        'prefer-object-spread',
+        'Object.assign({get a() { return 1; }});',
+        [
+            '1:1 Use an object literal instead of `Object.assign`. eg: `{ foo: bar }`.'
+        ]
+    ],
+    [
+        'prefer-object-spread',
+        'Object.assign({}, {set a(v) {}});',
+        []
+    ],
+    [
+        'prefer-object-spread',
+        'Object.assign({}, {__proto__: null});',
+        []
+    ],
+    [
+        'prefer-object-spread',
+        'Object.assign({}, {"__proto__": null});',
+        []
+    ],
+    [
+        'prefer-object-spread',
+        'Object.assign({}, {["__proto__"]: null});',
+        []
+    ],
+    [
+        'prefer-object-spread',
+        'Object.assign({__proto__: null}, foo);',
+        [
+            '1:1 Use an object spread instead of `Object.assign` eg: `{ ...foo }`.'
+        ]
+    ],
+    [
+        'prefer-object-spread',
+        'Object.assign({}, {__proto__});',
+        []
+    ],
+    [
+        'prefer-object-spread',
+        'Object.assign({}, {...a});',
+        [
+            '1:1 Use an object spread instead of `Object.assign` eg: `{ ...foo }`.'
+        ]
+    ],
+    [
+        'prefer-object-spread',
+        'Object.assign({}, {a() {}});',
+        [
+            '1:1 Use an object spread instead of `Object.assign` eg: `{ ...foo }`.'
+        ]
+    ],
+    [
+        'prefer-object-spread',
+        'Object["assign"]({}, foo);',
+        [
+            '1:1 Use an object spread instead of `Object.assign` eg: `{ ...foo }`.'
+        ]
+    ],
+    [
+        'prefer-object-spread',
+        'Object?.assign({}, foo);',
+        [
+            '1:1 Use an object spread instead of `Object.assign` eg: `{ ...foo }`.'
+        ]
+    ],
+    [
+        'prefer-object-spread',
+        'window.Object.assign({}, foo);',
+        [
+            '1:1 Use an object spread instead of `Object.assign` eg: `{ ...foo }`.'
+        ]
+    ],
+    [
+        'prefer-object-spread',
+        'globalThis.Object.assign({}, foo);',
+        [
+            '1:1 Use an object spread instead of `Object.assign` eg: `{ ...foo }`.'
+        ]
+    ],
+    [
+        'prefer-object-spread',
+        'const {assign} = Object; assign({}, foo);',
+        [
+            '1:26 Use an object spread instead of `Object.assign` eg: `{ ...foo }`.'
+        ]
+    ],
+    [
+        'prefer-object-spread',
+        'new Object.assign({}, foo);',
+        []
+    ],
+    [
+        'prefer-object-spread',
+        'function f(Object) { Object.assign({}, foo); }',
+        []
+    ],
+    [
+        'prefer-object-spread',
+        'Object = null; Object.assign({}, foo);',
+        []
+    ],
+    [
+        'prefer-object-spread',
+        'window = null; window.Object.assign({}, foo);',
+        []
+    ],
+    [
+        'prefer-object-spread',
+        'Object.assign({}, foo).bar;',
+        [
+            '1:1 Use an object spread instead of `Object.assign` eg: `{ ...foo }`.'
+        ]
     ],
     [
         'prefer-promise-reject-errors',
@@ -9105,6 +21904,440 @@ const ruleTests = [
         ]
     ],
     [
+        'prefer-regex-literals',
+        'new RegExp("abc");',
+        [
+            "1:1 Use a regular expression literal instead of the 'RegExp' constructor."
+        ]
+    ],
+    [
+        'prefer-regex-literals',
+        'RegExp("abc");',
+        [
+            "1:1 Use a regular expression literal instead of the 'RegExp' constructor."
+        ]
+    ],
+    [
+        'prefer-regex-literals',
+        'new RegExp("abc", "g");',
+        [
+            "1:1 Use a regular expression literal instead of the 'RegExp' constructor."
+        ]
+    ],
+    [
+        'prefer-regex-literals',
+        'new RegExp(`abc`);',
+        [
+            "1:1 Use a regular expression literal instead of the 'RegExp' constructor."
+        ]
+    ],
+    [
+        'prefer-regex-literals',
+        `new RegExp(\`abc\${x}\`);`,
+        []
+    ],
+    [
+        'prefer-regex-literals',
+        'new RegExp(String.raw`\\d`);',
+        [
+            "1:1 Use a regular expression literal instead of the 'RegExp' constructor."
+        ]
+    ],
+    [
+        'prefer-regex-literals',
+        `new RegExp(String.raw\`\\d\${x}\`);`,
+        []
+    ],
+    [
+        'prefer-regex-literals',
+        'new RegExp(String?.raw`\\d`);',
+        [
+            '1:23 (parse) Parsing error: Optional chaining cannot appear in the tag of tagged template expressions'
+        ]
+    ],
+    [
+        'prefer-regex-literals',
+        'new RegExp(Foo.raw`\\d`);',
+        []
+    ],
+    [
+        'prefer-regex-literals',
+        'new RegExp(String["raw"]`\\d`);',
+        [
+            "1:1 Use a regular expression literal instead of the 'RegExp' constructor."
+        ]
+    ],
+    [
+        'prefer-regex-literals',
+        'function f(String) { new RegExp(String.raw`\\d`); }',
+        []
+    ],
+    [
+        'prefer-regex-literals',
+        'new RegExp("abc", flags);',
+        []
+    ],
+    [
+        'prefer-regex-literals',
+        'new RegExp(pattern);',
+        []
+    ],
+    [
+        'prefer-regex-literals',
+        'new RegExp();',
+        []
+    ],
+    [
+        'prefer-regex-literals',
+        'new RegExp("a", "g", "x");',
+        []
+    ],
+    [
+        'prefer-regex-literals',
+        'new RegExp(/abc/);',
+        []
+    ],
+    [
+        'prefer-regex-literals',
+        'new RegExp(/abc/, "g");',
+        []
+    ],
+    [
+        'prefer-regex-literals',
+        'new RegExp("[");',
+        [
+            "1:1 Use a regular expression literal instead of the 'RegExp' constructor."
+        ]
+    ],
+    [
+        'prefer-regex-literals',
+        'new RegExp("", "");',
+        [
+            "1:1 Use a regular expression literal instead of the 'RegExp' constructor."
+        ]
+    ],
+    [
+        'prefer-regex-literals',
+        'new RegExp(1);',
+        []
+    ],
+    [
+        'prefer-regex-literals',
+        'window.RegExp("abc");',
+        [
+            "1:1 Use a regular expression literal instead of the 'RegExp' constructor."
+        ]
+    ],
+    [
+        'prefer-regex-literals',
+        'new globalThis.RegExp("abc");',
+        [
+            "1:1 Use a regular expression literal instead of the 'RegExp' constructor."
+        ]
+    ],
+    [
+        'prefer-regex-literals',
+        'RegExp?.("abc");',
+        [
+            "1:1 Use a regular expression literal instead of the 'RegExp' constructor."
+        ]
+    ],
+    [
+        'prefer-regex-literals',
+        'const R = RegExp; new R("abc");',
+        [
+            "1:19 Use a regular expression literal instead of the 'RegExp' constructor."
+        ]
+    ],
+    [
+        'prefer-regex-literals',
+        'function f(RegExp) { new RegExp("abc"); }',
+        []
+    ],
+    [
+        'prefer-regex-literals',
+        'new RegExp("abc").test(x);',
+        [
+            "1:1 Use a regular expression literal instead of the 'RegExp' constructor."
+        ]
+    ],
+    [
+        'prefer-regex-literals',
+        'new RegExp(`a`, `g`);',
+        [
+            "1:1 Use a regular expression literal instead of the 'RegExp' constructor."
+        ]
+    ],
+    [
+        'prefer-regex-literals',
+        'RegExp.prototype.test("abc");',
+        []
+    ],
+    [
+        'prefer-rest-params',
+        'function f() { arguments; }',
+        [
+            "1:16 Use the rest parameters instead of 'arguments'."
+        ]
+    ],
+    [
+        'prefer-rest-params',
+        'function f() { arguments.length; }',
+        []
+    ],
+    [
+        'prefer-rest-params',
+        'function f() { arguments[0]; }',
+        [
+            "1:16 Use the rest parameters instead of 'arguments'."
+        ]
+    ],
+    [
+        'prefer-rest-params',
+        'function f() { arguments?.length; }',
+        []
+    ],
+    [
+        'prefer-rest-params',
+        'function f() { arguments["length"]; }',
+        [
+            "1:16 Use the rest parameters instead of 'arguments'."
+        ]
+    ],
+    [
+        'prefer-rest-params',
+        'function f() { foo(arguments); }',
+        [
+            "1:20 Use the rest parameters instead of 'arguments'."
+        ]
+    ],
+    [
+        'prefer-rest-params',
+        'function f() { foo(...arguments); }',
+        [
+            "1:23 Use the rest parameters instead of 'arguments'."
+        ]
+    ],
+    [
+        'prefer-rest-params',
+        'function f() { return () => arguments; }',
+        [
+            "1:29 Use the rest parameters instead of 'arguments'."
+        ]
+    ],
+    [
+        'prefer-rest-params',
+        'function f() { return function() { arguments; }; }',
+        [
+            "1:36 Use the rest parameters instead of 'arguments'."
+        ]
+    ],
+    [
+        'prefer-rest-params',
+        'function f(arguments) { arguments; }',
+        [
+            "1:12 (parse) Parsing error: Binding 'arguments' in strict mode"
+        ]
+    ],
+    [
+        'prefer-rest-params',
+        'const f = function() { arguments; };',
+        [
+            "1:24 Use the rest parameters instead of 'arguments'."
+        ]
+    ],
+    [
+        'prefer-rest-params',
+        'const o = {m() { arguments; }};',
+        [
+            "1:18 Use the rest parameters instead of 'arguments'."
+        ]
+    ],
+    [
+        'prefer-rest-params',
+        'class A { m() { arguments; } }',
+        [
+            "1:17 Use the rest parameters instead of 'arguments'."
+        ]
+    ],
+    [
+        'prefer-rest-params',
+        'const f = () => arguments;',
+        []
+    ],
+    [
+        'prefer-rest-params',
+        'class A { x = () => arguments; }',
+        [
+            "1:21 (parse) Parsing error: Cannot use 'arguments' in class field initializer"
+        ]
+    ],
+    [
+        'prefer-rest-params',
+        'arguments;',
+        []
+    ],
+    [
+        'prefer-rest-params',
+        'function f() { a.arguments; }',
+        []
+    ],
+    [
+        'prefer-rest-params',
+        'function f() { arguments.length; arguments[0]; arguments; }',
+        [
+            "1:34 Use the rest parameters instead of 'arguments'.",
+            "1:48 Use the rest parameters instead of 'arguments'."
+        ]
+    ],
+    [
+        'prefer-rest-params',
+        'function f() { x = arguments.length; }',
+        []
+    ],
+    [
+        'prefer-spread',
+        'foo.apply(undefined, args);',
+        [
+            "1:1 Use the spread operator instead of '.apply()'."
+        ]
+    ],
+    [
+        'prefer-spread',
+        'foo.apply(null, args);',
+        [
+            "1:1 Use the spread operator instead of '.apply()'."
+        ]
+    ],
+    [
+        'prefer-spread',
+        'foo.apply(void 0, args);',
+        [
+            "1:1 Use the spread operator instead of '.apply()'."
+        ]
+    ],
+    [
+        'prefer-spread',
+        'foo.apply(this, args);',
+        []
+    ],
+    [
+        'prefer-spread',
+        'obj.foo.apply(obj, args);',
+        [
+            "1:1 Use the spread operator instead of '.apply()'."
+        ]
+    ],
+    [
+        'prefer-spread',
+        'obj.foo.apply(other, args);',
+        []
+    ],
+    [
+        'prefer-spread',
+        'obj.foo.apply(obj, [1, 2]);',
+        []
+    ],
+    [
+        'prefer-spread',
+        'foo.apply(undefined, [1, 2]);',
+        []
+    ],
+    [
+        'prefer-spread',
+        'foo.apply(undefined, ...args);',
+        []
+    ],
+    [
+        'prefer-spread',
+        'foo.apply(undefined);',
+        []
+    ],
+    [
+        'prefer-spread',
+        'foo.apply(undefined, args, 1);',
+        []
+    ],
+    [
+        'prefer-spread',
+        'obj.foo["apply"](obj, args);',
+        [
+            "1:1 Use the spread operator instead of '.apply()'."
+        ]
+    ],
+    [
+        'prefer-spread',
+        'obj.foo?.apply(obj, args);',
+        [
+            "1:1 Use the spread operator instead of '.apply()'."
+        ]
+    ],
+    [
+        'prefer-spread',
+        'obj?.foo.apply(obj, args);',
+        [
+            "1:1 Use the spread operator instead of '.apply()'."
+        ]
+    ],
+    [
+        'prefer-spread',
+        'a.b.c.apply(a.b, args);',
+        [
+            "1:1 Use the spread operator instead of '.apply()'."
+        ]
+    ],
+    [
+        'prefer-spread',
+        'a.b.c.apply(a. b, args);',
+        [
+            "1:1 Use the spread operator instead of '.apply()'."
+        ]
+    ],
+    [
+        'prefer-spread',
+        '(a).b.c.apply(a.b, args);',
+        []
+    ],
+    [
+        'prefer-spread',
+        'a[i].foo.apply(a[i], args);',
+        [
+            "1:1 Use the spread operator instead of '.apply()'."
+        ]
+    ],
+    [
+        'prefer-spread',
+        'a[i].foo.apply(a[j], args);',
+        []
+    ],
+    [
+        'prefer-spread',
+        'this.foo.apply(this, args);',
+        [
+            "1:1 Use the spread operator instead of '.apply()'."
+        ]
+    ],
+    [
+        'prefer-spread',
+        'foo.call(undefined, args);',
+        []
+    ],
+    [
+        'prefer-spread',
+        'class A { #apply() {} m() { this.#apply(undefined, args); } }',
+        []
+    ],
+    [
+        'prefer-spread',
+        'foo.apply(...a, args);',
+        []
+    ],
+    [
+        'prefer-spread',
+        'foo.apply(window, args);',
+        []
+    ],
+    [
         'prefer-template',
         'const a = "x" + b;',
         [
@@ -9220,6 +22453,216 @@ const ruleTests = [
         []
     ],
     [
+        'preserve-caught-error',
+        'try { foo(); } catch (err) { throw new Error("failed"); }',
+        [
+            '1:30 There is no `cause` attached to the symptom error being thrown.'
+        ]
+    ],
+    [
+        'preserve-caught-error',
+        'try { foo(); } catch (err) { throw new Error("failed", {cause: err}); }',
+        []
+    ],
+    [
+        'preserve-caught-error',
+        'try { foo(); } catch (err) { throw new Error("failed", {cause: other}); }',
+        [
+            '1:64 The symptom error is being thrown with an incorrect `cause`.'
+        ]
+    ],
+    [
+        'preserve-caught-error',
+        'try { foo(); } catch (err) { throw new Error("failed", {cause}); }',
+        [
+            '1:57 The symptom error is being thrown with an incorrect `cause`.'
+        ]
+    ],
+    [
+        'preserve-caught-error',
+        'try { foo(); } catch (err) { throw Error("failed"); }',
+        [
+            '1:30 There is no `cause` attached to the symptom error being thrown.'
+        ]
+    ],
+    [
+        'preserve-caught-error',
+        'try { foo(); } catch (err) { throw new TypeError(); }',
+        [
+            '1:30 There is no `cause` attached to the symptom error being thrown.'
+        ]
+    ],
+    [
+        'preserve-caught-error',
+        'try { foo(); } catch (err) { throw new AggregateError([], "failed"); }',
+        [
+            '1:30 There is no `cause` attached to the symptom error being thrown.'
+        ]
+    ],
+    [
+        'preserve-caught-error',
+        'try { foo(); } catch (err) { throw new AggregateError([], "failed", {cause: err}); }',
+        []
+    ],
+    [
+        'preserve-caught-error',
+        'try { foo(); } catch (err) { throw new AggregateError([], "failed", {cause: x}); }',
+        [
+            '1:77 The symptom error is being thrown with an incorrect `cause`.'
+        ]
+    ],
+    [
+        'preserve-caught-error',
+        'try { foo(); } catch (err) { throw new Error("failed", options); }',
+        []
+    ],
+    [
+        'preserve-caught-error',
+        'try { foo(); } catch (err) { throw new Error("failed", {...options}); }',
+        []
+    ],
+    [
+        'preserve-caught-error',
+        'try { foo(); } catch (err) { throw new Error(...args); }',
+        []
+    ],
+    [
+        'preserve-caught-error',
+        'try { foo(); } catch (err) { throw new Error("a", ...args); }',
+        []
+    ],
+    [
+        'preserve-caught-error',
+        'try { foo(); } catch (err) { throw new AggregateError([], ...args); }',
+        []
+    ],
+    [
+        'preserve-caught-error',
+        'try { foo(); } catch (err) { throw new Error("a", {cause: x, cause: err}); }',
+        []
+    ],
+    [
+        'preserve-caught-error',
+        'try { foo(); } catch (err) { throw new Error("a", {cause: err, cause: x}); }',
+        [
+            '1:71 The symptom error is being thrown with an incorrect `cause`.'
+        ]
+    ],
+    [
+        'preserve-caught-error',
+        'try { foo(); } catch (err) { throw new Error("a", {"cause": x}); }',
+        [
+            '1:61 The symptom error is being thrown with an incorrect `cause`.'
+        ]
+    ],
+    [
+        'preserve-caught-error',
+        'try { foo(); } catch (err) { throw new Error("a", {[cause]: x}); }',
+        [
+            '1:30 There is no `cause` attached to the symptom error being thrown.'
+        ]
+    ],
+    [
+        'preserve-caught-error',
+        'try { foo(); } catch (err) { throw new Error("a", {cause() {}}); }',
+        [
+            '1:57 The symptom error is being thrown with an incorrect `cause`.'
+        ]
+    ],
+    [
+        'preserve-caught-error',
+        'try { foo(); } catch ({message}) { throw new Error(message); }',
+        [
+            '1:16 Re-throws cannot preserve the caught error as a part of it is being lost due to destructuring.'
+        ]
+    ],
+    [
+        'preserve-caught-error',
+        'try { foo(); } catch ([first]) { throw new Error(first); }',
+        [
+            '1:16 Re-throws cannot preserve the caught error as a part of it is being lost due to destructuring.'
+        ]
+    ],
+    [
+        'preserve-caught-error',
+        'try { foo(); } catch { throw new Error("failed"); }',
+        []
+    ],
+    [
+        'preserve-caught-error',
+        'try { foo(); } catch (err) { throw new CustomError("failed"); }',
+        []
+    ],
+    [
+        'preserve-caught-error',
+        'try { foo(); } catch (err) { throw new errors.Error("failed"); }',
+        []
+    ],
+    [
+        'preserve-caught-error',
+        'try { foo(); } catch (err) { throw err; }',
+        []
+    ],
+    [
+        'preserve-caught-error',
+        'try { foo(); } catch (err) { throw "failed"; }',
+        []
+    ],
+    [
+        'preserve-caught-error',
+        'class Error {} try { foo(); } catch (err) { throw new Error("failed"); }',
+        []
+    ],
+    [
+        'preserve-caught-error',
+        'try { foo(); } catch (err) { function g() { throw new Error("failed"); } }',
+        []
+    ],
+    [
+        'preserve-caught-error',
+        'try { foo(); } catch (err) { arr.forEach(() => { throw new Error("failed"); }); }',
+        []
+    ],
+    [
+        'preserve-caught-error',
+        'try { foo(); } catch (err) { class A { static { throw new Error("failed"); } } }',
+        []
+    ],
+    [
+        'preserve-caught-error',
+        'try { foo(); } catch (err) { if (x) { throw new Error("failed", {cause: err}); } }',
+        []
+    ],
+    [
+        'preserve-caught-error',
+        'try { foo(); } catch (err) { { const err = 1; throw new Error("failed", {cause: err}); } }',
+        [
+            '1:47 The caught error is being attached as `cause`, but is shadowed by a closer scoped redeclaration.'
+        ]
+    ],
+    [
+        'preserve-caught-error',
+        'try { foo(); } catch (err) { try { bar(); } catch { throw new Error("failed"); } }',
+        []
+    ],
+    [
+        'preserve-caught-error',
+        'try { foo(); } catch (err) { try { throw new Error("inner"); } finally { baz(); } }',
+        [
+            '1:36 There is no `cause` attached to the symptom error being thrown.'
+        ]
+    ],
+    [
+        'preserve-caught-error',
+        'throw new Error("failed");',
+        []
+    ],
+    [
+        'preserve-caught-error',
+        'function f() { throw new Error("failed"); }',
+        []
+    ],
+    [
         'quotes',
         'export const a = "x";',
         [
@@ -9307,6 +22750,385 @@ const ruleTests = [
         'export class A { "a"() {} }',
         [
             '1:18 Strings must use singlequote.'
+        ]
+    ],
+    [
+        'quotes',
+        'export const a = "\\u0027";',
+        [
+            '1:18 Strings must use singlequote.'
+        ]
+    ],
+    [
+        'quotes',
+        'export const a = "\\x27";',
+        [
+            '1:18 Strings must use singlequote.'
+        ]
+    ],
+    [
+        'quotes',
+        'export const a = "\'";',
+        []
+    ],
+    [
+        'quotes',
+        'export const a = "a";',
+        [
+            '1:18 Strings must use singlequote.'
+        ]
+    ],
+    [
+        'radix',
+        'parseInt("10");',
+        [
+            '1:1 Missing radix parameter.'
+        ]
+    ],
+    [
+        'radix',
+        'parseInt("10", 10);',
+        []
+    ],
+    [
+        'radix',
+        'parseInt();',
+        [
+            '1:1 Missing parameters.'
+        ]
+    ],
+    [
+        'radix',
+        'parseInt("10", 1);',
+        [
+            '1:1 Invalid radix parameter, must be an integer between 2 and 36.'
+        ]
+    ],
+    [
+        'radix',
+        'parseInt("10", 37);',
+        [
+            '1:1 Invalid radix parameter, must be an integer between 2 and 36.'
+        ]
+    ],
+    [
+        'radix',
+        'parseInt("10", 2);',
+        []
+    ],
+    [
+        'radix',
+        'parseInt("10", 36);',
+        []
+    ],
+    [
+        'radix',
+        'parseInt("10", 10.5);',
+        [
+            '1:1 Invalid radix parameter, must be an integer between 2 and 36.'
+        ]
+    ],
+    [
+        'radix',
+        'parseInt("10", "10");',
+        [
+            '1:1 Invalid radix parameter, must be an integer between 2 and 36.'
+        ]
+    ],
+    [
+        'radix',
+        'parseInt("10", -10);',
+        [
+            '1:1 Invalid radix parameter, must be an integer between 2 and 36.'
+        ]
+    ],
+    [
+        'radix',
+        'parseInt("10", +10);',
+        []
+    ],
+    [
+        'radix',
+        'parseInt("10", -"10");',
+        []
+    ],
+    [
+        'radix',
+        'parseInt("10", ~10);',
+        []
+    ],
+    [
+        'radix',
+        'parseInt("10", undefined);',
+        [
+            '1:1 Invalid radix parameter, must be an integer between 2 and 36.'
+        ]
+    ],
+    [
+        'radix',
+        'parseInt("10", null);',
+        [
+            '1:1 Invalid radix parameter, must be an integer between 2 and 36.'
+        ]
+    ],
+    [
+        'radix',
+        'parseInt("10", 10n);',
+        [
+            '1:1 Invalid radix parameter, must be an integer between 2 and 36.'
+        ]
+    ],
+    [
+        'radix',
+        'parseInt("10", radix);',
+        []
+    ],
+    [
+        'radix',
+        'parseInt(...args);',
+        []
+    ],
+    [
+        'radix',
+        'parseInt("10", ...args);',
+        []
+    ],
+    [
+        'radix',
+        'parseInt("10", 10, ...args);',
+        []
+    ],
+    [
+        'radix',
+        'Number.parseInt("10");',
+        [
+            '1:1 Missing radix parameter.'
+        ]
+    ],
+    [
+        'radix',
+        'Number.parseInt();',
+        [
+            '1:1 Missing parameters.'
+        ]
+    ],
+    [
+        'radix',
+        'Number.parseInt("10", 10);',
+        []
+    ],
+    [
+        'radix',
+        'Number["parseInt"]("10");',
+        [
+            '1:1 Missing radix parameter.'
+        ]
+    ],
+    [
+        'radix',
+        'Number?.parseInt("10");',
+        [
+            '1:1 Missing radix parameter.'
+        ]
+    ],
+    [
+        'radix',
+        '(Number?.parseInt)("10");',
+        [
+            '1:1 Missing radix parameter.'
+        ]
+    ],
+    [
+        'radix',
+        'parseInt?.("10");',
+        [
+            '1:1 Missing radix parameter.'
+        ]
+    ],
+    [
+        'radix',
+        'Number.parseFloat("10");',
+        []
+    ],
+    [
+        'radix',
+        'foo.parseInt("10");',
+        []
+    ],
+    [
+        'radix',
+        'const parseInt = (x) => x; parseInt("10");',
+        []
+    ],
+    [
+        'radix',
+        'function f(parseInt) { return parseInt("10"); }',
+        []
+    ],
+    [
+        'radix',
+        'const Number = {}; Number.parseInt("10");',
+        []
+    ],
+    [
+        'radix',
+        'function f(undefined) { return parseInt("10", undefined); }',
+        []
+    ],
+    [
+        'radix',
+        'new parseInt("10");',
+        []
+    ],
+    [
+        'radix',
+        'const fn = parseInt; fn("10");',
+        []
+    ],
+    [
+        'radix',
+        'window.parseInt("10");',
+        []
+    ],
+    [
+        'require-await',
+        'async function f() { doSomething(); }',
+        [
+            "1:1 Async function 'f' has no 'await' expression."
+        ]
+    ],
+    [
+        'require-await',
+        'async function f() { await doSomething(); }',
+        []
+    ],
+    [
+        'require-await',
+        'async function f() {}',
+        []
+    ],
+    [
+        'require-await',
+        'async function f() { return; }',
+        [
+            "1:1 Async function 'f' has no 'await' expression."
+        ]
+    ],
+    [
+        'require-await',
+        'const f = async () => doSomething();',
+        [
+            "1:20 Async arrow function has no 'await' expression."
+        ]
+    ],
+    [
+        'require-await',
+        'const f = async () => await doSomething();',
+        []
+    ],
+    [
+        'require-await',
+        'const f = async () => {};',
+        []
+    ],
+    [
+        'require-await',
+        'const f = async function() { doSomething(); };',
+        [
+            "1:11 Async function has no 'await' expression."
+        ]
+    ],
+    [
+        'require-await',
+        'const f = async function named() { doSomething(); };',
+        [
+            "1:11 Async function 'named' has no 'await' expression."
+        ]
+    ],
+    [
+        'require-await',
+        'async function f() { const g = async () => { await x; }; }',
+        [
+            "1:1 Async function 'f' has no 'await' expression."
+        ]
+    ],
+    [
+        'require-await',
+        'async function f() { await (async () => { x(); })(); }',
+        [
+            "1:38 Async arrow function has no 'await' expression."
+        ]
+    ],
+    [
+        'require-await',
+        'async function f() { for await (const x of y) {} }',
+        []
+    ],
+    [
+        'require-await',
+        'async function f() { for (const x of y) {} }',
+        [
+            "1:1 Async function 'f' has no 'await' expression."
+        ]
+    ],
+    [
+        'require-await',
+        'async function* f() { yield 1; }',
+        []
+    ],
+    [
+        'require-await',
+        'function f() { doSomething(); }',
+        []
+    ],
+    [
+        'require-await',
+        'const obj = {async method() { await x; }, a: 1};',
+        []
+    ],
+    [
+        'require-await',
+        'const obj = {async method() { doSomething(); }};',
+        [
+            "1:14 Async method 'method' has no 'await' expression."
+        ]
+    ],
+    [
+        'require-await',
+        "const obj = {async ['m']() { doSomething(); }, b: async () => { x(); }, c: async function() { x(); }};",
+        [
+            "1:14 Async method 'm' has no 'await' expression.",
+            "1:48 Async method 'b' has no 'await' expression.",
+            "1:73 Async method 'c' has no 'await' expression."
+        ]
+    ],
+    [
+        'require-await',
+        'class A { async method() { doSomething(); } static async s() { x(); } async #p() { x(); } a = async () => { x(); }; }',
+        [
+            "1:11 Async method 'method' has no 'await' expression.",
+            "1:45 Static async method 's' has no 'await' expression.",
+            "1:71 Private async method #p has no 'await' expression.",
+            "1:91 Async method 'a' has no 'await' expression."
+        ]
+    ],
+    [
+        'require-await',
+        'await x; for await (const y of z) {}',
+        []
+    ],
+    [
+        'require-await',
+        'async function f() { function g() { return 1; } }',
+        [
+            "1:1 Async function 'f' has no 'await' expression."
+        ]
+    ],
+    [
+        'require-await',
+        'async function f() { class A { m() { return 1; } } }',
+        [
+            "1:1 Async function 'f' has no 'await' expression."
         ]
     ],
     [
@@ -9487,6 +23309,231 @@ const ruleTests = [
         ]
     ],
     [
+        'strict',
+        "'use strict';",
+        [
+            "1:1 'use strict' is unnecessary inside of modules."
+        ]
+    ],
+    [
+        'strict',
+        "'use strict'; foo();",
+        [
+            "1:1 'use strict' is unnecessary inside of modules."
+        ]
+    ],
+    [
+        'strict',
+        '"use strict"; "use strict"; foo();',
+        [
+            "1:1 'use strict' is unnecessary inside of modules.",
+            "1:15 'use strict' is unnecessary inside of modules."
+        ]
+    ],
+    [
+        'strict',
+        'foo();',
+        []
+    ],
+    [
+        'strict',
+        '',
+        []
+    ],
+    [
+        'strict',
+        '// just a comment',
+        []
+    ],
+    [
+        'strict',
+        "function f() { 'use strict'; return 1; }",
+        [
+            "1:16 'use strict' is unnecessary inside of modules."
+        ]
+    ],
+    [
+        'strict',
+        "function f() { 'use strict'; 'use strict'; return 1; }",
+        [
+            "1:16 'use strict' is unnecessary inside of modules.",
+            "1:30 'use strict' is unnecessary inside of modules."
+        ]
+    ],
+    [
+        'strict',
+        "'use strict'; function f() { 'use strict'; return 1; }",
+        [
+            "1:1 'use strict' is unnecessary inside of modules.",
+            "1:30 'use strict' is unnecessary inside of modules."
+        ]
+    ],
+    [
+        'strict',
+        "const f = () => { 'use strict'; };",
+        [
+            "1:19 'use strict' is unnecessary inside of modules."
+        ]
+    ],
+    [
+        'strict',
+        'const f = () => 1;',
+        []
+    ],
+    [
+        'strict',
+        "const f = function() { 'use strict'; };",
+        [
+            "1:24 'use strict' is unnecessary inside of modules."
+        ]
+    ],
+    [
+        'strict',
+        "function f(a = 1) { ('use strict'); }",
+        [
+            "1:21 'use strict' directive inside a function with non-simple parameter list throws a syntax error since ES2016."
+        ]
+    ],
+    [
+        'strict',
+        "function f(a = 1) { ('use strict'); ('use strict'); }",
+        [
+            "1:21 'use strict' directive inside a function with non-simple parameter list throws a syntax error since ES2016.",
+            "1:37 Multiple 'use strict' directives."
+        ]
+    ],
+    [
+        'strict',
+        'function f(a = 1) { foo(); }',
+        []
+    ],
+    [
+        'strict',
+        "function f() { foo(); 'use strict'; }",
+        []
+    ],
+    [
+        'strict',
+        "'use asm'; 'use strict'; foo();",
+        []
+    ],
+    [
+        'strict',
+        "'use strict'; 'use asm'; foo();",
+        [
+            "1:1 'use strict' is unnecessary inside of modules."
+        ]
+    ],
+    [
+        'strict',
+        "class A { m() { 'use strict'; } }",
+        [
+            "1:17 'use strict' is unnecessary inside of modules."
+        ]
+    ],
+    [
+        'strict',
+        "const obj = {m() { 'use strict'; }};",
+        [
+            "1:20 'use strict' is unnecessary inside of modules."
+        ]
+    ],
+    [
+        'strict',
+        "('use strict'); foo();",
+        [
+            "1:1 'use strict' is unnecessary inside of modules."
+        ]
+    ],
+    [
+        'strict',
+        "'use\\x20strict'; foo();",
+        [
+            "1:1 'use strict' is unnecessary inside of modules."
+        ]
+    ],
+    [
+        'strict',
+        "function f({a}) { ('use strict'); }",
+        [
+            "1:19 'use strict' directive inside a function with non-simple parameter list throws a syntax error since ES2016."
+        ]
+    ],
+    [
+        'symbol-description',
+        'const a = Symbol();',
+        [
+            '1:11 Expected Symbol to have a description.'
+        ]
+    ],
+    [
+        'symbol-description',
+        "const a = Symbol('a');",
+        []
+    ],
+    [
+        'symbol-description',
+        'const a = Symbol(desc);',
+        []
+    ],
+    [
+        'symbol-description',
+        'const a = Symbol?.();',
+        [
+            '1:11 Expected Symbol to have a description.'
+        ]
+    ],
+    [
+        'symbol-description',
+        'const a = new Symbol();',
+        []
+    ],
+    [
+        'symbol-description',
+        'const a = window.Symbol();',
+        []
+    ],
+    [
+        'symbol-description',
+        'const a = Symbol.for();',
+        []
+    ],
+    [
+        'symbol-description',
+        'function f(Symbol) { return Symbol(); }',
+        []
+    ],
+    [
+        'symbol-description',
+        'const Symbol = (x) => x;\nconst a = Symbol();',
+        []
+    ],
+    [
+        'symbol-description',
+        'const a = Symbol(...args);',
+        []
+    ],
+    [
+        'symbol-description',
+        'function f() { return [Symbol(), Symbol()]; }',
+        [
+            '1:24 Expected Symbol to have a description.',
+            '1:34 Expected Symbol to have a description.'
+        ]
+    ],
+    [
+        'symbol-description',
+        'const a = (Symbol)();',
+        [
+            '1:11 Expected Symbol to have a description.'
+        ]
+    ],
+    [
+        'symbol-description',
+        'const s = Symbol; s();',
+        []
+    ],
+    [
         'use-isnan',
         'export const a = (x) => x === NaN;',
         [
@@ -9664,6 +23711,200 @@ const ruleTests = [
     [
         'valid-typeof',
         'export const a = (x, undefined) => typeof x === undefined;',
+        []
+    ],
+    [
+        'yoda',
+        'if (1 === a) {}',
+        [
+            '1:5 Expected literal to be on the right side of ===.'
+        ]
+    ],
+    [
+        'yoda',
+        'if (a === 1) {}',
+        []
+    ],
+    [
+        'yoda',
+        "if ('red' == color) {}",
+        [
+            '1:5 Expected literal to be on the right side of ==.'
+        ]
+    ],
+    [
+        'yoda',
+        'if (null !== a) {}',
+        [
+            '1:5 Expected literal to be on the right side of !==.'
+        ]
+    ],
+    [
+        'yoda',
+        'if (1 < a) {}',
+        [
+            '1:5 Expected literal to be on the right side of <.'
+        ]
+    ],
+    [
+        'yoda',
+        'if (1 <= a) {}',
+        [
+            '1:5 Expected literal to be on the right side of <=.'
+        ]
+    ],
+    [
+        'yoda',
+        'if (1 > a) {}',
+        [
+            '1:5 Expected literal to be on the right side of >.'
+        ]
+    ],
+    [
+        'yoda',
+        'if (1 >= a) {}',
+        [
+            '1:5 Expected literal to be on the right side of >=.'
+        ]
+    ],
+    [
+        'yoda',
+        'if (-1 < a) {}',
+        [
+            '1:5 Expected literal to be on the right side of <.'
+        ]
+    ],
+    [
+        'yoda',
+        'if (a < -1) {}',
+        []
+    ],
+    [
+        'yoda',
+        'if (-a < 1) {}',
+        []
+    ],
+    [
+        'yoda',
+        'if (+1 < a) {}',
+        []
+    ],
+    [
+        'yoda',
+        'if (`red` === a) {}',
+        [
+            '1:5 Expected literal to be on the right side of ===.'
+        ]
+    ],
+    [
+        'yoda',
+        `if (\`red\${x}\` === a) {}`,
+        []
+    ],
+    [
+        'yoda',
+        'if (1n === a) {}',
+        [
+            '1:5 Expected literal to be on the right side of ===.'
+        ]
+    ],
+    [
+        'yoda',
+        'if (-1n === a) {}',
+        [
+            '1:5 Expected literal to be on the right side of ===.'
+        ]
+    ],
+    [
+        'yoda',
+        'if (-(1) === a) {}',
+        [
+            '1:5 Expected literal to be on the right side of ===.'
+        ]
+    ],
+    [
+        'yoda',
+        'if (1 === 2) {}',
+        []
+    ],
+    [
+        'yoda',
+        'if (1 === -2) {}',
+        []
+    ],
+    [
+        'yoda',
+        'if (`a` === -1) {}',
+        []
+    ],
+    [
+        'yoda',
+        'if (a === b) {}',
+        []
+    ],
+    [
+        'yoda',
+        'if (1 + a) {}',
+        []
+    ],
+    [
+        'yoda',
+        'if (1 in a) {}',
+        []
+    ],
+    [
+        'yoda',
+        'if (/re/ === a) {}',
+        [
+            '1:5 Expected literal to be on the right side of ===.'
+        ]
+    ],
+    [
+        'yoda',
+        'if (true === a) {}',
+        [
+            '1:5 Expected literal to be on the right side of ===.'
+        ]
+    ],
+    [
+        'yoda',
+        'if (0 <= x && x < 10) {}',
+        [
+            '1:5 Expected literal to be on the right side of <=.'
+        ]
+    ],
+    [
+        'yoda',
+        'if (x < 0 || 10 <= x) {}',
+        [
+            '1:14 Expected literal to be on the right side of <=.'
+        ]
+    ],
+    [
+        'yoda',
+        'if ((0 <= x) === (1 === y)) {}',
+        [
+            '1:6 Expected literal to be on the right side of <=.',
+            '1:19 Expected literal to be on the right side of ===.'
+        ]
+    ],
+    [
+        'yoda',
+        'const a = !(0 === b);',
+        [
+            '1:13 Expected literal to be on the right side of ===.'
+        ]
+    ],
+    [
+        'yoda',
+        'if (1 === a.b) {}',
+        [
+            '1:5 Expected literal to be on the right side of ===.'
+        ]
+    ],
+    [
+        'yoda',
+        'if (undefined === a) {}',
         []
     ]
 ];
