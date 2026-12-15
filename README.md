@@ -2,6 +2,7 @@
 
 [![npm](https://img.shields.io/npm/v/simple-esm-lint)](https://www.npmjs.com/package/simple-esm-lint)
 [![GitHub](https://img.shields.io/github/license/craigahobbs/simple-esm-lint)](https://github.com/craigahobbs/simple-esm-lint/blob/main/LICENSE)
+[![Responsible Maintenance](https://craigahobbs.github.io/responsible-maintenance/badge.svg)](https://craigahobbs.github.io/responsible-maintenance/)
 
 simple-esm-lint is a static analysis tool for JavaScript ES modules. It finds real bugs and keeps
 code readable and consistent, and it has no dependencies and no configuration file. It replaces
@@ -324,6 +325,4 @@ The `lint` options are:
 
 ## Development
 
-This package is developed using
-[javascript-build](https://github.com/craigahobbs/javascript-build#readme). It was started using
-[javascript-template](https://github.com/craigahobbs/javascript-template#readme).
+This package is developed using [javascript-build](https://github.com/craigahobbs/javascript-build#readme).
