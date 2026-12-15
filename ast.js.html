@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>JSDoc: Source: ast.js</title>
+
+    <script src="scripts/prettify/prettify.js"> </script>
+    <script src="scripts/prettify/lang-css.js"> </script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+
+<body>
+
+<div id="main">
+
+    <h1 class="page-title">Source: ast.js</h1>
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>// Licensed under the MIT License
+// https://github.com/craigahobbs/simple-lint/blob/main/LICENSE
+
+/** @module lib/ast */
+
+
+// The child keys of each ESTree node type, in source order
+const visitorKeys = {
+    'ArrayExpression': ['elements'],
+    'ArrayPattern': ['elements'],
+    'ArrowFunctionExpression': ['params', 'body'],
+    'AssignmentExpression': ['left', 'right'],
+    'AssignmentPattern': ['left', 'right'],
+    'AwaitExpression': ['argument'],
+    'BinaryExpression': ['left', 'right'],
+    'BlockStatement': ['body'],
+    'BreakStatement': ['label'],
+    'CallExpression': ['callee', 'arguments'],
+    'CatchClause': ['param', 'body'],
+    'ChainExpression': ['expression'],
+    'ClassBody': ['body'],
+    'ClassDeclaration': ['id', 'superClass', 'body'],
+    'ClassExpression': ['id', 'superClass', 'body'],
+    'ConditionalExpression': ['test', 'consequent', 'alternate'],
+    'ContinueStatement': ['label'],
+    'DebuggerStatement': [],
+    'DoWhileStatement': ['body', 'test'],
+    'EmptyStatement': [],
+    'ExportAllDeclaration': ['exported', 'source', 'attributes'],
+    'ExportDefaultDeclaration': ['declaration'],
+    'ExportNamedDeclaration': ['declaration', 'specifiers', 'source', 'attributes'],
+    'ExportSpecifier': ['local', 'exported'],
+    'ExpressionStatement': ['expression'],
+    'ForInStatement': ['left', 'right', 'body'],
+    'ForOfStatement': ['left', 'right', 'body'],
+    'ForStatement': ['init', 'test', 'update', 'body'],
+    'FunctionDeclaration': ['id', 'params', 'body'],
+    'FunctionExpression': ['id', 'params', 'body'],
+    'Identifier': [],
+    'IfStatement': ['test', 'consequent', 'alternate'],
+    'ImportAttribute': ['key', 'value'],
+    'ImportDeclaration': ['specifiers', 'source', 'attributes'],
+    'ImportDefaultSpecifier': ['local'],
+    'ImportExpression': ['source', 'options'],
+    'ImportNamespaceSpecifier': ['local'],
+    'ImportSpecifier': ['imported', 'local'],
+    'LabeledStatement': ['label', 'body'],
+    'Literal': [],
+    'LogicalExpression': ['left', 'right'],
+    'MemberExpression': ['object', 'property'],
+    'MetaProperty': ['meta', 'property'],
+    'MethodDefinition': ['key', 'value'],
+    'NewExpression': ['callee', 'arguments'],
+    'ObjectExpression': ['properties'],
+    'ObjectPattern': ['properties'],
+    'PrivateIdentifier': [],
+    'Program': ['body'],
+    'Property': ['key', 'value'],
+    'PropertyDefinition': ['key', 'value'],
+    'RestElement': ['argument'],
+    'ReturnStatement': ['argument'],
+    'SequenceExpression': ['expressions'],
+    'SpreadElement': ['argument'],
+    'StaticBlock': ['body'],
+    'Super': [],
+    'SwitchCase': ['test', 'consequent'],
+    'SwitchStatement': ['discriminant', 'cases'],
+    'TaggedTemplateExpression': ['tag', 'quasi'],
+    'TemplateElement': [],
+    'TemplateLiteral': ['quasis', 'expressions'],
+    'ThisExpression': [],
+    'ThrowStatement': ['argument'],
+    'TryStatement': ['block', 'handler', 'finalizer'],
+    'UnaryExpression': ['argument'],
+    'UpdateExpression': ['argument'],
+    'VariableDeclaration': ['declarations'],
+    'VariableDeclarator': ['id', 'init'],
+    'WhileStatement': ['test', 'body'],
+    'YieldExpression': ['argument']
+};
+
+
+/**
+ * Call a function for each child node of a node
+ *
+ * @param {Object} node - The AST node
+ * @param {function} callback - The callback function, called with the child node
+ */
+export function forEachChild(node, callback) {
+    for (const key of visitorKeys[node.type]) {
+        const child = node[key];
+        if (Array.isArray(child)) {
+            for (const item of child) {
+                if (item !== null) {
+                    callback(item);
+                }
+            }
+        } else if (child !== null &amp;&amp; child !== undefined) {
+            callback(child);
+        }
+    }
+}
+
+
+/**
+ * Set the "parent" property of every node in an AST
+ *
+ * @param {Object} ast - The AST root node
+ */
+export function setParents(ast) {
+    ast.parent = null;
+    const stack = [ast];
+    while (stack.length !== 0) {
+        const node = stack.pop();
+        forEachChild(node, (child) => {
+            child.parent = node;
+            stack.push(child);
+        });
+    }
+}
+
+
+/**
+ * Is a node a function?
+ *
+ * @param {Object} node - The AST node
+ * @returns {boolean}
+ */
+export function isFunction(node) {
+    return node.type === 'FunctionDeclaration' || node.type === 'FunctionExpression' || node.type === 'ArrowFunctionExpression';
+}
+
+
+/**
+ * Remove ChainExpression wrappers from an expression
+ *
+ * @param {Object} node - The AST node
+ * @returns {Object}
+ */
+export function skipChain(node) {
+    return node.type === 'ChainExpression' ? node.expression : node;
+}
+
+
+/**
+ * Get the static name of a property key or member expression property (or null)
+ *
+ * @param {Object} node - The Property, MethodDefinition, PropertyDefinition, or MemberExpression node
+ * @returns {?string}
+ */
+export function getStaticName(node) {
+    const key = node.type === 'MemberExpression' ? node.property : node.key;
+    if (!node.computed) {
+        if (key.type === 'Identifier') {
+            return key.name;
+        }
+        if (key.type === 'PrivateIdentifier') {
+            return `#${key.name}`;
+        }
+    }
+    if (key.type === 'Literal') {
+        return String(key.value);
+    }
+    if (key.type === 'TemplateLiteral' &amp;&amp; key.expressions.length === 0) {
+        return key.quasis[0].value.cooked;
+    }
+    return null;
+}
+</code></pre>
+        </article>
+    </section>
+
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Modules</h3><ul><li><a href="module-lib_ast.html">lib/ast</a></li><li><a href="module-lib_flow.html">lib/flow</a></li><li><a href="module-lib_globals.html">lib/globals</a></li><li><a href="module-lib_linter.html">lib/linter</a></li><li><a href="module-lib_main.html">lib/main</a></li><li><a href="module-lib_parser.html">lib/parser</a></li><li><a href="module-lib_rules.html">lib/rules</a></li><li><a href="module-lib_scope.html">lib/scope</a></li><li><a href="module-lib_simpleLint.html">lib/simpleLint</a></li></ul><h3>Classes</h3><ul><li><a href="module-lib_parser.ParseError.html">ParseError</a></li><li><a href="module-lib_scope.Reference.html">Reference</a></li><li><a href="module-lib_scope.Scope.html">Scope</a></li><li><a href="module-lib_scope.Variable.html">Variable</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a>
+</footer>
+
+<script> prettyPrint(); </script>
+<script src="scripts/linenumber.js"> </script>
+</body>
+</html>

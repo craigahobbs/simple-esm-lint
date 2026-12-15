@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>JSDoc: Source: linter.js</title>
+
+    <script src="scripts/prettify/prettify.js"> </script>
+    <script src="scripts/prettify/lang-css.js"> </script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <link type="text/css" rel="stylesheet" href="styles/prettify-tomorrow.css">
+    <link type="text/css" rel="stylesheet" href="styles/jsdoc-default.css">
+</head>
+
+<body>
+
+<div id="main">
+
+    <h1 class="page-title">Source: linter.js</h1>
+
+    
+
+
+
+    
+    <section>
+        <article>
+            <pre class="prettyprint source linenums"><code>// Licensed under the MIT License
+// https://github.com/craigahobbs/simple-lint/blob/main/LICENSE
+
+/** @module lib/linter */
+
+import {ParseError, getLineStarts, getLocation, parse} from './parser.js';
+import {forEachChild, setParents} from './ast.js';
+import {readonlyGlobals, writableGlobals} from './globals.js';
+import {analyzeScopes} from './scope.js';
+import {rules} from './rules.js';
+
+
+// The default globals map (name to writable)
+const defaultGlobals = new Map([
+    ...readonlyGlobals.map((name) => [name, false]),
+    ...writableGlobals.map((name) => [name, true])
+]);
+
+
+/**
+ * The set of simple-lint rule names
+ *
+ * @type {Set&lt;string>}
+ */
+export const ruleNames = new Set(rules.map((rule) => rule.name));
+
+
+/**
+ * Lint JavaScript source
+ *
+ * @param {string} sourceText - The JavaScript source (a leading byte order mark is ignored)
+ * @param {Object} [options = {}] - The lint options
+ * @param {string[]} [options.globals = []] - Additional global variable names
+ * @param {Set&lt;string>} [options.rules] - The rule names to run (default is all rules)
+ * @param {number} [options.maxLen = 140] - The maximum line length (the max-len rule)
+ * @param {function} [options.resolveImport] - Function that resolves a relative import specifier to null (unknown) or an
+ *     object with "exists" (boolean) and "exports" (Set of export names, or null if unknown)
+ * @returns {Object[]} The array of message objects with "ruleId" (null for parse errors), "message", "line", "column",
+ *     "endLine", "endColumn", and "start" (the source offset)
+ */
+export function lint(sourceText, options = {}) {
+    try {
+        return lintSource(sourceText, options);
+    } catch (error) {
+        // Extremely deeply nested code (e.g. a generated expression with thousands of operators) overflows the call stack
+        /* c8 ignore next 3 */
+        if (!(error instanceof Error &amp;&amp; /call stack|recursion/i.test(error.message))) {
+            throw error;
+        }
+        return [{
+            'ruleId': null, 'message': 'Parsing error: Code is nested too deeply', 'line': 1, 'column': 1, 'endLine': 1, 'endColumn': 1,
+            'start': 0
+        }];
+    }
+}
+
+
+// Lint JavaScript source (may overflow the call stack)
+function lintSource(sourceText, options) {
+    // Ignore the byte order mark, if any
+    const source = sourceText.startsWith('\uFEFF') ? sourceText.slice(1) : sourceText;
+    const lineStarts = getLineStarts(source);
+    const messages = [];
+    const report = (ruleId, node, message) => {
+        const start = getLocation(lineStarts, node.start);
+        const end = getLocation(lineStarts, node.end);
+        messages.push({
+            ruleId, message, 'line': start.line, 'column': start.column + 1, 'endLine': end.line, 'endColumn': end.column + 1,
+            'start': node.start
+        });
+    };
+
+    // Parse
+    let ast;
+    try {
+        ast = parse(source);
+    } catch (error) {
+        /* c8 ignore next 3 */
+        if (!(error instanceof ParseError)) {
+            throw error;
+        }
+        report(null, {'start': error.pos, 'end': error.pos}, `Parsing error: ${error.message}`);
+        return messages;
+    }
+    setParents(ast);
+
+    // Analyze scopes
+    let configGlobals = defaultGlobals;
+    if (options.globals !== undefined) {
+        configGlobals = new Map(defaultGlobals);
+        for (const name of options.globals) {
+            configGlobals.set(name, true);
+        }
+    }
+    const commentGlobals = getCommentGlobals(ast.comments, report);
+    let globals = configGlobals;
+    if (commentGlobals.size !== 0) {
+        globals = new Map(configGlobals);
+        for (const [name, {setting}] of commentGlobals) {
+            if (setting === 'off') {
+                globals.delete(name);
+            } else {
+                globals.set(name, setting === 'writable');
+            }
+        }
+    }
+    const scopeManager = analyzeScopes(ast, globals);
+    if (scopeManager.errors.length !== 0) {
+        const [error] = scopeManager.errors;
+        report(null, error.node, `Parsing error: ${error.message}`);
+        return messages;
+    }
+    const references = new Map();
+    for (const ref of scopeManager.references) {
+        references.set(ref.identifier, ref);
+    }
+
+    // Create the rules' handlers
+    const context = {
+        source,
+        ast,
+        lineStarts,
+        scopeManager,
+        'comments': ast.comments,
+        configGlobals,
+        commentGlobals,
+        'userGlobals': new Set([...(options.globals ?? []), ...commentGlobals.keys()]),
+        getScope(node) {
+            let current = node;
+            while (!scopeManager.nodeScopes.has(current)) {
+                current = current.parent;
+            }
+            return scopeManager.nodeScopes.get(current);
+        },
+        getReference(identifier) {
+            return references.get(identifier) ?? null;
+        },
+        getText(node) {
+            return source.slice(node.start, node.end);
+        },
+        getLocation(pos) {
+            return getLocation(lineStarts, pos);
+        },
+        'maxLen': options.maxLen ?? 140,
+        'resolveImport': options.resolveImport
+    };
+    const enterHandlers = new Map();
+    const exitHandlers = new Map();
+    for (const rule of rules) {
+        if (options.rules !== undefined &amp;&amp; !options.rules.has(rule.name)) {
+            continue;
+        }
+        const ruleContext = {...context, 'report': (node, message) => report(rule.name, node, message)};
+        for (const [key, handler] of Object.entries(rule.create(ruleContext))) {
+            const isExit = key.endsWith(':exit');
+            const handlers = isExit ? exitHandlers : enterHandlers;
+            const type = isExit ? key.slice(0, -5) : key;
+            if (!handlers.has(type)) {
+                handlers.set(type, []);
+            }
+            handlers.get(type).push(handler);
+        }
+    }
+
+    // Traverse the AST
+    const traverse = (node) => {
+        const enter = enterHandlers.get(node.type);
+        if (enter !== undefined) {
+            for (const handler of enter) {
+                handler(node);
+            }
+        }
+        forEachChild(node, traverse);
+        const exit = exitHandlers.get(node.type);
+        if (exit !== undefined) {
+            for (const handler of exit) {
+                handler(node);
+            }
+        }
+    };
+    traverse(ast);
+
+    return applyDirectives(messages, ast.comments, lineStarts, report, options.rules ?? ruleNames);
+}
+
+
+// Global settings of "global" directive comments
+const globalSettings = {
+    'null': 'readonly', 'false': 'readonly', 'readable': 'readonly', 'readonly': 'readonly',
+    'true': 'writable', 'writeable': 'writable', 'writable': 'writable', 'off': 'off'
+};
+
+
+// Get the globals declared by "global" directive comments (e.g. "/* global name, other:writable -- description */") -
+// returns a map of name to {setting, comments}
+function getCommentGlobals(comments, report) {
+    const commentGlobals = new Map();
+    for (const comment of comments) {
+        if (comment.type !== 'Block') {
+            continue;
+        }
+        const justification = /\s-{2,}\s/.exec(comment.value);
+        const directive = (justification === null ? comment.value : comment.value.slice(0, justification.index)).trim();
+        const match = /^globals?(?:\s|$)/.exec(directive);
+        if (match === null) {
+            continue;
+        }
+        const items = new Map();
+        for (const item of directive.slice(match[0].length).trim().replace(/(?&lt;!\s)\s*([:,])\s*/g, '$1').split(/\s|,+/)) {
+            if (item !== '') {
+                const [name, value = null] = item.split(':');
+                items.set(name, value);
+            }
+        }
+        for (const [name, value] of items) {
+            const setting = Object.hasOwn(globalSettings, `${value}`) ? globalSettings[`${value}`] : null;
+            if (setting === null) {
+                report(null, comment, `'${value}' is not a valid configuration for a global (use 'readonly', 'writable', or 'off')`);
+                continue;
+            }
+            const commentGlobal = commentGlobals.get(name) ?? {'comments': []};
+            commentGlobal.setting = setting;
+            commentGlobal.comments.push(comment);
+            commentGlobals.set(name, commentGlobal);
+        }
+    }
+    return commentGlobals;
+}
+
+
+// Directive comment regular expression
+const rDirective = /^\s*(eslint|simple-lint)-(disable|enable|disable-line|disable-next-line)(?:\s+([^]*?))?\s*(?:--[^]*)?$/;
+
+
+// Apply the disable directive comments to the messages - returns the filtered, sorted messages
+function applyDirectives(messages, comments, lineStarts, report, enabledRules) {
+    // Parse the directive comments
+    const directives = [];
+    for (const comment of comments) {
+        const match = comment.value.match(rDirective);
+        if (match === null) {
+            continue;
+        }
+        const [, prefix, type, ruleList] = match;
+        const ruleIds = ruleList ? ruleList.split(',').map((ruleId) => ruleId.trim()).filter((ruleId) => ruleId !== '') : [];
+        const directive = {prefix, type, comment, 'rules': ruleIds.length ? ruleIds : null, 'used': new Set()};
+        if (type === 'disable-line' || type === 'disable-next-line') {
+            const {line} = getLocation(lineStarts, type === 'disable-line' ? comment.start : comment.end);
+            directive.line = type === 'disable-line' ? line : line + 1;
+        }
+        directives.push(directive);
+    }
+
+    // Filter the suppressed messages
+    const result = messages.filter((message) => {
+        let suppressedBy = null;
+        for (const directive of directives) {
+            if (directive.rules !== null &amp;&amp; !directive.rules.includes(message.ruleId)) {
+                continue;
+            }
+            if (directive.type === 'disable' || directive.type === 'enable') {
+                if (directive.comment.start &lt;= message.start) {
+                    suppressedBy = directive.type === 'disable' ? directive : null;
+                }
+            } else if (directive.line === message.line) {
+                suppressedBy = directive;
+                break;
+            }
+        }
+        if (suppressedBy !== null) {
+            suppressedBy.used.add(message.ruleId);
+            return false;
+        }
+        return true;
+    });
+
+    // Report unused disable directives
+    const messageCount = messages.length;
+    for (const directive of directives) {
+        if (directive.type === 'enable') {
+            continue;
+        }
+        const unused = `Unused ${directive.prefix}-disable directive`;
+        if (directive.rules === null) {
+            if (directive.used.size === 0) {
+                report(null, directive.comment, `${unused} (no problems were reported)`);
+            }
+        } else {
+            for (const ruleId of directive.rules) {
+                if (enabledRules.has(ruleId) &amp;&amp; !directive.used.has(ruleId)) {
+                    report(null, directive.comment, `${unused} (no problems were reported from '${ruleId}')`);
+                }
+            }
+        }
+    }
+    result.push(...messages.slice(messageCount));
+
+    return result.sort((msgA, msgB) => msgA.line - msgB.line || msgA.column - msgB.column);
+}
+</code></pre>
+        </article>
+    </section>
+
+
+
+
+</div>
+
+<nav>
+    <h2><a href="index.html">Home</a></h2><h3>Modules</h3><ul><li><a href="module-lib_ast.html">lib/ast</a></li><li><a href="module-lib_flow.html">lib/flow</a></li><li><a href="module-lib_globals.html">lib/globals</a></li><li><a href="module-lib_linter.html">lib/linter</a></li><li><a href="module-lib_main.html">lib/main</a></li><li><a href="module-lib_parser.html">lib/parser</a></li><li><a href="module-lib_rules.html">lib/rules</a></li><li><a href="module-lib_scope.html">lib/scope</a></li><li><a href="module-lib_simpleLint.html">lib/simpleLint</a></li></ul><h3>Classes</h3><ul><li><a href="module-lib_parser.ParseError.html">ParseError</a></li><li><a href="module-lib_scope.Reference.html">Reference</a></li><li><a href="module-lib_scope.Scope.html">Scope</a></li><li><a href="module-lib_scope.Variable.html">Variable</a></li></ul>
+</nav>
+
+<br class="clear">
+
+<footer>
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a>
+</footer>
+
+<script> prettyPrint(); </script>
+<script src="scripts/linenumber.js"> </script>
+</body>
+</html>
