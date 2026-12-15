@@ -199,6 +199,7 @@ test('lint, scope errors', () => {
 
     // Allowed redeclarations
     assert.deepEqual(lintMessages('var Object = 1; try { Object(); } catch (e) { var e; }', {'rules': new Set()}), []);
+    assert.deepEqual(lintMessages('try {} catch { var e; }', {'rules': new Set()}), []);
     assert.deepEqual(lintMessages('export default class {}\nexport const f = () => 1;', {'rules': new Set()}), []);
 });
 

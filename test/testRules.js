@@ -16238,6 +16238,11 @@ const ruleTests = [
     ],
     [
         'no-setter-return',
+        'export const a = {set [function() { return 1; }](v) { b = v; }};\nlet b;',
+        []
+    ],
+    [
+        'no-setter-return',
         'export class A { static set x(v) { if (v) { return 1; } } }',
         [
             '1:45 Setter cannot return a value.'
