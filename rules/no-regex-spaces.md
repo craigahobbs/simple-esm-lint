@@ -1,6 +1,6 @@
 # no-regex-spaces
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow multiple spaces in regular expressions
 

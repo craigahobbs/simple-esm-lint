@@ -1,6 +1,6 @@
 # no-global-assign
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow assignments to read-only global variables
 

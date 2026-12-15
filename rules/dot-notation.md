@@ -1,6 +1,6 @@
 # dot-notation
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Enforce dot notation whenever possible
 

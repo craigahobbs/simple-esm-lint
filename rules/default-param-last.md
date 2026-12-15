@@ -1,6 +1,6 @@
 # default-param-last
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Enforce default parameters to be last
 

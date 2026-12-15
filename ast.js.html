@@ -27,13 +27,13 @@
     <section>
         <article>
             <pre class="prettyprint source linenums"><code>// Licensed under the MIT License
-// https://github.com/craigahobbs/simple-lint/blob/main/LICENSE
+// https://github.com/craigahobbs/simple-esm-lint/blob/main/LICENSE
 
 /** @module lib/ast */
 
 
-// The child keys of each ESTree node type, in source order
-const visitorKeys = {
+// The child keys of each ESTree node type, in source order (a map is faster than an object for lookup by type)
+const visitorKeys = new Map(Object.entries({
     'ArrayExpression': ['elements'],
     'ArrayPattern': ['elements'],
     'ArrowFunctionExpression': ['params', 'body'],
@@ -105,7 +105,18 @@ const visitorKeys = {
     'VariableDeclarator': ['id', 'init'],
     'WhileStatement': ['test', 'body'],
     'YieldExpression': ['argument']
-};
+}));
+
+
+/**
+ * Get the child keys of a node type, in source order
+ *
+ * @param {string} type - The node type
+ * @returns {string[]}
+ */
+export function getChildKeys(type) {
+    return visitorKeys.get(type);
+}
 
 
 /**
@@ -115,7 +126,7 @@ const visitorKeys = {
  * @param {function} callback - The callback function, called with the child node
  */
 export function forEachChild(node, callback) {
-    for (const key of visitorKeys[node.type]) {
+    for (const key of visitorKeys.get(node.type)) {
         const child = node[key];
         if (Array.isArray(child)) {
             for (const item of child) {
@@ -204,7 +215,7 @@ export function getStaticName(node) {
 </div>
 
 <nav>
-    <h2><a href="index.html">Home</a></h2><h3>Modules</h3><ul><li><a href="module-lib_ast.html">lib/ast</a></li><li><a href="module-lib_flow.html">lib/flow</a></li><li><a href="module-lib_globals.html">lib/globals</a></li><li><a href="module-lib_linter.html">lib/linter</a></li><li><a href="module-lib_main.html">lib/main</a></li><li><a href="module-lib_parser.html">lib/parser</a></li><li><a href="module-lib_rules.html">lib/rules</a></li><li><a href="module-lib_scope.html">lib/scope</a></li><li><a href="module-lib_simpleLint.html">lib/simpleLint</a></li></ul><h3>Classes</h3><ul><li><a href="module-lib_parser.ParseError.html">ParseError</a></li><li><a href="module-lib_scope.Reference.html">Reference</a></li><li><a href="module-lib_scope.Scope.html">Scope</a></li><li><a href="module-lib_scope.Variable.html">Variable</a></li></ul>
+    <h2><a href="index.html">Home</a></h2><h3>Modules</h3><ul><li><a href="module-lib_ast.html">lib/ast</a></li><li><a href="module-lib_flow.html">lib/flow</a></li><li><a href="module-lib_globals.html">lib/globals</a></li><li><a href="module-lib_linter.html">lib/linter</a></li><li><a href="module-lib_main.html">lib/main</a></li><li><a href="module-lib_parser.html">lib/parser</a></li><li><a href="module-lib_rules.html">lib/rules</a></li><li><a href="module-lib_scope.html">lib/scope</a></li><li><a href="module-lib_simpleEsmLint.html">lib/simpleEsmLint</a></li></ul><h3>Classes</h3><ul><li><a href="module-lib_parser.ParseError.html">ParseError</a></li><li><a href="module-lib_scope.Reference.html">Reference</a></li><li><a href="module-lib_scope.Scope.html">Scope</a></li><li><a href="module-lib_scope.Variable.html">Variable</a></li></ul>
 </nav>
 
 <br class="clear">

@@ -1,6 +1,6 @@
 # no-invalid-sort-comparator
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow sort comparators that return a boolean
 

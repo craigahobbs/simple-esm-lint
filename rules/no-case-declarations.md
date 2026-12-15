@@ -1,6 +1,6 @@
 # no-case-declarations
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow lexical declarations in case clauses
 

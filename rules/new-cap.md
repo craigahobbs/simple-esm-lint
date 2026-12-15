@@ -1,6 +1,6 @@
 # new-cap
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Require constructor names to begin with a capital letter
 

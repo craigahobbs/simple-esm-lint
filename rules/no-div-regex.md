@@ -1,6 +1,6 @@
 # no-div-regex
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow equal signs explicitly at the beginning of regular expressions
 

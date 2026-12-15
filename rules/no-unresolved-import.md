@@ -1,6 +1,6 @@
 # no-unresolved-import
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow importing modules or names that do not exist
 
@@ -21,7 +21,7 @@ is checked only for the module's existence, not for the names used through it. A
 file, a module with a parsing error, or a module that re-exports `*` from a package - only the
 module's existence is checked.
 
-The simple-lint command line resolves modules from the file system. When simple-lint is used through
+The simple-esm-lint command line resolves modules from the file system. When simple-esm-lint is used through
 its API, this rule runs only if the `resolveImport` option is given.
 
 

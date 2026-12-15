@@ -1,6 +1,6 @@
 # preserve-caught-error
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow losing originally caught error when re-throwing custom errors
 

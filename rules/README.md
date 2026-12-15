@@ -1,6 +1,6 @@
-# simple-lint Rules
+# simple-esm-lint Rules
 
-simple-lint has a fixed set of rules. The only rule setting is the maximum line length (the
+simple-esm-lint has a fixed set of rules. The only rule setting is the maximum line length (the
 `--max-len` command-line option). The rules in the first table find errors - code
 that is broken or almost certainly not what was intended. The rules in the second table keep code
 readable and consistent.
@@ -9,13 +9,13 @@ Every rule is enabled. To turn a rule off for all files, use the `--disable RULE
 option. To turn a rule off in part of a file, use a directive comment:
 
 ~~~javascript
-// simple-lint-disable-next-line no-eval
+// simple-esm-lint-disable-next-line no-eval
 eval(code);
 ~~~
 
-See the [simple-lint README](https://github.com/craigahobbs/simple-lint#readme) for more about
-directive comments. See [ESLint rules left out](#url=left-out-eslint-rules.md) for the ESLint rules
-that simple-lint doesn't implement, each with the reason.
+See the [simple-esm-lint README](https://github.com/craigahobbs/simple-esm-lint#readme) for more
+about directive comments. See [ESLint rules left out](#url=left-out-eslint-rules.md) for the ESLint
+rules that simple-esm-lint doesn't implement, each with the reason.
 
 
 ## Errors

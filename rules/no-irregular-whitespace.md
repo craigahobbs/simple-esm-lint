@@ -1,6 +1,6 @@
 # no-irregular-whitespace
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow irregular whitespace
 

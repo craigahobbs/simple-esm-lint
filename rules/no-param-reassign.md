@@ -1,6 +1,6 @@
 # no-param-reassign
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow reassigning function parameters
 

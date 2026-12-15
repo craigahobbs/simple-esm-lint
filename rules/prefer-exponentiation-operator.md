@@ -1,6 +1,6 @@
 # prefer-exponentiation-operator
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow the use of `Math.pow` in favor of the `**` operator
 

@@ -1,6 +1,6 @@
 # no-constant-condition
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow constant expressions in conditions
 

@@ -1,6 +1,6 @@
 # no-new-wrappers
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow 'new' operators with the String, Number, and Boolean objects
 

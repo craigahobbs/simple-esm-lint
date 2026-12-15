@@ -1,6 +1,6 @@
 # prefer-promise-reject-errors
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Require using Error objects as Promise rejection reasons
 

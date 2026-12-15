@@ -27,7 +27,7 @@
     <section>
         <article>
             <pre class="prettyprint source linenums"><code>// Licensed under the MIT License
-// https://github.com/craigahobbs/simple-lint/blob/main/LICENSE
+// https://github.com/craigahobbs/simple-esm-lint/blob/main/LICENSE
 
 /** @module lib/scope */
 
@@ -88,6 +88,14 @@ export class Variable {
 
 
 /**
+ * The identifier node property key of its reference
+ *
+ * @type {symbol}
+ */
+export const referenceKey = Symbol('reference');
+
+
+/**
  * An identifier reference
  *
  * @property {Object} identifier - The Identifier node
@@ -114,7 +122,7 @@ export class Reference {
  *
  * @param {Object} ast - The Program node (with parent pointers set)
  * @param {Map&lt;string, boolean>} globals - The map of global name to writable
- * @returns {Object} The scope manager object with "globalScope", "scopes", "variables" (the declared variables),
+ * @returns {Object} The scope manager object with "globalScope", "variables" (the declared variables), "references",
  *     "through" (unresolved references), "nodeScopes" (Map of node to Scope), and "errors" (array of {node, message} errors)
  */
 export function analyzeScopes(ast, globals) {
@@ -155,8 +163,8 @@ export function analyzeScopes(ast, globals) {
     }
 
     return {
-        globalScope, 'scopes': analyzer.scopes, 'variables': analyzer.variables, 'references': analyzer.references, through,
-        'nodeScopes': analyzer.nodeScopes, 'errors': analyzer.errors
+        globalScope, 'variables': analyzer.variables, 'references': analyzer.references, through, 'nodeScopes': analyzer.nodeScopes,
+        'errors': analyzer.errors
     };
 }
 
@@ -164,16 +172,15 @@ export function analyzeScopes(ast, globals) {
 class ScopeAnalyzer {
     constructor() {
         this.scope = null;
-        this.scopes = [];
         this.nodeScopes = new Map();
         this.variables = [];
         this.references = [];
         this.errors = [];
+        this.visitChild = (child) => this.visit(child);
     }
 
     pushScope(type, node) {
         this.scope = new Scope(type, node, this.scope);
-        this.scopes.push(this.scope);
         this.nodeScopes.set(node, this.scope);
         return this.scope;
     }
@@ -190,16 +197,14 @@ class ScopeAnalyzer {
         if (variable === undefined) {
             variable = new Variable(ident.name, scope);
             scope.variables.set(ident.name, variable);
-        } else if (variable.defs.length !== 0 &amp;&amp; (lexical || variable.defs.some(isLexicalDef))) {
+            this.variables.push(variable);
+        } else if (lexical || variable.defs.some(isLexicalDef)) {
             this.errors.push({'node': ident, 'message': `Identifier '${ident.name}' has already been declared`});
         }
 
         // A lexical declaration may not redeclare a "var" hoisted through its scope
         if (lexical &amp;&amp; scope.hoistedVars.has(ident.name)) {
             this.errors.push({'node': ident, 'message': `Identifier '${ident.name}' has already been declared`});
-        }
-        if (variable.defs.length === 0) {
-            this.variables.push(variable);
         }
         variable.defs.push(def);
         return variable;
@@ -209,7 +214,7 @@ class ScopeAnalyzer {
     declareVar(ident, node) {
         for (let {scope} = this; scope !== this.scope.variableScope; scope = scope.parent) {
             const variable = scope.variables.get(ident.name);
-            const isCatchPattern = scope.type === 'catch' &amp;&amp; scope.node.param.type !== 'Identifier';
+            const isCatchPattern = scope.type === 'catch' &amp;&amp; scope.node.param !== null &amp;&amp; scope.node.param.type !== 'Identifier';
             if (variable !== undefined &amp;&amp; (isCatchPattern || variable.defs.some(isLexicalDef))) {
                 this.errors.push({'node': ident, 'message': `Identifier '${ident.name}' has already been declared`});
             }
@@ -221,6 +226,10 @@ class ScopeAnalyzer {
     addReference(ident, isRead, isWrite, init = false) {
         const ref = new Reference(ident, this.scope, isRead, isWrite, init);
         this.references.push(ref);
+
+        // The identifier's reference (a property is faster to look up than a map - a symbol key keeps it out of JSON and
+        // key enumeration)
+        ident[referenceKey] = ref;
         return ref;
     }
 
@@ -263,7 +272,7 @@ class ScopeAnalyzer {
     }
 
     visitChildren(node) {
-        forEachChild(node, (child) => this.visit(child));
+        forEachChild(node, this.visitChild);
     }
 
     visitStatements(statements) {
@@ -495,7 +504,7 @@ class ScopeAnalyzer {
 </div>
 
 <nav>
-    <h2><a href="index.html">Home</a></h2><h3>Modules</h3><ul><li><a href="module-lib_ast.html">lib/ast</a></li><li><a href="module-lib_flow.html">lib/flow</a></li><li><a href="module-lib_globals.html">lib/globals</a></li><li><a href="module-lib_linter.html">lib/linter</a></li><li><a href="module-lib_main.html">lib/main</a></li><li><a href="module-lib_parser.html">lib/parser</a></li><li><a href="module-lib_rules.html">lib/rules</a></li><li><a href="module-lib_scope.html">lib/scope</a></li><li><a href="module-lib_simpleLint.html">lib/simpleLint</a></li></ul><h3>Classes</h3><ul><li><a href="module-lib_parser.ParseError.html">ParseError</a></li><li><a href="module-lib_scope.Reference.html">Reference</a></li><li><a href="module-lib_scope.Scope.html">Scope</a></li><li><a href="module-lib_scope.Variable.html">Variable</a></li></ul>
+    <h2><a href="index.html">Home</a></h2><h3>Modules</h3><ul><li><a href="module-lib_ast.html">lib/ast</a></li><li><a href="module-lib_flow.html">lib/flow</a></li><li><a href="module-lib_globals.html">lib/globals</a></li><li><a href="module-lib_linter.html">lib/linter</a></li><li><a href="module-lib_main.html">lib/main</a></li><li><a href="module-lib_parser.html">lib/parser</a></li><li><a href="module-lib_rules.html">lib/rules</a></li><li><a href="module-lib_scope.html">lib/scope</a></li><li><a href="module-lib_simpleEsmLint.html">lib/simpleEsmLint</a></li></ul><h3>Classes</h3><ul><li><a href="module-lib_parser.ParseError.html">ParseError</a></li><li><a href="module-lib_scope.Reference.html">Reference</a></li><li><a href="module-lib_scope.Scope.html">Scope</a></li><li><a href="module-lib_scope.Variable.html">Variable</a></li></ul>
 </nav>
 
 <br class="clear">

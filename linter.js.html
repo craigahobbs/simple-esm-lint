@@ -27,14 +27,14 @@
     <section>
         <article>
             <pre class="prettyprint source linenums"><code>// Licensed under the MIT License
-// https://github.com/craigahobbs/simple-lint/blob/main/LICENSE
+// https://github.com/craigahobbs/simple-esm-lint/blob/main/LICENSE
 
 /** @module lib/linter */
 
 import {ParseError, getLineStarts, getLocation, parse} from './parser.js';
+import {analyzeScopes, referenceKey} from './scope.js';
 import {forEachChild, setParents} from './ast.js';
 import {readonlyGlobals, writableGlobals} from './globals.js';
-import {analyzeScopes} from './scope.js';
 import {rules} from './rules.js';
 
 
@@ -46,7 +46,7 @@ const defaultGlobals = new Map([
 
 
 /**
- * The set of simple-lint rule names
+ * The set of simple-esm-lint rule names
  *
  * @type {Set&lt;string>}
  */
@@ -81,6 +81,10 @@ export function lint(sourceText, options = {}) {
         }];
     }
 }
+
+
+// The parsed rule handler keys - map of handler key (e.g. "Program:exit") to {isExit, type}
+const handlerKeys = new Map();
 
 
 // Lint JavaScript source (may overflow the call stack)
@@ -138,15 +142,10 @@ function lintSource(sourceText, options) {
         report(null, error.node, `Parsing error: ${error.message}`);
         return messages;
     }
-    const references = new Map();
-    for (const ref of scopeManager.references) {
-        references.set(ref.identifier, ref);
-    }
 
     // Create the rules' handlers
     const context = {
         source,
-        ast,
         lineStarts,
         scopeManager,
         'comments': ast.comments,
@@ -161,7 +160,7 @@ function lintSource(sourceText, options) {
             return scopeManager.nodeScopes.get(current);
         },
         getReference(identifier) {
-            return references.get(identifier) ?? null;
+            return identifier[referenceKey] ?? null;
         },
         getText(node) {
             return source.slice(node.start, node.end);
@@ -179,14 +178,21 @@ function lintSource(sourceText, options) {
             continue;
         }
         const ruleContext = {...context, 'report': (node, message) => report(rule.name, node, message)};
-        for (const [key, handler] of Object.entries(rule.create(ruleContext))) {
-            const isExit = key.endsWith(':exit');
-            const handlers = isExit ? exitHandlers : enterHandlers;
-            const type = isExit ? key.slice(0, -5) : key;
-            if (!handlers.has(type)) {
-                handlers.set(type, []);
+        const ruleHandlers = rule.create(ruleContext);
+        for (const key in ruleHandlers) {
+            let handlerKey = handlerKeys.get(key);
+            if (handlerKey === undefined) {
+                const isExit = key.endsWith(':exit');
+                handlerKey = {isExit, 'type': isExit ? key.slice(0, -5) : key};
+                handlerKeys.set(key, handlerKey);
             }
-            handlers.get(type).push(handler);
+            const handlers = handlerKey.isExit ? exitHandlers : enterHandlers;
+            const typeHandlers = handlers.get(handlerKey.type);
+            if (typeHandlers === undefined) {
+                handlers.set(handlerKey.type, [ruleHandlers[key]]);
+            } else {
+                typeHandlers.push(ruleHandlers[key]);
+            }
         }
     }
 
@@ -256,8 +262,8 @@ function getCommentGlobals(comments, report) {
 }
 
 
-// Directive comment regular expression
-const rDirective = /^\s*(eslint|simple-lint)-(disable|enable|disable-line|disable-next-line)(?:\s+([^]*?))?\s*(?:--[^]*)?$/;
+// Directive comment regular expression ("simple-lint-" is the prefix of simple-esm-lint's former name)
+const rDirective = /^\s*(eslint|simple-esm-lint|simple-lint)-(disable|enable|disable-line|disable-next-line)(?:\s+([^]*?))?\s*(?:--[^]*)?$/;
 
 
 // Apply the disable directive comments to the messages - returns the filtered, sorted messages
@@ -302,9 +308,14 @@ function applyDirectives(messages, comments, lineStarts, report, enabledRules) {
         return true;
     });
 
-    // Report unused disable directives
+    // Report unknown rules and unused disable directives
     const messageCount = messages.length;
     for (const directive of directives) {
+        for (const ruleId of directive.rules ?? []) {
+            if (!ruleNames.has(ruleId)) {
+                report(null, directive.comment, `Unknown rule '${ruleId}' in ${directive.prefix}-${directive.type} directive`);
+            }
+        }
         if (directive.type === 'enable') {
             continue;
         }
@@ -335,7 +346,7 @@ function applyDirectives(messages, comments, lineStarts, report, enabledRules) {
 </div>
 
 <nav>
-    <h2><a href="index.html">Home</a></h2><h3>Modules</h3><ul><li><a href="module-lib_ast.html">lib/ast</a></li><li><a href="module-lib_flow.html">lib/flow</a></li><li><a href="module-lib_globals.html">lib/globals</a></li><li><a href="module-lib_linter.html">lib/linter</a></li><li><a href="module-lib_main.html">lib/main</a></li><li><a href="module-lib_parser.html">lib/parser</a></li><li><a href="module-lib_rules.html">lib/rules</a></li><li><a href="module-lib_scope.html">lib/scope</a></li><li><a href="module-lib_simpleLint.html">lib/simpleLint</a></li></ul><h3>Classes</h3><ul><li><a href="module-lib_parser.ParseError.html">ParseError</a></li><li><a href="module-lib_scope.Reference.html">Reference</a></li><li><a href="module-lib_scope.Scope.html">Scope</a></li><li><a href="module-lib_scope.Variable.html">Variable</a></li></ul>
+    <h2><a href="index.html">Home</a></h2><h3>Modules</h3><ul><li><a href="module-lib_ast.html">lib/ast</a></li><li><a href="module-lib_flow.html">lib/flow</a></li><li><a href="module-lib_globals.html">lib/globals</a></li><li><a href="module-lib_linter.html">lib/linter</a></li><li><a href="module-lib_main.html">lib/main</a></li><li><a href="module-lib_parser.html">lib/parser</a></li><li><a href="module-lib_rules.html">lib/rules</a></li><li><a href="module-lib_scope.html">lib/scope</a></li><li><a href="module-lib_simpleEsmLint.html">lib/simpleEsmLint</a></li></ul><h3>Classes</h3><ul><li><a href="module-lib_parser.ParseError.html">ParseError</a></li><li><a href="module-lib_scope.Reference.html">Reference</a></li><li><a href="module-lib_scope.Scope.html">Scope</a></li><li><a href="module-lib_scope.Variable.html">Variable</a></li></ul>
 </nav>
 
 <br class="clear">

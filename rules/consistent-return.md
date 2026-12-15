@@ -1,6 +1,6 @@
 # consistent-return
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Require return statements to either always or never specify values
 

@@ -1,6 +1,6 @@
 # no-return-assign
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow assignment operators in return statements (unless parenthesized)
 

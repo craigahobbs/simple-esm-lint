@@ -1,6 +1,6 @@
 # for-direction
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Enforce a 'for' loop update clause that moves the counter in the right direction
 

@@ -1,6 +1,6 @@
 # no-useless-backreference
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow useless backreferences in regular expressions
 

@@ -1,6 +1,6 @@
 # no-setter-return
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow returning values from setters
 

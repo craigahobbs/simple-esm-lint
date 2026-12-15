@@ -1,6 +1,6 @@
 # prefer-object-spread
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow using `Object.assign` with an object literal as the first argument and prefer the use of object spread instead
 

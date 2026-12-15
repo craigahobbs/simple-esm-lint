@@ -1,6 +1,6 @@
 # no-template-curly-in-string
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow template literal placeholder syntax in regular strings
 

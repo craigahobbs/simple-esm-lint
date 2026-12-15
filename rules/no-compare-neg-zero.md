@@ -1,6 +1,6 @@
 # no-compare-neg-zero
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow comparing against -0
 

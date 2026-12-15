@@ -27,7 +27,7 @@
     <section>
         <article>
             <pre class="prettyprint source linenums"><code>// Licensed under the MIT License
-// https://github.com/craigahobbs/simple-lint/blob/main/LICENSE
+// https://github.com/craigahobbs/simple-esm-lint/blob/main/LICENSE
 
 /** @module lib/rules */
 
@@ -35,7 +35,7 @@ import {
     canComplete, canCompleteList, canReachEnd, getJumpTarget, getReturnStatements, hasContinue, hasLabeledJump, isAlwaysTrue, isJumpTarget,
     isReachable
 } from './flow.js';
-import {forEachChild, getStaticName, isFunction, skipChain} from './ast.js';
+import {forEachChild, getChildKeys, getStaticName, isFunction, skipChain} from './ast.js';
 import {ecmascriptGlobals} from './globals.js';
 import {getPatternIdentifiers} from './parser.js';
 
@@ -56,14 +56,27 @@ function isGlobalRef(context, node, name = null) {
 
 // Is a node a reference to a global object member (e.g. "Promise.reject", "window.eval")?
 function isGlobalMember(context, node, objectNames, propertyName) {
-    return node.type === 'MemberExpression' &amp;&amp; getStaticName(node) === propertyName &amp;&amp;
-        objectNames.some((objectName) => isGlobalRef(context, node.object, objectName));
+    if (node.type !== 'MemberExpression' || getStaticName(node) !== propertyName) {
+        return false;
+    }
+    for (const objectName of objectNames) {
+        if (isGlobalRef(context, node.object, objectName)) {
+            return true;
+        }
+    }
+    return false;
 }
 
 
 // Is a node a call or reference to a global function (bare or via window/globalThis/self)?
+const globalObjects = ['window', 'globalThis', 'self'];
 function isGlobalFunction(context, node, names) {
-    return names.some((name) => isGlobalRef(context, node, name) || isGlobalMember(context, node, ['window', 'globalThis', 'self'], name));
+    for (const name of names) {
+        if (isGlobalRef(context, node, name) || isGlobalMember(context, node, globalObjects, name)) {
+            return true;
+        }
+    }
+    return false;
 }
 
 
@@ -93,10 +106,11 @@ function functionName(fn) {
     const tokens = [];
     const isMember = parent.type === 'MethodDefinition' || parent.type === 'PropertyDefinition' ||
         (parent.type === 'Property' &amp;&amp; parent.value === fn);
+    const isPrivate = isMember &amp;&amp; parent.key.type === 'PrivateIdentifier';
     if (isMember &amp;&amp; parent.static) {
         tokens.push('static');
     }
-    if (isMember &amp;&amp; parent.key.type === 'PrivateIdentifier') {
+    if (isPrivate) {
         tokens.push('private');
     }
     if (fn.async) {
@@ -111,7 +125,7 @@ function functionName(fn) {
         tokens.push(fn.type === 'ArrowFunctionExpression' ? 'arrow function' : 'function');
     }
     const name = isMember ? getStaticName(parent) : null;
-    if (isMember &amp;&amp; parent.key.type === 'PrivateIdentifier') {
+    if (isPrivate) {
         tokens.push(name);
     } else if (name !== null) {
         tokens.push(`'${name}'`);
@@ -194,7 +208,7 @@ function isComparison(node) {
 
 // Is a node a "null" literal, the "undefined" global, or a "void" expression?
 function isNullOrUndefined(context, node) {
-    return (node.type === 'Literal' &amp;&amp; node.value === null &amp;&amp; node.regex === undefined) || isGlobalRef(context, node, 'undefined') ||
+    return (node.type === 'Literal' &amp;&amp; node.value === null) || isGlobalRef(context, node, 'undefined') ||
         (node.type === 'UnaryExpression' &amp;&amp; node.operator === 'void');
 }
 
@@ -272,7 +286,11 @@ const statementListTypes = ['Program', 'BlockStatement', 'StaticBlock', 'SwitchC
 
 // Create a handlers object with the same handler for several node types
 function handleTypes(types, handler) {
-    return Object.fromEntries(types.map((type) => [type, handler]));
+    const handlers = {};
+    for (const type of types) {
+        handlers[type] = handler;
+    }
+    return handlers;
 }
 
 
@@ -317,8 +335,7 @@ function isConstant(context, node, inBooleanPosition) {
     case 'SpreadElement':
         return isConstant(context, node.argument, inBooleanPosition);
     case 'CallExpression':
-        return isGlobalRef(context, node.callee, 'Boolean') &amp;&amp;
-            (node.arguments.length === 0 || isConstant(context, node.arguments[0], true));
+        return isStaticBoolean(context, node);
     case 'Identifier':
         return isGlobalRef(context, node, 'undefined');
     default:
@@ -789,8 +806,8 @@ const staticBinaryOperators = new Map([
     ['/', (left, right) => left / right],
     ['%', (left, right) => left % right],
     ['**', (left, right) => left ** right],
-    ['==', (left, right) => left == right], // simple-lint-disable-line eqeqeq
-    ['!=', (left, right) => left != right], // simple-lint-disable-line eqeqeq
+    ['==', (left, right) => left == right], // simple-esm-lint-disable-line eqeqeq
+    ['!=', (left, right) => left != right], // simple-esm-lint-disable-line eqeqeq
     ['===', (left, right) => left === right],
     ['!==', (left, right) => left !== right],
     ['&lt;', (left, right) => left &lt; right],
@@ -1133,7 +1150,7 @@ function parseRegExp(pattern, flags) {
     const isSets = flags.includes('v');
     const isUnicode = isSets || flags.includes('u');
     try {
-        new RegExp(pattern, `${flags.includes('u') ? 'u' : ''}${isSets ? 'v' : ''}`); // simple-lint-disable-line no-new
+        new RegExp(pattern, `${flags.includes('u') ? 'u' : ''}${isSets ? 'v' : ''}`); // simple-esm-lint-disable-line no-new
     } catch {
         return null;
     }
@@ -1285,7 +1302,7 @@ function parseRegExp(pattern, flags) {
 //
 
 /**
- * The simple-lint rules - objects with "name", "description", and "create" (function returning a handlers object)
+ * The simple-esm-lint rules - objects with "name", "description", and "create" (function returning a handlers object)
  *
  * @type {Object[]}
  */
@@ -1299,7 +1316,8 @@ function rule(name, description, create) {
 // - returns an array of {get, set} element index arrays
 function groupAccessors(context, nodes, isStatic) {
     const accessors = new Map();
-    for (const [index, node] of nodes.entries()) {
+    for (let index = 0; index &lt; nodes.length; index++) {
+        const node = nodes[index];
         if ((node.kind === 'get' || node.kind === 'set') &amp;&amp; Boolean(node.static) === isStatic) {
             // The key is the static name, or the key's tokens (its syntax and its text without comments and whitespace)
             const name = node.key.type === 'PrivateIdentifier' ? null : getStaticName(node);
@@ -1345,7 +1363,7 @@ rule('accessor-pairs', 'Enforce getter and setter pairs in objects and classes',
             return true;
         }
         const {parent} = node;
-        return parent.type === 'Property' &amp;&amp; parent.value === node &amp;&amp; parent.parent.type === 'ObjectExpression' &amp;&amp;
+        return parent.type === 'Property' &amp;&amp; parent.value === node &amp;&amp;
             (isArgument(parent.parent, 'Object', 'create', 1) || isArgument(parent.parent, 'Object', 'defineProperties', 1));
     };
 
@@ -1384,10 +1402,10 @@ rule('array-callback-return', 'Require return values in array method callbacks',
             case 'ReturnStatement': {
                 // The return value of an IIFE
                 let func = parent.parent;
-                while (func !== null &amp;&amp; !isFunction(func)) {
+                while (!isFunction(func)) {
                     func = func.parent;
                 }
-                if (func === null || func.parent.type !== 'CallExpression' || func.parent.callee !== func) {
+                if (func.parent.type !== 'CallExpression' || func.parent.callee !== func) {
                     return null;
                 }
                 node = func.parent;
@@ -1851,15 +1869,18 @@ rule('for-direction', "Enforce a 'for' loop update clause that moves the counter
 });
 
 
+// The ES5 reserved words
+const reservedWords = new Set([
+    'break', 'case', 'catch', 'class', 'const', 'continue', 'debugger', 'default', 'delete', 'do', 'else', 'enum', 'export',
+    'extends', 'false', 'finally', 'for', 'function', 'if', 'import', 'in', 'instanceof', 'new', 'null', 'return', 'super',
+    'switch', 'this', 'throw', 'true', 'try', 'typeof', 'var', 'void', 'while', 'with', 'yield'
+]);
+
+
 rule('func-name-matching', 'Require function names to match the name of the variable or property to which they are assigned', (context) => {
     // Is a name a valid identifier (not a reserved word)? ES5 identifiers are BMP letters (and may be "yield").
     const rIdentifierES5 = /^(?![^]*[\u{10000}-\u{10ffff}])[\p{L}\p{Nl}$_][\p{L}\p{Nl}\p{Mn}\p{Mc}\p{Nd}\p{Pc}$\u200c\u200d]*$/u;
     const rIdentifierES6 = /^[\p{ID_Start}$_][\p{ID_Continue}$\u200c\u200d]*$/u;
-    const reservedWords = new Set([
-        'break', 'case', 'catch', 'class', 'const', 'continue', 'debugger', 'default', 'delete', 'do', 'else', 'enum', 'export',
-        'extends', 'false', 'finally', 'for', 'function', 'if', 'import', 'in', 'instanceof', 'new', 'null', 'return', 'super',
-        'switch', 'this', 'throw', 'true', 'try', 'typeof', 'var', 'void', 'while', 'with', 'yield'
-    ]);
     const isIdentifier = (name, isES5 = false) => (isES5 ? rIdentifierES5 : rIdentifierES6).test(name) &amp;&amp;
         (!reservedWords.has(name) || (isES5 &amp;&amp; name === 'yield'));
     const isNamedFunction = (node) => node.type === 'FunctionExpression' &amp;&amp; node.id !== null;
@@ -1879,11 +1900,10 @@ rule('func-name-matching', 'Require function names to match the name of the vari
 
             // Module exports assignments are ignored (e.g. "module.exports = function name() {}")
             const isProp = left.type === 'MemberExpression';
-            if (isProp &amp;&amp; left.object.type === 'Identifier' &amp;&amp; left.object.name === 'module' &amp;&amp;
-                ((left.property.type === 'Identifier' &amp;&amp; left.property.name === 'exports') || left.property.value === 'exports')) {
+            const name = isProp ? getStaticName(left) : left.name;
+            if (isProp &amp;&amp; left.object.type === 'Identifier' &amp;&amp; left.object.name === 'module' &amp;&amp; name === 'exports') {
                 return;
             }
-            const name = isProp ? (left.property.type === 'PrivateIdentifier' ? null : getStaticName(left)) : left.name;
             if (name !== null &amp;&amp; isIdentifier(name, true) &amp;&amp; name !== right.id.name) {
                 const kind = isProp ? 'property' : 'variable';
                 context.report(node, `Function name \`${right.id.name}\` should match ${kind} name \`${name}\`.`);
@@ -1918,14 +1938,15 @@ rule('func-style', 'Require function declarations instead of function expression
 
 
 rule('getter-return', 'Enforce return statements in getters', (context) => {
-    const checkGetter = (fn, name) => {
+    const checkGetter = (fn) => {
         if (isFunction(fn)) {
+            const name = functionName(fn);
             checkReturnValues(context, fn, `Expected to return a value in ${name}.`, `Expected ${name} to always return a value.`);
         }
     };
     const checkAccessor = (node) => {
         if (node.kind === 'get') {
-            checkGetter(node.value, functionName(node.value));
+            checkGetter(node.value);
         }
     };
     const checkDescriptor = (descriptor) => {
@@ -1934,7 +1955,7 @@ rule('getter-return', 'Enforce return statements in getters', (context) => {
         }
         for (const prop of descriptor.properties) {
             if (prop.type === 'Property' &amp;&amp; getStaticName(prop) === 'get' &amp;&amp; prop.kind === 'init') {
-                checkGetter(prop.value, functionName(prop.value));
+                checkGetter(prop.value);
             }
         }
     };
@@ -1986,9 +2007,13 @@ rule('grouped-accessor-pairs', 'Require grouped accessor pairs in object literal
 });
 
 
-// Count the graphemes of a string (user-perceived characters)
-function getGraphemeCount(text) {
-    return /^[\w$]*$/.test(text) ? text.length : [...new Intl.Segmenter('en-US').segment(text)].length;
+// Is a name shorter than two graphemes (user-perceived characters)?
+function isShortName(name) {
+    // Fast path - two leading ASCII characters are two graphemes
+    if (name.length >= 2 &amp;&amp; name.charCodeAt(0) &lt; 0x80 &amp;&amp; name.charCodeAt(1) &lt; 0x80) {
+        return false;
+    }
+    return (/^[\w$]*$/.test(name) ? name.length : [...new Intl.Segmenter('en-US').segment(name)].length) &lt; 2;
 }
 
 
@@ -2034,7 +2059,7 @@ rule('id-length', 'Enforce minimum and maximum identifier lengths', (context) =>
     // Report an identifier once (shorthand properties have separate key and value nodes at the same position)
     const reported = new Set();
     const check = (node) => {
-        if (getGraphemeCount(node.name) &lt; 2 &amp;&amp; !reported.has(node.start) &amp;&amp; isReportable(node)) {
+        if (isShortName(node.name) &amp;&amp; !reported.has(node.start) &amp;&amp; isReportable(node)) {
             reported.add(node.start);
             const name = node.type === 'PrivateIdentifier' ? `#${node.name}` : node.name;
             context.report(node, `Identifier name '${name}' is too short (&lt; 2).`);
@@ -2086,16 +2111,19 @@ rule('max-len', 'Enforce a maximum line length (140 by default)', (context) => (
                 return;
             }
             const line = source.slice(lineStart, lineEnd).replace(/(?:\r\n|[\r\n\u2028\u2029])$/, '');
-            if (line.length &lt;= maxLen &amp;&amp; !line.includes('\t')) {
+
+            // A tab adds at most three columns
+            let tabCount = 0;
+            for (let ixTab = line.indexOf('\t'); ixTab !== -1; ixTab = line.indexOf('\t', ixTab + 1)) {
+                tabCount++;
+            }
+            if (line.length + 3 * tabCount &lt;= maxLen) {
                 return;
             }
             // The length in code points, with tabs expanded
-            let length = line.length - (line.match(/[\ud800-\udbff][\udc00-\udfff]/g)?.length ?? 0);
-            if (line.includes('\t')) {
-                length = 0;
-                for (const ch of line) {
-                    length += ch === '\t' ? 4 - (length % 4) : 1;
-                }
+            let length = 0;
+            for (const ch of line) {
+                length += ch === '\t' ? 4 - (length % 4) : 1;
             }
             if (length > maxLen) {
                 const message = `This line has a length of ${length}. Maximum allowed is ${maxLen}.`;
@@ -2106,10 +2134,13 @@ rule('max-len', 'Enforce a maximum line length (140 by default)', (context) => (
 }));
 
 
+// The capitalized built-in functions that may be called without 'new'
+const capsAllowed = new Set([
+    'Array', 'Boolean', 'Date', 'Error', 'Function', 'Number', 'Object', 'RegExp', 'String', 'Symbol', 'BigInt'
+]);
+
+
 rule('new-cap', 'Require constructor names to begin with a capital letter', (context) => {
-    const capsAllowed = new Set([
-        'Array', 'Boolean', 'Date', 'Error', 'Function', 'Number', 'Object', 'RegExp', 'String', 'Symbol', 'BigInt'
-    ]);
     const isBuiltin = (node, name) => (
         node.type === 'Identifier' &amp;&amp; node.name === name &amp;&amp; context.getReference(node).resolved?.builtin === true
     );
@@ -2159,7 +2190,7 @@ rule('new-cap', 'Require constructor names to begin with a capital letter', (con
             const [name, loc] = callee;
             const calleeExpr = skipChain(node.callee);
             if ((name === 'UTC' &amp;&amp; calleeExpr.type === 'MemberExpression' &amp;&amp; isGlobalBuiltin(calleeExpr.object, 'Date')) ||
-                (capsAllowed.has(name) &amp;&amp; isGlobalBuiltin(node.callee, name))) {
+                (capsAllowed.has(name) &amp;&amp; isGlobalBuiltin(calleeExpr, name))) {
                 return;
             }
             context.report(loc, 'A function with a name starting with an uppercase letter should only be used as a constructor.');
@@ -2225,7 +2256,7 @@ rule('no-class-assign', 'Disallow reassigning class members', (context) => ({
 rule('no-class-call', "Disallow calling a class without 'new'", (context) => ({
     'CallExpression': (node) => {
         const callee = skipChain(node.callee);
-        const variable = callee.type === 'Identifier' ? context.getReference(callee)?.resolved : null;
+        const variable = callee.type === 'Identifier' ? context.getReference(callee).resolved : null;
         if (variable?.defs[0]?.type === 'ClassName') {
             context.report(node, `Class constructor '${callee.name}' cannot be invoked without 'new'.`);
         }
@@ -2246,6 +2277,10 @@ rule('no-compare-neg-zero', 'Disallow comparing against -0', (context) => {
 });
 
 
+// The node types whose "test" is a boolean context
+const testTypes = new Set(['IfStatement', 'DoWhileStatement', 'WhileStatement', 'ConditionalExpression', 'ForStatement']);
+
+
 rule('no-cond-assign', 'Disallow assignment operators in conditional expressions (unless parenthesized)', (context) => {
     const check = (node) => {
         const {test} = node;
@@ -2254,7 +2289,7 @@ rule('no-cond-assign', 'Disallow assignment operators in conditional expressions
             context.report(test, 'Expected a conditional expression and instead saw an assignment.');
         }
     };
-    return handleTypes(['IfStatement', 'WhileStatement', 'DoWhileStatement', 'ForStatement', 'ConditionalExpression'], check);
+    return handleTypes(testTypes, check);
 });
 
 
@@ -2407,7 +2442,10 @@ rule('no-control-regex', 'Disallow control characters in regular expressions', (
         'Literal': (node) => {
             const regex = getRegExp(node);
             const parsed = regex === null ? null : parseRegExp(regex.pattern, regex.flags);
-            const controls = (parsed?.characters ?? []).filter(({start, value}) => value &lt;= 0x1f &amp;&amp;
+            if (parsed === null) {
+                return;
+            }
+            const controls = parsed.characters.filter(({start, value}) => value &lt;= 0x1f &amp;&amp;
                 (regex.pattern[start] !== '\\' || 'xu'.includes(regex.pattern[start + 1])));
             if (controls.length !== 0) {
                 const names = controls.map(({value}) => `\\x${value.toString(16).padStart(2, '0')}`);
@@ -2660,7 +2698,7 @@ rule('no-eval', "Disallow the use of 'eval()'", (context) => ({
         }
     },
     'MemberExpression': (node) => {
-        if (isGlobalFunction(context, node, ['eval'])) {
+        if (isGlobalMember(context, node, globalObjects, 'eval')) {
             context.report(node.property, '`eval` can be harmful.');
         }
     }
@@ -2678,38 +2716,39 @@ rule('no-ex-assign', 'Disallow reassigning exceptions in catch clauses', (contex
 }));
 
 
-rule('no-extend-native', 'Disallow extending native types', (context) => {
-    const builtins = new Set([
-        'AggregateError', 'Array', 'ArrayBuffer', 'AsyncDisposableStack', 'Atomics', 'BigInt', 'BigInt64Array', 'BigUint64Array',
-        'Boolean', 'DataView', 'Date', 'DisposableStack', 'Error', 'EvalError', 'FinalizationRegistry', 'Float16Array',
-        'Float32Array', 'Float64Array', 'Function', 'Infinity', 'Int16Array', 'Int32Array', 'Int8Array', 'Intl', 'Iterator', 'JSON',
-        'Map', 'Math', 'NaN', 'Number', 'Object', 'Promise', 'Proxy', 'RangeError', 'ReferenceError', 'Reflect', 'RegExp', 'Set',
-        'SharedArrayBuffer', 'String', 'SuppressedError', 'Symbol', 'SyntaxError', 'Temporal', 'TypeError', 'URIError',
-        'Uint16Array', 'Uint32Array', 'Uint8Array', 'Uint8ClampedArray', 'WeakMap', 'WeakRef', 'WeakSet'
-    ]);
-    return {
-        'MemberExpression': (node) => {
-            const {object} = node;
-            if (object.type !== 'Identifier' || !builtins.has(object.name) || getStaticName(node) !== 'prototype' ||
-                context.getReference(object).resolved?.builtin !== true) {
-                return;
-            }
-            const prototype = node.parent.type === 'ChainExpression' ? node.parent : node;
-            const {parent} = prototype;
-            const message = `${object.name} prototype is read only, properties should not be added.`;
-            if (parent.type === 'MemberExpression' &amp;&amp; parent.object === prototype &amp;&amp; parent.parent.type === 'AssignmentExpression' &amp;&amp;
-                parent.parent.left === parent) {
-                context.report(parent.parent, message);
-            } else if (parent.type === 'CallExpression' &amp;&amp; parent.arguments[0] === prototype) {
-                const callee = skipChain(parent.callee);
-                if (callee.type === 'MemberExpression' &amp;&amp; callee.object.type === 'Identifier' &amp;&amp; callee.object.name === 'Object' &amp;&amp;
-                    /^definePropert(?:y|ies)$/.test(getStaticName(callee))) {
-                    context.report(parent, message);
-                }
+// The native built-in objects
+const nativeBuiltins = new Set([
+    'AggregateError', 'Array', 'ArrayBuffer', 'AsyncDisposableStack', 'Atomics', 'BigInt', 'BigInt64Array', 'BigUint64Array',
+    'Boolean', 'DataView', 'Date', 'DisposableStack', 'Error', 'EvalError', 'FinalizationRegistry', 'Float16Array',
+    'Float32Array', 'Float64Array', 'Function', 'Infinity', 'Int16Array', 'Int32Array', 'Int8Array', 'Intl', 'Iterator', 'JSON',
+    'Map', 'Math', 'NaN', 'Number', 'Object', 'Promise', 'Proxy', 'RangeError', 'ReferenceError', 'Reflect', 'RegExp', 'Set',
+    'SharedArrayBuffer', 'String', 'SuppressedError', 'Symbol', 'SyntaxError', 'Temporal', 'TypeError', 'URIError',
+    'Uint16Array', 'Uint32Array', 'Uint8Array', 'Uint8ClampedArray', 'WeakMap', 'WeakRef', 'WeakSet'
+]);
+
+
+rule('no-extend-native', 'Disallow extending native types', (context) => ({
+    'MemberExpression': (node) => {
+        const {object} = node;
+        if (object.type !== 'Identifier' || !nativeBuiltins.has(object.name) || getStaticName(node) !== 'prototype' ||
+            context.getReference(object).resolved?.builtin !== true) {
+            return;
+        }
+        const prototype = node.parent.type === 'ChainExpression' ? node.parent : node;
+        const {parent} = prototype;
+        const message = `${object.name} prototype is read only, properties should not be added.`;
+        if (parent.type === 'MemberExpression' &amp;&amp; parent.object === prototype &amp;&amp; parent.parent.type === 'AssignmentExpression' &amp;&amp;
+            parent.parent.left === parent) {
+            context.report(parent.parent, message);
+        } else if (parent.type === 'CallExpression' &amp;&amp; parent.arguments[0] === prototype) {
+            const callee = skipChain(parent.callee);
+            if (callee.type === 'MemberExpression' &amp;&amp; callee.object.type === 'Identifier' &amp;&amp; callee.object.name === 'Object' &amp;&amp;
+                /^definePropert(?:y|ies)$/.test(getStaticName(callee))) {
+                context.report(parent, message);
             }
         }
-    };
-});
+    }
+}));
 
 
 rule('no-extra-bind', 'Disallow unnecessary calls to `.bind()`', (context) => {
@@ -2768,7 +2807,6 @@ rule('no-extra-bind', 'Disallow unnecessary calls to `.bind()`', (context) => {
 
 
 rule('no-extra-boolean-cast', 'Disallow unnecessary boolean casts', (context) => {
-    const testTypes = new Set(['IfStatement', 'DoWhileStatement', 'WhileStatement', 'ConditionalExpression', 'ForStatement']);
     const isBooleanCall = (node) => (node.type === 'CallExpression' || node.type === 'NewExpression') &amp;&amp;
         isGlobalRef(context, node.callee, 'Boolean');
 
@@ -2876,7 +2914,7 @@ rule('no-floating-promise', "Disallow ignoring the promise of a known async func
                 checkCondition(node.argument);
             }
         },
-        ...handleTypes(['IfStatement', 'WhileStatement', 'DoWhileStatement', 'ForStatement', 'ConditionalExpression'], (node) => {
+        ...handleTypes(testTypes, (node) => {
             checkCondition(node.test);
         })
     };
@@ -2922,6 +2960,12 @@ rule('no-implied-eval', "Disallow the use of eval()-like methods ('setTimeout' w
 });
 
 
+// The node types that can write an import binding or a namespace member
+const writeNodeTypes = new Set([
+    'AssignmentExpression', 'UpdateExpression', 'UnaryExpression', 'CallExpression', 'ForInStatement', 'ForOfStatement'
+]);
+
+
 rule('no-import-assign', 'Disallow assigning to imported bindings', (context) => {
     const isAssignmentTarget = (node) => {
         const {parent} = node;
@@ -2947,9 +2991,6 @@ rule('no-import-assign', 'Disallow assigning to imported bindings', (context) =>
         const callee = skipChain(parent.callee);
         return mutationFunctions.some(([objectName, names]) => names.some((name) => isGlobalMember(context, callee, [objectName], name)));
     };
-    const writeNodeTypes = new Set([
-        'AssignmentExpression', 'UpdateExpression', 'UnaryExpression', 'CallExpression', 'ForInStatement', 'ForOfStatement'
-    ]);
     const getWriteNode = (node) => {
         let current = node.parent;
         while (!writeNodeTypes.has(current.type)) {
@@ -2961,7 +3002,7 @@ rule('no-import-assign', 'Disallow assigning to imported bindings', (context) =>
         'Program:exit': () => {
             for (const variable of context.scopeManager.variables) {
                 const [def] = variable.defs;
-                if (def?.type !== 'ImportBinding') {
+                if (def.type !== 'ImportBinding') {
                     continue;
                 }
                 const isNamespace = def.node.type === 'ImportNamespaceSpecifier';
@@ -3004,7 +3045,7 @@ rule('no-invalid-regexp', "Disallow invalid regular expression strings in 'RegEx
     // Get the pattern error message (or null) - JavaScript engine messages are adjusted to match eslint's (regexpp)
     const getPatternError = (pattern, flags) => {
         try {
-            new RegExp(pattern, flags); // simple-lint-disable-line no-new
+            new RegExp(pattern, flags); // simple-esm-lint-disable-line no-new
             return null;
         } catch ({message}) {
             const detailIndex = message.lastIndexOf(': ') + 2;
@@ -3058,8 +3099,11 @@ rule('no-invalid-regexp', "Disallow invalid regular expression strings in 'RegEx
 });
 
 
+// The relational operators
+const relationalOperators = new Set(['&lt;', '>', '&lt;=', '>=']);
+
+
 rule('no-invalid-sort-comparator', 'Disallow sort comparators that return a boolean', (context) => {
-    const relationalOperators = new Set(['&lt;', '>', '&lt;=', '>=']);
     const isBoolean = (node) => node !== null &amp;&amp; node.type === 'BinaryExpression' &amp;&amp; relationalOperators.has(node.operator);
     return {
         'CallExpression': (node) => {
@@ -3083,7 +3127,7 @@ rule('no-invalid-this', "Disallow 'this' where it is undefined", (context) => {
     const rThisTag = /^[\s*]*@this/m;
     const isUpper = (name) => name[0] !== name[0].toLocaleLowerCase();
     const isCallee = (node) => node.parent.type === 'CallExpression' &amp;&amp; node.parent.callee === node;
-    const isNullish = (node) => (node.type === 'Literal' &amp;&amp; node.value === null &amp;&amp; node.regex === undefined) ||
+    const isNullish = (node) => (node.type === 'Literal' &amp;&amp; node.value === null) ||
         (node.type === 'Identifier' &amp;&amp; node.name === 'undefined') || (node.type === 'UnaryExpression' &amp;&amp; node.operator === 'void');
 
     // Does a function have a JSDoc "@this" tag (or a "@this" comment just before it)?
@@ -3128,10 +3172,10 @@ rule('no-invalid-this', "Disallow 'this' where it is undefined", (context) => {
             case 'ReturnStatement': {
                 // The return value of an IIFE
                 let func = parent.parent;
-                while (func !== null &amp;&amp; !isFunction(func)) {
+                while (!isFunction(func)) {
                     func = func.parent;
                 }
-                if (func === null || !isCallee(func)) {
+                if (!isCallee(func)) {
                     return true;
                 }
                 node = func.parent;
@@ -3199,7 +3243,7 @@ rule('no-invalid-this', "Disallow 'this' where it is undefined", (context) => {
                 if ((current.type === 'PropertyDefinition' || current.type === 'MethodDefinition') &amp;&amp; current.computed &amp;&amp;
                     isInside(node, current.key)) {
                     current = current.parent.parent;
-                } else if (current.type === 'PropertyDefinition' || current.type === 'StaticBlock' || current.type === 'ClassBody') {
+                } else if (current.type === 'PropertyDefinition' || current.type === 'StaticBlock') {
                     return;
                 }
             }
@@ -3209,20 +3253,25 @@ rule('no-invalid-this', "Disallow 'this' where it is undefined", (context) => {
 });
 
 
+// The irregular whitespace characters
+const rIrregularWhitespace = /[\v\f\u0085\u00a0\u1680\u180e\u2000-\u200b\u2028\u2029\u202f\u205f\u3000\ufeff]/;
+
+
 rule('no-irregular-whitespace', 'Disallow irregular whitespace', (context) => {
+    // Most sources have no irregular whitespace - then there is nothing to collect (the printable ASCII check is fast)
+    const hasIrregular = /[^\t\n\r -~]/.test(context.source) &amp;&amp; rIrregularWhitespace.test(context.source);
     const stringRanges = [];
     return {
         'Literal': (node) => {
-            if (typeof node.value === 'string') {
+            if (hasIrregular &amp;&amp; typeof node.value === 'string') {
                 stringRanges.push(node);
             }
         },
         'Program:exit': () => {
-            // Fast check for any non-printable-ASCII character
-            if (!/[^\t\n\r -~]/.test(context.source)) {
+            if (!hasIrregular) {
                 return;
             }
-            const rIrregular = /[\v\f\u0085\u00a0\u1680\u180e\u2000-\u200b\u2028\u2029\u202f\u205f\u3000\ufeff]/g;
+            const rIrregular = new RegExp(rIrregularWhitespace.source, 'g');
             for (const match of context.source.matchAll(rIrregular)) {
                 const pos = match.index;
                 if (!stringRanges.some((range) => pos > range.start &amp;&amp; pos &lt; range.end)) {
@@ -3402,7 +3451,7 @@ rule('no-misleading-character-class', 'Disallow multi-code-point characters in r
             return;
         }
         try {
-            new RegExp(pattern, flags.includes('v') ? 'v' : (flags.includes('u') ? 'u' : '')); // simple-lint-disable-line no-new
+            new RegExp(pattern, flags.includes('v') ? 'v' : (flags.includes('u') ? 'u' : '')); // simple-esm-lint-disable-line no-new
         } catch {
             return;
         }
@@ -3518,7 +3567,7 @@ rule('no-multi-assign', 'Disallow use of chained assignment expressions', (conte
 
 rule('no-multi-str', 'Disallow multiline strings', (context) => ({
     'Literal': (node) => {
-        if (/[\n\r\u2028\u2029]/.test(node.raw)) {
+        if (typeof node.value === 'string' &amp;&amp; /[\n\r\u2028\u2029]/.test(node.raw)) {
             context.report(node, 'Multiline support is limited to browsers supporting ES5 only.');
         }
     }
@@ -3569,12 +3618,15 @@ rule('no-new-wrappers', "Disallow 'new' operators with the String, Number, and B
 }));
 
 
+// The global objects that are not functions
+const nonCallableObjectNames = new Set(['Math', 'JSON', 'Reflect', 'Atomics', 'Intl']);
+
+
 rule('no-obj-calls', 'Disallow calling global object properties as functions', (context) => {
-    const objectNames = new Set(['Math', 'JSON', 'Reflect', 'Atomics', 'Intl']);
     const check = (node) => {
         const callee = skipChain(node.callee);
         const name = callee.type === 'Identifier' ? callee.name : (callee.type === 'MemberExpression' ? getStaticName(callee) : null);
-        if (objectNames.has(name) &amp;&amp; isGlobalFunction(context, callee, [name])) {
+        if (nonCallableObjectNames.has(name) &amp;&amp; isGlobalFunction(context, callee, [name])) {
             context.report(node, `'${name}' is not a function.`);
         }
     };
@@ -3596,11 +3648,7 @@ rule('no-param-reassign', 'Disallow reassigning function parameters', (context) 
     'Program:exit': () => {
         for (const variable of context.scopeManager.variables) {
             if (variable.defs[0].type === 'Parameter') {
-                for (const ref of variable.references) {
-                    if (ref.isWrite &amp;&amp; !ref.init) {
-                        context.report(ref.identifier, `Assignment to function parameter '${variable.name}'.`);
-                    }
-                }
+                reportWrites(context, variable, `Assignment to function parameter '${variable.name}'.`);
             }
         }
     }
@@ -3609,8 +3657,8 @@ rule('no-param-reassign', 'Disallow reassigning function parameters', (context) 
 
 rule('no-promise-executor-return', 'Disallow returning values from Promise executor functions', (context) => {
     const message = 'Return values from promise executor functions cannot be read.';
-    const isExecutor = (fn) => (fn.type === 'ArrowFunctionExpression' || fn.type === 'FunctionExpression') &amp;&amp;
-        fn.parent.type === 'NewExpression' &amp;&amp; fn.parent.arguments[0] === fn &amp;&amp; isGlobalRef(context, fn.parent.callee, 'Promise');
+    const isExecutor = (fn) => fn.parent.type === 'NewExpression' &amp;&amp; fn.parent.arguments[0] === fn &amp;&amp;
+        isGlobalRef(context, fn.parent.callee, 'Promise');
     return {
         'ArrowFunctionExpression': (node) => {
             if (node.body.type !== 'BlockStatement' &amp;&amp; isExecutor(node)) {
@@ -3619,10 +3667,10 @@ rule('no-promise-executor-return', 'Disallow returning values from Promise execu
         },
         'ReturnStatement': (node) => {
             let fn = node.parent;
-            while (fn !== null &amp;&amp; !isFunction(fn)) {
+            while (!isFunction(fn)) {
                 fn = fn.parent;
             }
-            if (node.argument !== null &amp;&amp; fn !== null &amp;&amp; isExecutor(fn)) {
+            if (node.argument !== null &amp;&amp; isExecutor(fn)) {
                 context.report(node, message);
             }
         }
@@ -3892,7 +3940,7 @@ rule('no-setter-return', 'Disallow returning values from setters', (context) => 
     // Is a function a setter - a "set" accessor, or the "set" function of a property descriptor?
     const isSetter = (fn) => {
         const {parent} = fn;
-        if (parent.type !== 'Property' &amp;&amp; parent.type !== 'MethodDefinition') {
+        if ((parent.type !== 'Property' &amp;&amp; parent.type !== 'MethodDefinition') || parent.value !== fn) {
             return false;
         }
         if (parent.kind === 'set') {
@@ -3932,7 +3980,7 @@ rule('no-shadow', 'Disallow variable declarations from shadowing variables decla
         for (const variable of context.scopeManager.variables) {
             const {scope} = variable;
             // The class name in the class scope does not shadow the class declaration
-            if (scope.type === 'class' &amp;&amp; variable.defs[0].type === 'ClassName' &amp;&amp; scope.node.type === 'ClassDeclaration') {
+            if (scope.type === 'class' &amp;&amp; scope.node.type === 'ClassDeclaration') {
                 continue;
             }
 
@@ -3975,7 +4023,7 @@ rule('no-shadow', 'Disallow variable declarations from shadowing variables decla
 
             const loc = context.getLocation(outerDef.name.start);
             context.report(
-                variable.defs[0].name,
+                innerDef.name,
                 `'${variable.name}' is already declared in the upper scope on line ${loc.line} column ${loc.column + 1}.`
             );
         }
@@ -3983,25 +4031,26 @@ rule('no-shadow', 'Disallow variable declarations from shadowing variables decla
 }));
 
 
-rule('no-shadow-restricted-names', 'Disallow identifiers from shadowing restricted names', (context) => {
-    const restricted = new Set(['undefined', 'NaN', 'Infinity', 'arguments', 'eval', 'globalThis']);
-    return {
-        'Program:exit': () => {
-            for (const variable of context.scopeManager.variables) {
-                if (!restricted.has(variable.name) || variable.scope.type === 'class') {
-                    continue;
-                }
-                for (const def of variable.defs) {
-                    const isSafeUndefined = variable.name === 'undefined' &amp;&amp; def.type === 'Variable' &amp;&amp; def.node.init === null &amp;&amp;
-                        !variable.references.some((ref) => ref.isWrite);
-                    if (!isSafeUndefined) {
-                        context.report(def.name, `Shadowing of global property '${variable.name}'.`);
-                    }
+// The names that must not be shadowed
+const restrictedNames = new Set(['undefined', 'NaN', 'Infinity', 'arguments', 'eval', 'globalThis']);
+
+
+rule('no-shadow-restricted-names', 'Disallow identifiers from shadowing restricted names', (context) => ({
+    'Program:exit': () => {
+        for (const variable of context.scopeManager.variables) {
+            if (!restrictedNames.has(variable.name) || variable.scope.type === 'class') {
+                continue;
+            }
+            for (const def of variable.defs) {
+                const isSafeUndefined = variable.name === 'undefined' &amp;&amp; def.type === 'Variable' &amp;&amp; def.node.init === null &amp;&amp;
+                    !variable.references.some((ref) => ref.isWrite);
+                if (!isSafeUndefined) {
+                    context.report(def.name, `Shadowing of global property '${variable.name}'.`);
                 }
             }
         }
-    };
-});
+    }
+}));
 
 
 rule('no-sparse-arrays', 'Disallow sparse arrays', (context) => ({
@@ -4126,13 +4175,15 @@ rule('no-unassigned-vars', 'Disallow let or var variables that are read but neve
 }));
 
 
+// Browser globals that are almost always a mistake when used without "window."
+const confusingGlobals = new Set([
+    'blur', 'close', 'closed', 'event', 'external', 'find', 'focus', 'frameElement', 'frames', 'length', 'name',
+    'onblur', 'onerror', 'onfocus', 'onload', 'onresize', 'onunload', 'open', 'opener', 'origin', 'parent', 'print', 'status',
+    'stop', 'top'
+]);
+
+
 rule('no-undef', 'Disallow the use of undeclared variables and confusing browser globals', (context) => {
-    // Browser globals that are almost always a mistake when used without "window."
-    const confusingGlobals = new Set([
-        'blur', 'close', 'closed', 'event', 'external', 'find', 'focus', 'frameElement', 'frames', 'length', 'name',
-        'onblur', 'onerror', 'onfocus', 'onload', 'onresize', 'onunload', 'open', 'opener', 'origin', 'parent', 'print', 'status',
-        'stop', 'top'
-    ]);
     const getClassMemberHint = (ref) => {
         const thisClass = getThisClass(ref.identifier);
         if (thisClass !== null &amp;&amp; thisClass.body.body.some((element) => element.type !== 'StaticBlock' &amp;&amp;
@@ -4290,7 +4341,7 @@ rule('no-unmodified-loop-condition', 'Disallow loop conditions whose variables a
         const visit = (node, group) => {
             if (node.type === 'Identifier') {
                 const ref = context.getReference(node);
-                if (ref !== null &amp;&amp; ref.resolved !== null &amp;&amp; !ref.init) {
+                if (ref !== null &amp;&amp; ref.resolved !== null) {
                     const groupRefs = groups.get(group) ?? [];
                     groupRefs.push(ref);
                     groups.set(group, groupRefs);
@@ -4443,7 +4494,7 @@ rule('no-unsafe-negation', "Disallow negating the left operand of relational ope
 
 rule('no-unsafe-optional-chaining', 'Disallow optional chaining in contexts where the undefined value is not allowed', (context) => {
     const checkNode = (node) => {
-        if (node === null || node === undefined) {
+        if (node === null) {
             return;
         }
         switch (node.type) {
@@ -4635,7 +4686,7 @@ rule('no-unused-result', 'Disallow calling methods and functions that return a n
             }
             const callee = skipChain(expr.callee);
             let name = null;
-            if (callee.type === 'Identifier' &amp;&amp; functions.includes(callee.name) &amp;&amp; isGlobalRef(context, callee)) {
+            if (functions.includes(callee.name) &amp;&amp; isGlobalRef(context, callee)) {
                 ({name} = callee);
             } else if (callee.type === 'MemberExpression') {
                 const property = getStaticName(callee);
@@ -4672,15 +4723,18 @@ function isExported(def) {
 
 rule('no-unused-vars', 'Disallow unused variables', (context) => {
     // Get the function or class nodes that a variable is defined as (for self-reference detection)
-    const getOwnNodes = (variable) => variable.defs.map((def) => {
-        if (def.type === 'FunctionName' || def.type === 'ClassName') {
-            return def.node;
+    const getOwnNodes = (variable) => {
+        const ownNodes = [];
+        for (const def of variable.defs) {
+            if (def.type === 'FunctionName' || def.type === 'ClassName') {
+                ownNodes.push(def.node);
+            } else if (def.type === 'Variable' &amp;&amp; def.node.init !== null &amp;&amp;
+                (isFunction(def.node.init) || def.node.init.type === 'ClassExpression')) {
+                ownNodes.push(def.node.init);
+            }
         }
-        if (def.type === 'Variable' &amp;&amp; def.node.init !== null &amp;&amp; (isFunction(def.node.init) || def.node.init.type === 'ClassExpression')) {
-            return def.node.init;
-        }
-        return null;
-    }).filter((node) => node !== null);
+        return ownNodes;
+    };
 
     // Is a read reference a "read for itself" (e.g. "a++", "a += 1", "a = a + 1" in statement position)?
     const isReadForItself = (ref, variable) => {
@@ -4692,7 +4746,7 @@ rule('no-unused-vars', 'Disallow unused variables', (context) => {
         for (let current = ref.identifier; current.parent !== null; current = current.parent) {
             const assign = current.parent;
             const isAssigned = assign.type === 'AssignmentExpression' &amp;&amp; assign.right === current &amp;&amp; assign.left.type === 'Identifier' &amp;&amp;
-                context.getReference(assign.left)?.resolved === variable &amp;&amp; isUnusedExpression(assign);
+                context.getReference(assign.left).resolved === variable &amp;&amp; isUnusedExpression(assign);
 
             // A function that is assigned to the variable can only be called by reading the variable (e.g. "a = () => a")
             if (isFunction(current)) {
@@ -4734,10 +4788,19 @@ rule('no-unused-vars', 'Disallow unused variables', (context) => {
         if (variable.defs.some(isExported)) {
             return true;
         }
-        const ownNodes = getOwnNodes(variable);
-        return variable.references.some((ref) => ref.isExport || isForInOfReturn(ref) || (
-            ref.isRead &amp;&amp; !ownNodes.some((ownNode) => isInside(ref.identifier, ownNode)) &amp;&amp; !isReadForItself(ref, variable)
-        ));
+        let ownNodes = null;
+        for (const ref of variable.references) {
+            if (ref.isExport || isForInOfReturn(ref)) {
+                return true;
+            }
+            if (ref.isRead) {
+                ownNodes ??= getOwnNodes(variable);
+                if (!ownNodes.some((ownNode) => isInside(ref.identifier, ownNode)) &amp;&amp; !isReadForItself(ref, variable)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     };
 
     return {
@@ -4811,7 +4874,13 @@ rule('no-useless-assignment', 'Disallow variable assignments when the value is n
     const deadAssignments = new Map();
 
     // Each "walk" function returns the live variables before a node given the live variables after it (reverse evaluation)
-    const walkList = (statements, live) => statements.reduceRight((result, stmt) => walk(stmt, result), live);
+    const walkList = (statements, live) => {
+        let result = live;
+        for (let ix = statements.length - 1; ix >= 0; ix--) {
+            result = walk(statements[ix], result);
+        }
+        return result;
+    };
 
     // Walk a condition, given the live variables when it's true and when it's false
     const walkTest = (node, whenTrue, whenFalse) => {
@@ -4944,11 +5013,18 @@ rule('no-useless-assignment', 'Disallow variable assignments when the value is n
             const bit = ref?.isRead ? bits.get(ref.resolved) : undefined;
             return bit === undefined ? live : live | bit;
         }
+        case 'Literal':
         case 'FunctionDeclaration':
         case 'FunctionExpression':
         case 'ArrowFunctionExpression':
         case 'StaticBlock':
             return live;
+        case 'MemberExpression': {
+            // A non-computed property is not a reference - an optional member skips the rest of its chain if its object
+            // is nullish
+            const result = node.computed ? walk(node.property, live) : live;
+            return walk(node.object, node.optional ? result | chainLive : result);
+        }
         case 'PropertyDefinition':
             return node.computed ? walk(node.key, live) : live;
         case 'BlockStatement':
@@ -5006,12 +5082,23 @@ rule('no-useless-assignment', 'Disallow variable assignments when the value is n
             return result;
         }
         default: {
-            // An optional member or call skips the rest of its chain if its object or callee is nullish
-            const children = [];
-            forEachChild(node, (child) => {
-                children.push(child);
-            });
-            return children.reduceRight((result, child, ix) => walk(child, ix === 0 &amp;&amp; node.optional ? result | chainLive : result), live);
+            // Walk the children in reverse - an optional member or call skips the rest of its chain if its object or callee
+            // (the first child) is nullish
+            let result = live;
+            const keys = getChildKeys(node.type);
+            for (let ixKey = keys.length - 1; ixKey >= 0; ixKey--) {
+                const child = node[keys[ixKey]];
+                if (Array.isArray(child)) {
+                    for (let ix = child.length - 1; ix >= 0; ix--) {
+                        if (child[ix] !== null) {
+                            result = walk(child[ix], result);
+                        }
+                    }
+                } else if (child !== null &amp;&amp; child !== undefined) {
+                    result = walk(child, ixKey === 0 &amp;&amp; node.optional ? result | chainLive : result);
+                }
+            }
+            return result;
         }
         }
     };
@@ -5029,10 +5116,18 @@ rule('no-useless-assignment', 'Disallow variable assignments when the value is n
             const groups = new Map();
             for (const variable of context.scopeManager.variables) {
                 const root = getRoot(variable.scope);
-                const reads = variable.references.filter((ref) => ref.isRead);
-                if (reads.length !== 0 &amp;&amp; reads.every((ref) => getRoot(ref.from) === root) &amp;&amp;
-                    variable.references.some((ref) => ref.isWrite) &amp;&amp; !variable.defs.some(isExported) &amp;&amp;
-                    !variable.references.some((ref) => ref.isExport)) {
+                let hasRead = false;
+                let hasWrite = false;
+                let isCandidate = true;
+                for (const ref of variable.references) {
+                    if (ref.isRead) {
+                        hasRead = true;
+                        isCandidate &amp;&amp;= getRoot(ref.from) === root;
+                    }
+                    hasWrite ||= ref.isWrite;
+                    isCandidate &amp;&amp;= !ref.isExport;
+                }
+                if (hasRead &amp;&amp; hasWrite &amp;&amp; isCandidate &amp;&amp; !variable.defs.some(isExported)) {
                     if (!groups.has(root)) {
                         groups.set(root, []);
                     }
@@ -5299,7 +5394,11 @@ rule('no-useless-escape', 'Disallow unnecessary escape characters', (context) =>
     };
     const checkString = (start, end, quote) => {
         const {source} = context;
-        for (const {0: escape, index} of source.slice(start, end).matchAll(/\\\D/gu)) {
+        const text = source.slice(start, end);
+        if (!text.includes('\\')) {
+            return;
+        }
+        for (const {0: escape, index} of text.matchAll(/\\\D/gu)) {
             const pos = start + index;
             const [, char] = escape;
             let isUseless = !stringEscapes.includes(char);
@@ -5492,9 +5591,6 @@ function isSameExactReference(nodeA, nodeB) {
         if (left.regex !== undefined || right.regex !== undefined) {
             return left.regex?.pattern === right.regex?.pattern &amp;&amp; left.regex?.flags === right.regex?.flags;
         }
-        if (left.bigint !== undefined || right.bigint !== undefined) {
-            return left.bigint === right.bigint;
-        }
         return left.value === right.value;
     case 'MemberExpression':
         return left.computed === right.computed &amp;&amp; isSameExactReference(left.object, right.object) &amp;&amp;
@@ -5505,20 +5601,21 @@ function isSameExactReference(nodeA, nodeB) {
 }
 
 
-rule('operator-assignment', 'Require or disallow assignment operator shorthand where possible', (context) => {
-    const commutativeOperators = new Set(['*', '&amp;', '^', '|']);
-    const operators = new Set([...commutativeOperators, '+', '-', '/', '%', '&lt;&lt;', '>>', '>>>', '**']);
-    return {
-        'AssignmentExpression': (node) => {
-            const {left, right} = node;
-            if (node.operator === '=' &amp;&amp; right.type === 'BinaryExpression' &amp;&amp; operators.has(right.operator) &amp;&amp;
-                (isSameExactReference(left, right.left) ||
-                    (commutativeOperators.has(right.operator) &amp;&amp; isSameExactReference(left, right.right)))) {
-                context.report(node, `Assignment (=) can be replaced with operator assignment (${right.operator}=).`);
-            }
+// The operators of operator assignment - the operands of commutative operators may be in either order
+const commutativeOperators = new Set(['*', '&amp;', '^', '|']);
+const assignableOperators = new Set([...commutativeOperators, '+', '-', '/', '%', '&lt;&lt;', '>>', '>>>', '**']);
+
+
+rule('operator-assignment', 'Require or disallow assignment operator shorthand where possible', (context) => ({
+    'AssignmentExpression': (node) => {
+        const {left, right} = node;
+        if (node.operator === '=' &amp;&amp; right.type === 'BinaryExpression' &amp;&amp; assignableOperators.has(right.operator) &amp;&amp;
+            (isSameExactReference(left, right.left) ||
+                (commutativeOperators.has(right.operator) &amp;&amp; isSameExactReference(left, right.right)))) {
+            context.report(node, `Assignment (=) can be replaced with operator assignment (${right.operator}=).`);
         }
-    };
-});
+    }
+}));
 
 
 rule('prefer-arrow-callback', 'Require using arrow functions for callbacks', (context) => {
@@ -5579,7 +5676,7 @@ rule('prefer-arrow-callback', 'Require using arrow functions for callbacks', (co
                 return;
             }
             const argumentsVariable = scope.variables.get('arguments');
-            if (argumentsVariable.defs.length === 0 &amp;&amp; argumentsVariable.references.length !== 0) {
+            if (argumentsVariable.references.length !== 0) {
                 return;
             }
             const callback = getCallbackInfo(node);
@@ -5615,7 +5712,7 @@ rule('prefer-const', "Require 'const' declarations for variables that are never 
         if (ident?.type !== 'Identifier') {
             return false;
         }
-        const resolved = context.getReference(ident)?.resolved ?? null;
+        const {resolved} = context.getReference(ident);
         let outer;
         for (let {scope} = variable; outer === undefined &amp;&amp; scope !== null; scope = scope.parent) {
             if (scope !== variable.scope &amp;&amp; resolved !== null &amp;&amp; scope === resolved.scope) {
@@ -5732,7 +5829,7 @@ rule('prefer-destructuring', 'Require destructuring from arrays and objects', (c
 // Is an expression a reference to a global path (e.g. ["Math", "pow"] for "Math.pow" or "window.Math.pow")? This follows
 // aliases (e.g. "const {pow} = Math") like ESLint's ReferenceTracker. A global that is assigned anywhere is not tracked.
 const globalObjectNames = new Set(['globalThis', 'self', 'window']);
-function isTrackedGlobal(context, node, path, aliases = new Set()) {
+function isTrackedGlobal(context, node, path, aliases = null) {
     switch (node.type) {
     case 'ChainExpression':
         return isTrackedGlobal(context, node.expression, path, aliases);
@@ -5749,7 +5846,7 @@ function isTrackedGlobal(context, node, path, aliases = new Set()) {
             isTrackedGlobal(context, node.object, path.slice(0, -1), aliases);
     case 'Identifier': {
         const variable = context.getReference(node)?.resolved ?? null;
-        if (variable === null || aliases.has(variable)) {
+        if (variable === null || (aliases !== null &amp;&amp; aliases.has(variable))) {
             return false;
         }
         if (variable.builtin) {
@@ -5757,12 +5854,13 @@ function isTrackedGlobal(context, node, path, aliases = new Set()) {
                 !variable.references.some((ref) => ref.isWrite);
         }
 
-        // Is the variable an alias - is it assigned from the global path?
-        aliases.add(variable);
-        const writes = variable.references.filter((ref) => ref.isWrite);
-        const targets = new Set([...variable.defs.map((def) => def.name), ...writes.map((ref) => ref.identifier)]);
-        const result = [...targets].some((target) => isTrackedTarget(context, target, path, aliases));
-        aliases.delete(variable);
+        // Is the variable an alias - is it assigned from the global path? (the variables being followed are skipped)
+        const following = aliases ?? new Set();
+        following.add(variable);
+        const result = variable.defs.some((def) => isTrackedTarget(context, def.name, path, following)) ||
+            variable.references.some((ref) => ref.isWrite &amp;&amp; !variable.defs.some((def) => def.name === ref.identifier) &amp;&amp;
+                isTrackedTarget(context, ref.identifier, path, following));
+        following.delete(variable);
         return result;
     }
     default:
@@ -5800,16 +5898,16 @@ rule('prefer-exponentiation-operator', 'Disallow the use of `Math.pow` in favor 
 }));
 
 
+// The names of the numeric literal radixes
+const radixNames = new Map([[2, 'binary'], [8, 'octal'], [16, 'hexadecimal']]);
+
+
 rule(
     'prefer-numeric-literals',
     'Disallow `parseInt()` and `Number.parseInt()` in favor of binary, octal, and hexadecimal literals',
     (context) => {
-        const systems = new Map([[2, 'binary'], [8, 'octal'], [16, 'hexadecimal']]);
-        const isParseInt = (callee) => {
-            const member = skipChain(callee);
-            return isGlobalRef(context, callee, 'parseInt') || (member.type === 'MemberExpression' &amp;&amp;
-                getStaticName(member) === 'parseInt' &amp;&amp; isGlobalRef(context, member.object, 'Number'));
-        };
+        const isParseInt = (callee) => isGlobalRef(context, callee, 'parseInt') ||
+            isGlobalMember(context, skipChain(callee), ['Number'], 'parseInt');
         return {
             'CallExpression': (node) => {
                 if (node.arguments.length !== 2) {
@@ -5818,8 +5916,8 @@ rule(
                 const [str, radix] = node.arguments;
                 const isString = (str.type === 'Literal' &amp;&amp; typeof str.value === 'string') ||
                     (str.type === 'TemplateLiteral' &amp;&amp; str.expressions.length === 0);
-                if (isString &amp;&amp; radix.type === 'Literal' &amp;&amp; systems.has(radix.value) &amp;&amp; isParseInt(node.callee)) {
-                    context.report(node, `Use ${systems.get(radix.value)} literals instead of ${context.getText(node.callee)}().`);
+                if (isString &amp;&amp; radix.type === 'Literal' &amp;&amp; radixNames.has(radix.value) &amp;&amp; isParseInt(node.callee)) {
+                    context.report(node, `Use ${radixNames.get(radix.value)} literals instead of ${context.getText(node.callee)}().`);
                 }
             }
         };
@@ -5988,10 +6086,13 @@ rule('prefer-template', 'Require template literals instead of string concatenati
 });
 
 
+// The built-in error types
+const errorTypes = new Set([
+    'Error', 'EvalError', 'RangeError', 'ReferenceError', 'SyntaxError', 'TypeError', 'URIError', 'AggregateError'
+]);
+
+
 rule('preserve-caught-error', 'Disallow losing originally caught error when re-throwing custom errors', (context) => {
-    const errorTypes = new Set([
-        'Error', 'EvalError', 'RangeError', 'ReferenceError', 'SyntaxError', 'TypeError', 'URIError', 'AggregateError'
-    ]);
     // Get the catch clause that contains a node (not crossing a function or static block)
     const getCatch = (node) => {
         let current = node;
@@ -6006,7 +6107,7 @@ rule('preserve-caught-error', 'Disallow losing originally caught error when re-t
             const {argument} = node;
             if (catchNode === null || catchNode.param === null ||
                 (argument.type !== 'NewExpression' &amp;&amp; argument.type !== 'CallExpression') ||
-                !(argument.callee.type === 'Identifier' &amp;&amp; errorTypes.has(argument.callee.name) &amp;&amp; isGlobalRef(context, argument.callee))) {
+                !(errorTypes.has(argument.callee.name) &amp;&amp; isGlobalRef(context, argument.callee))) {
                 return;
             }
             const {param} = catchNode;
@@ -6255,8 +6356,11 @@ rule('use-isnan', 'Require calls to isNaN() when checking for NaN', (context) =>
 });
 
 
+// The valid "typeof" results
+const validTypes = new Set(['bigint', 'boolean', 'function', 'number', 'object', 'string', 'symbol', 'undefined']);
+
+
 rule('valid-typeof', 'Enforce comparing typeof expressions against valid strings', (context) => {
-    const validTypes = new Set(['bigint', 'boolean', 'function', 'number', 'object', 'string', 'symbol', 'undefined']);
     const isTypeof = (node) => node.type === 'UnaryExpression' &amp;&amp; node.operator === 'typeof';
     return {
         'BinaryExpression': (node) => {
@@ -6313,7 +6417,7 @@ rules.sort((ruleA, ruleB) => ruleA.name.localeCompare(ruleB.name));
 </div>
 
 <nav>
-    <h2><a href="index.html">Home</a></h2><h3>Modules</h3><ul><li><a href="module-lib_ast.html">lib/ast</a></li><li><a href="module-lib_flow.html">lib/flow</a></li><li><a href="module-lib_globals.html">lib/globals</a></li><li><a href="module-lib_linter.html">lib/linter</a></li><li><a href="module-lib_main.html">lib/main</a></li><li><a href="module-lib_parser.html">lib/parser</a></li><li><a href="module-lib_rules.html">lib/rules</a></li><li><a href="module-lib_scope.html">lib/scope</a></li><li><a href="module-lib_simpleLint.html">lib/simpleLint</a></li></ul><h3>Classes</h3><ul><li><a href="module-lib_parser.ParseError.html">ParseError</a></li><li><a href="module-lib_scope.Reference.html">Reference</a></li><li><a href="module-lib_scope.Scope.html">Scope</a></li><li><a href="module-lib_scope.Variable.html">Variable</a></li></ul>
+    <h2><a href="index.html">Home</a></h2><h3>Modules</h3><ul><li><a href="module-lib_ast.html">lib/ast</a></li><li><a href="module-lib_flow.html">lib/flow</a></li><li><a href="module-lib_globals.html">lib/globals</a></li><li><a href="module-lib_linter.html">lib/linter</a></li><li><a href="module-lib_main.html">lib/main</a></li><li><a href="module-lib_parser.html">lib/parser</a></li><li><a href="module-lib_rules.html">lib/rules</a></li><li><a href="module-lib_scope.html">lib/scope</a></li><li><a href="module-lib_simpleEsmLint.html">lib/simpleEsmLint</a></li></ul><h3>Classes</h3><ul><li><a href="module-lib_parser.ParseError.html">ParseError</a></li><li><a href="module-lib_scope.Reference.html">Reference</a></li><li><a href="module-lib_scope.Scope.html">Scope</a></li><li><a href="module-lib_scope.Variable.html">Variable</a></li></ul>
 </nav>
 
 <br class="clear">

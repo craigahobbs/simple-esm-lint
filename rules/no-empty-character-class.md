@@ -1,6 +1,6 @@
 # no-empty-character-class
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow empty character classes in regular expressions
 

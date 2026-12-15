@@ -1,6 +1,6 @@
 # no-unassigned-vars
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow let or var variables that are read but never assigned
 

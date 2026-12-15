@@ -1,6 +1,6 @@
 # valid-typeof
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Enforce comparing typeof expressions against valid strings
 

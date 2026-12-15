@@ -1,6 +1,6 @@
 # no-new
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow `new` operators outside of assignments or comparisons
 

@@ -1,6 +1,6 @@
 # no-class-call
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow calling a class without 'new'
 

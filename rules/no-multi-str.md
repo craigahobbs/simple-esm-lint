@@ -1,6 +1,6 @@
 # no-multi-str
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow multiline strings
 
@@ -25,7 +25,7 @@ Check that you have permission to write to it.';
 const message = 'The file could not be saved. ' +
     'Check that you have permission to write to it.';
 const usage = `Usage:
-    simple-lint [files...]`;
+    simple-esm-lint [files...]`;
 ```
 
 

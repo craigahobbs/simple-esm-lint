@@ -1,6 +1,6 @@
 # no-empty-static-block
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow empty static blocks
 

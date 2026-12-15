@@ -1,6 +1,6 @@
 # no-undef-init
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow initializing variables to `undefined`
 

@@ -43,24 +43,25 @@
 
 
     <section>
-        <article><h1>simple-lint</h1>
-<p><a href="https://github.com/craigahobbs/simple-lint/blob/main/LICENSE"><img src="https://img.shields.io/github/license/craigahobbs/simple-lint" alt="GitHub"></a></p>
-<p>simple-lint is a static analysis tool for JavaScript ES modules. It finds real bugs and keeps code
-readable and consistent, and it has no dependencies and no configuration file. It replaces ESLint
-and runs 3 to 4 times faster.</p>
+        <article><h1>simple-esm-lint</h1>
+<p><a href="https://www.npmjs.com/package/simple-esm-lint"><img src="https://img.shields.io/npm/v/simple-esm-lint" alt="npm"></a>
+<a href="https://github.com/craigahobbs/simple-esm-lint/blob/main/LICENSE"><img src="https://img.shields.io/github/license/craigahobbs/simple-esm-lint" alt="GitHub"></a></p>
+<p>simple-esm-lint is a static analysis tool for JavaScript ES modules. It finds real bugs and keeps
+code readable and consistent, and it has no dependencies and no configuration file. It replaces
+ESLint and runs 3 to 4 times faster.</p>
 <ul>
 <li>
-<p><strong>Powerful static analysis.</strong> simple-lint has 147 rules, backed by scope analysis, control-flow
-analysis, and checking of imports across files. It finds bugs such as a forgotten <code>await</code>, an
-import of a name that the module doesn't export, and a result that is thrown away.</p>
+<p><strong>Powerful static analysis.</strong> simple-esm-lint has 147 rules, backed by scope analysis,
+control-flow analysis, and checking of imports across files. It finds bugs such as a forgotten
+<code>await</code>, an import of a name that the module doesn't export, and a result that is thrown away.</p>
 </li>
 <li>
-<p><strong>No dependencies and no configuration file.</strong> simple-lint is one 100 kB package. There is nothing
-to configure, no plugins to choose, and nothing to migrate when a new version comes out. ESLint
-installs more than 60 packages and needs a configuration file before it reports anything.</p>
+<p><strong>No dependencies and no configuration file.</strong> simple-esm-lint is one 100 kB package. There is
+nothing to configure, no plugins to choose, and nothing to migrate when a new version comes out.
+ESLint installs more than 60 packages and needs a configuration file before it reports anything.</p>
 </li>
 <li>
-<p><strong>Fast.</strong> simple-lint lints 135,000 lines of JavaScript in 1.1 seconds. ESLint, running the
+<p><strong>Fast.</strong> simple-esm-lint lints 135,000 lines of JavaScript in 1.1 seconds. ESLint, running the
 equivalent rules, takes 4.2 seconds.</p>
 </li>
 <li>
@@ -72,19 +73,18 @@ as ESLint's, and the <code>eslint-disable</code> comments that are already in yo
 <h2>Installation</h2>
 <pre class="prettyprint source"><code>npm install --save-dev simple-esm-lint
 </code></pre>
-<p>The npm package is named <code>simple-esm-lint</code>. It installs the <code>simple-lint</code> command.</p>
 <h2>Usage</h2>
-<pre class="prettyprint source"><code>npx simple-lint lib/ test/
+<pre class="prettyprint source"><code>npx simple-esm-lint lib/ test/
 </code></pre>
-<p>simple-lint lints the <code>.js</code> and <code>.mjs</code> files in each directory, skipping <code>node_modules</code> and dot
+<p>simple-esm-lint lints the <code>.js</code> and <code>.mjs</code> files in each directory, skipping <code>node_modules</code> and dot
 directories. Files named on the command line are linted whatever their extension. It reports each
 problem as <code>path:line:column: message (rule)</code>. The exit code is 0 if there are no problems, 1 if
 there are problems, and 2 for a usage error.</p>
-<p>simple-lint lints modern JavaScript, through ES2026. It lints ES modules only. CommonJS and other
-non-module scripts aren't supported.</p>
-<p>simple-lint runs on Node.js 20 or later. It checks regular expressions with the JavaScript engine
-that runs it, so it reports regular expression syntax that is newer than your Node.js version as an
-error.</p>
+<p>simple-esm-lint lints modern JavaScript, through ES2026. It lints ES modules only. CommonJS and
+other non-module scripts aren't supported.</p>
+<p>simple-esm-lint runs on Node.js 20 or later. It checks regular expressions with the JavaScript
+engine that runs it, so it reports regular expression syntax that is newer than your Node.js version
+as an error.</p>
 <p>See <a href="#command-line-options">Command-Line Options</a> for the options.</p>
 <h2>An Example</h2>
 <p>This module has five bugs:</p>
@@ -106,7 +106,7 @@ export async function updateProfile(displayName) {
     upload(profile);
 }
 </code></pre>
-<p>simple-lint reports all five:</p>
+<p>simple-esm-lint reports all five:</p>
 <pre class="prettyprint source"><code>lib/profile.js:1:23: 'saveSettings' is not exported by './settings.js'. (no-unresolved-import)
 lib/profile.js:10:5: The result of 'trim' is unused - it does not modify its arguments or object. (no-unused-result)
 lib/profile.js:12:23: Sort comparator returns a boolean - it must return a negative, zero, or positive number. (no-invalid-sort-comparator)
@@ -116,15 +116,16 @@ lib/profile.js:16:5: Promise returned by async function 'upload' is not handled 
 5 problems
 </code></pre>
 <h2>Rules</h2>
-<p>simple-lint has 147 rules. 89 of them find errors: code that is broken, or that almost certainly
-doesn't do what was intended. The other 58 keep code readable and consistent. The
-<a href="https://craigahobbs.github.io/simple-lint/rules/">rule documentation</a> describes every rule, with
+<p>simple-esm-lint has 147 rules. 89 of them find errors: code that is broken, or that almost certainly
+doesn't do what was intended. The other 58 keep code readable and consistent. The <a href="https://craigahobbs.github.io/simple-esm-lint/rules/">rule
+documentation</a> describes every rule, with
 examples.</p>
-<p>The rules have no options. Where a rule could be configured, simple-lint uses one setting, chosen
-as a good default: single-quoted strings, braces around every <code>if</code> and loop body, identifiers of at
-least two characters. A rule you disagree with can be turned off, but it can't be adjusted. That is
-what keeps simple-lint free of configuration. The one exception is the maximum line length, because
-projects have good reasons to differ on it and turning the rule off would mean no limit at all.</p>
+<p>The rules have no options. Where a rule could be configured, simple-esm-lint uses one setting,
+chosen as a good default: single-quoted strings, braces around every <code>if</code> and loop body, identifiers
+of at least two characters. A rule you disagree with can be turned off, but it can't be adjusted.
+That is what keeps simple-esm-lint free of configuration. The one exception is the maximum line
+length, because projects have good reasons to differ on it and turning the rule off would mean no
+limit at all.</p>
 <p>Here are some of the errors that the rules find:</p>
 <table>
 <thead>
@@ -171,16 +172,16 @@ projects have good reasons to differ on it and turning the rule off would mean n
 <p>The <code>no-undef</code> rule also reports browser globals that are easy to use by accident, such as
 <code>name</code>, <code>event</code>, <code>status</code>, and <code>parent</code>, when they are used without <code>window.</code>. It also suggests
 <code>this.x</code> when an undefined name is a member of the enclosing class.</p>
-<p>simple-lint reports syntax errors too, including duplicate <code>let</code>, <code>const</code>, <code>class</code>, and <code>import</code>
+<p>simple-esm-lint reports syntax errors too, including duplicate <code>let</code>, <code>const</code>, <code>class</code>, and <code>import</code>
 declarations.</p>
 <h2>Performance</h2>
-<p>simple-lint is 3 to 4 times faster than ESLint running the equivalent rules:</p>
+<p>simple-esm-lint is 3 to 4 times faster than ESLint running the equivalent rules:</p>
 <table>
 <thead>
 <tr>
 <th>Code</th>
 <th>ESLint</th>
-<th>simple-lint</th>
+<th>simple-esm-lint</th>
 <th>Speedup</th>
 </tr>
 </thead>
@@ -208,10 +209,10 @@ declarations.</p>
 <p>These are the times of the complete command, as you would run it in a build. They were measured
 with ESLint 10.14 on Node.js 26.</p>
 <h2>Command-Line Options</h2>
-<pre class="prettyprint source"><code>usage: simple-lint [-h] [--ignore-pattern GLOB]... [--disable RULE]... [--global NAME]...
-                   [--max-len N] PATH...
+<pre class="prettyprint source"><code>usage: simple-esm-lint [-h] [--ignore-pattern GLOB]... [--disable RULE]... [--global NAME]...
+                       [--max-len N] PATH...
 
-simple-lint - find errors and inconsistencies in JavaScript ES modules
+simple-esm-lint - find errors and inconsistencies in JavaScript ES modules
 
 positional arguments:
   PATH                   the JavaScript files or directories to lint
@@ -223,13 +224,13 @@ options:
   --global NAME          define a global variable (e.g. &quot;process&quot;)
   --max-len N            the maximum line length (default is 140)
 
-The rules are documented at https://craigahobbs.github.io/simple-lint/rules/
+The rules are documented at https://craigahobbs.github.io/simple-esm-lint/rules/
 </code></pre>
 <p>An option's value can also be given as <code>--option=value</code>, for example <code>--max-len=100</code>.</p>
 <h3>Linting a Project for the First Time</h3>
 <p>Every rule is on, so the first run on an existing project usually reports many problems, most of
-them from a few rules. When there are 50 or more problems, simple-lint lists the problem counts by
-rule:</p>
+them from a few rules. When there are 50 or more problems, simple-esm-lint lists the problem counts
+by rule:</p>
 <pre class="prettyprint source"><code>543 problems
 
 Problems by rule (fix them, or use &quot;--disable RULE&quot; to turn off a rule):
@@ -241,35 +242,37 @@ Problems by rule (fix them, or use &quot;--disable RULE&quot; to turn off a rule
 </code></pre>
 <p>Fix the rules you agree with, and turn off the rest with <code>--disable</code>. Put the command in your
 <code>package.json</code> scripts or your makefile. That command line is the whole configuration:</p>
-<pre class="prettyprint source"><code>npx simple-lint --disable camelcase --disable id-length lib/ test/
+<pre class="prettyprint source"><code>npx simple-esm-lint --disable camelcase --disable id-length lib/ test/
 </code></pre>
 <h3>Disabling Rules</h3>
 <p>Use the <code>--disable</code> option to turn off a rule for all files:</p>
-<pre class="prettyprint source"><code>npx simple-lint --disable prefer-template lib/
+<pre class="prettyprint source"><code>npx simple-esm-lint --disable prefer-template lib/
 </code></pre>
 <p>To turn off a rule in part of a file, use a directive comment:</p>
-<pre class="prettyprint source lang-javascript"><code>// simple-lint-disable-next-line no-eval
+<pre class="prettyprint source lang-javascript"><code>// simple-esm-lint-disable-next-line no-eval
 eval(code);
 
-/* simple-lint-disable no-eval */
+/* simple-esm-lint-disable no-eval */
 eval(code);
-/* simple-lint-enable no-eval */
+/* simple-esm-lint-enable no-eval */
 
-eval(code); // simple-lint-disable-line no-eval
+eval(code); // simple-esm-lint-disable-line no-eval
 </code></pre>
 <p>A directive without rule names applies to all rules. Text after <code>--</code> is a description:
-<code>// simple-lint-disable-line no-eval -- trusted input</code>.</p>
-<p>simple-lint reports a directive as unused if it names an enabled rule that reported nothing.</p>
+<code>// simple-esm-lint-disable-line no-eval -- trusted input</code>.</p>
+<p>simple-esm-lint reports a directive as unused if it names an enabled rule that reported nothing. It
+reports a directive that names a rule that simple-esm-lint doesn't have. The <code>simple-lint-</code> forms of
+simple-esm-lint's former name work too.</p>
 <h3>Ignoring Files</h3>
 <p>Use the <code>--ignore-pattern</code> option to skip files or directories. In a pattern, <code>*</code> and <code>?</code> match
 within a file or directory name, and <code>**</code> matches any number of directories:</p>
-<pre class="prettyprint source"><code>npx simple-lint --ignore-pattern lib/vendor --ignore-pattern '**/*.min.js' lib/
+<pre class="prettyprint source"><code>npx simple-esm-lint --ignore-pattern lib/vendor --ignore-pattern '**/*.min.js' lib/
 </code></pre>
 <h3>Globals</h3>
-<p>simple-lint knows the ECMAScript and browser globals. It reports any other undeclared name (the
+<p>simple-esm-lint knows the ECMAScript and browser globals. It reports any other undeclared name (the
 <code>no-undef</code> rule). Use the <code>--global</code> option to define the globals of another environment, such as
 Node.js or a test framework:</p>
-<pre class="prettyprint source"><code>npx simple-lint --global process --global Buffer lib/
+<pre class="prettyprint source"><code>npx simple-esm-lint --global process --global Buffer lib/
 </code></pre>
 <p>To define a global for a single file, use a <code>/* global */</code> comment:</p>
 <pre class="prettyprint source lang-javascript"><code>/* global process, describe, it */
@@ -277,9 +280,9 @@ Node.js or a test framework:</p>
 <p>In Node.js modules you can also import the Node.js globals, for example
 <code>import process from 'node:process'</code>.</p>
 <h3>Line Length</h3>
-<p>simple-lint reports lines longer than 140 characters (the <code>max-len</code> rule). Use the <code>--max-len</code>
+<p>simple-esm-lint reports lines longer than 140 characters (the <code>max-len</code> rule). Use the <code>--max-len</code>
 option if your project uses a different maximum:</p>
-<pre class="prettyprint source"><code>npx simple-lint --max-len 100 lib/
+<pre class="prettyprint source"><code>npx simple-esm-lint --max-len 100 lib/
 </code></pre>
 <h2>Replacing ESLint</h2>
 <p>To replace ESLint in a project of JavaScript ES modules:</p>
@@ -289,7 +292,7 @@ option if your project uses a different maximum:</p>
 <code>globals</code>. Delete <code>eslint.config.js</code>.</p>
 </li>
 <li>
-<p>Install <code>simple-esm-lint</code> and run it instead: <code>npx simple-lint lib/ test/</code>.</p>
+<p>Install <code>simple-esm-lint</code> and run it instead: <code>npx simple-esm-lint lib/ test/</code>.</p>
 </li>
 <li>
 <p>Turn off the rules you don't want with <code>--disable</code>. See
@@ -299,7 +302,7 @@ option if your project uses a different maximum:</p>
 <p>What stays the same:</p>
 <ul>
 <li>
-<p><strong>Rule names.</strong> The rules that simple-lint shares with ESLint have ESLint's names.</p>
+<p><strong>Rule names.</strong> The rules that simple-esm-lint shares with ESLint have ESLint's names.</p>
 </li>
 <li>
 <p><strong>Rule behavior.</strong> A shared rule reports the same problems as ESLint's rule does with the same
@@ -307,10 +310,10 @@ setting, at the same positions, with the same messages. The one exception is <co
 reports more (see <a href="#rules">Rules</a>).</p>
 </li>
 <li>
-<p><strong>Comments in your code.</strong> simple-lint accepts ESLint's <code>eslint-disable</code>, <code>eslint-enable</code>,
+<p><strong>Comments in your code.</strong> simple-esm-lint accepts ESLint's <code>eslint-disable</code>, <code>eslint-enable</code>,
 <code>eslint-disable-line</code>, and <code>eslint-disable-next-line</code> comments, and <code>/* global */</code> comments. A
-comment for a rule that simple-lint doesn't have is ignored. In new code, use the <code>simple-lint-</code>
-forms.</p>
+comment that names a rule that simple-esm-lint doesn't have is reported, so remove that rule from
+the comment. In new code, use the <code>simple-esm-lint-</code> forms.</p>
 </li>
 </ul>
 <p>What is different:</p>
@@ -320,21 +323,21 @@ forms.</p>
 they have no options. The only setting is the maximum line length (<code>--max-len</code>).</p>
 </li>
 <li>
-<p><strong>There are no plugins.</strong> simple-lint lints JavaScript ES modules. It doesn't lint TypeScript,
+<p><strong>There are no plugins.</strong> simple-esm-lint lints JavaScript ES modules. It doesn't lint TypeScript,
 JSX, or CommonJS.</p>
 </li>
 <li>
-<p><strong>There is no <code>--fix</code> option.</strong> simple-lint reports problems and doesn't change your files.</p>
+<p><strong>There is no <code>--fix</code> option.</strong> simple-esm-lint reports problems and doesn't change your files.</p>
 </li>
 <li>
 <p><strong>Some ESLint rules are left out,</strong> each for a reason: the rule can't report anything in an ES
 module, another rule covers it, it reports too much correct code, or it does nothing until a
 project gives it a list of its own. The formatting rules that ESLint deprecated are left out as
-well. See
-<a href="https://craigahobbs.github.io/simple-lint/rules/#url=left-out-eslint-rules.md">ESLint rules left out</a>.</p>
+well. See <a href="https://craigahobbs.github.io/simple-esm-lint/rules/#url=left-out-eslint-rules.md">ESLint rules left
+out</a>.</p>
 </li>
 </ul>
-<h2>Using simple-lint from JavaScript</h2>
+<h2>Using simple-esm-lint from JavaScript</h2>
 <p>The <code>lint</code> function takes source text and returns an array of messages. It doesn't use the file
 system or any Node.js API, so it also runs in the browser:</p>
 <pre class="prettyprint source lang-javascript"><code>import {lint} from 'simple-esm-lint';
@@ -355,8 +358,9 @@ relative import specifier and returns <code>null</code> (unknown) or an object w
 <code>exports</code> (a <code>Set</code> of export names, or <code>null</code> if unknown).</li>
 </ul>
 <h2>Development</h2>
-<p>This package is developed using <a href="https://github.com/craigahobbs/javascript-build#readme">javascript-build</a>.
-It was started using <a href="https://github.com/craigahobbs/javascript-template#readme">javascript-template</a>.</p></article>
+<p>This package is developed using
+<a href="https://github.com/craigahobbs/javascript-build#readme">javascript-build</a>. It was started using
+<a href="https://github.com/craigahobbs/javascript-template#readme">javascript-template</a>.</p></article>
     </section>
 
 
@@ -367,7 +371,7 @@ It was started using <a href="https://github.com/craigahobbs/javascript-template
 </div>
 
 <nav>
-    <h2><a href="index.html">Home</a></h2><h3>Modules</h3><ul><li><a href="module-lib_ast.html">lib/ast</a></li><li><a href="module-lib_flow.html">lib/flow</a></li><li><a href="module-lib_globals.html">lib/globals</a></li><li><a href="module-lib_linter.html">lib/linter</a></li><li><a href="module-lib_main.html">lib/main</a></li><li><a href="module-lib_parser.html">lib/parser</a></li><li><a href="module-lib_rules.html">lib/rules</a></li><li><a href="module-lib_scope.html">lib/scope</a></li><li><a href="module-lib_simpleLint.html">lib/simpleLint</a></li></ul><h3>Classes</h3><ul><li><a href="module-lib_parser.ParseError.html">ParseError</a></li><li><a href="module-lib_scope.Reference.html">Reference</a></li><li><a href="module-lib_scope.Scope.html">Scope</a></li><li><a href="module-lib_scope.Variable.html">Variable</a></li></ul>
+    <h2><a href="index.html">Home</a></h2><h3>Modules</h3><ul><li><a href="module-lib_ast.html">lib/ast</a></li><li><a href="module-lib_flow.html">lib/flow</a></li><li><a href="module-lib_globals.html">lib/globals</a></li><li><a href="module-lib_linter.html">lib/linter</a></li><li><a href="module-lib_main.html">lib/main</a></li><li><a href="module-lib_parser.html">lib/parser</a></li><li><a href="module-lib_rules.html">lib/rules</a></li><li><a href="module-lib_scope.html">lib/scope</a></li><li><a href="module-lib_simpleEsmLint.html">lib/simpleEsmLint</a></li></ul><h3>Classes</h3><ul><li><a href="module-lib_parser.ParseError.html">ParseError</a></li><li><a href="module-lib_scope.Reference.html">Reference</a></li><li><a href="module-lib_scope.Scope.html">Scope</a></li><li><a href="module-lib_scope.Variable.html">Variable</a></li></ul>
 </nav>
 
 <br class="clear">

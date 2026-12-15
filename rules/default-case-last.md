@@ -1,6 +1,6 @@
 # default-case-last
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Enforce `default` clauses in `switch` statements to be last
 

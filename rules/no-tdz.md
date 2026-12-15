@@ -1,6 +1,6 @@
 # no-tdz
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow using a let, const, or class variable before its declaration (temporal dead zone)
 

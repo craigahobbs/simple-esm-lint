@@ -1,6 +1,6 @@
 # no-useless-return
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow redundant return statements
 
@@ -51,5 +51,5 @@ function update(item) {
 ## ESLint
 
 This rule matches ESLint's [no-useless-return](https://eslint.org/docs/latest/rules/no-useless-return).
-simple-lint follows the statement structure of the function instead of ESLint's code path analysis,
+simple-esm-lint follows the statement structure of the function instead of ESLint's code path analysis,
 which gives the same results in practice.

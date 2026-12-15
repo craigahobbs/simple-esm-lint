@@ -1,6 +1,6 @@
 # no-loop-func
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow function declarations that contain unsafe references inside loop statements
 

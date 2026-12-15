@@ -1,6 +1,6 @@
 # sort-imports
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Enforce sorted import declarations within modules
 

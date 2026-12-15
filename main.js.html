@@ -27,7 +27,7 @@
     <section>
         <article>
             <pre class="prettyprint source linenums"><code>// Licensed under the MIT License
-// https://github.com/craigahobbs/simple-lint/blob/main/LICENSE
+// https://github.com/craigahobbs/simple-esm-lint/blob/main/LICENSE
 
 /** @module lib/main */
 
@@ -46,10 +46,10 @@ const ruleSummaryCount = 50;
 
 
 const usage = `\
-usage: simple-lint [-h] [--ignore-pattern GLOB]... [--disable RULE]... [--global NAME]...
-                   [--max-len N] PATH...
+usage: simple-esm-lint [-h] [--ignore-pattern GLOB]... [--disable RULE]... [--global NAME]...
+                       [--max-len N] PATH...
 
-simple-lint - find errors and inconsistencies in JavaScript ES modules
+simple-esm-lint - find errors and inconsistencies in JavaScript ES modules
 
 positional arguments:
   PATH                   the JavaScript files or directories to lint
@@ -61,11 +61,11 @@ options:
   --global NAME          define a global variable (e.g. "process")
   --max-len N            the maximum line length (default is 140)
 
-The rules are documented at https://craigahobbs.github.io/simple-lint/rules/`;
+The rules are documented at https://craigahobbs.github.io/simple-esm-lint/rules/`;
 
 
 /**
- * The simple-lint command-line application entry point
+ * The simple-esm-lint command-line application entry point
  *
  * @param {string[]} args - The command-line arguments
  * @param {Object} [options = {}] - The options object
@@ -82,7 +82,7 @@ export function main(args, options = {}) {
         if (error.syscall === undefined) {
             throw error;
         }
-        log(`simple-lint: error: ${error.message}`);
+        log(`simple-esm-lint: error: ${error.message}`);
         return 2;
     }
 }
@@ -103,7 +103,7 @@ function lintPaths(args, cwd, log) {
             return 0;
         } else if (arg === '--ignore-pattern' || arg === '--disable' || arg === '--global' || arg === '--max-len') {
             if (argValue === null &amp;&amp; ix + 1 === args.length) {
-                log(`simple-lint: error: argument ${arg}: expected one argument\n\n${usage}`);
+                log(`simple-esm-lint: error: argument ${arg}: expected one argument\n\n${usage}`);
                 return 2;
             }
             const value = argValue ?? args[++ix];
@@ -113,25 +113,25 @@ function lintPaths(args, cwd, log) {
                 globals.push(value);
             } else if (arg === '--max-len') {
                 if (!/^[1-9]\d*$/.test(value)) {
-                    log(`simple-lint: error: argument --max-len: invalid line length '${value}'\n\n${usage}`);
+                    log(`simple-esm-lint: error: argument --max-len: invalid line length '${value}'\n\n${usage}`);
                     return 2;
                 }
                 maxLen = Number(value);
             } else if (ruleNames.has(value)) {
                 rules.delete(value);
             } else {
-                log(`simple-lint: error: unknown rule '${value}'\n\n${usage}`);
+                log(`simple-esm-lint: error: unknown rule '${value}'\n\n${usage}`);
                 return 2;
             }
         } else if (arg.startsWith('-')) {
-            log(`simple-lint: error: unrecognized argument '${args[ix]}'\n\n${usage}`);
+            log(`simple-esm-lint: error: unrecognized argument '${args[ix]}'\n\n${usage}`);
             return 2;
         } else {
             paths.push(arg);
         }
     }
     if (paths.length === 0) {
-        log(`simple-lint: error: no paths specified\n\n${usage}`);
+        log(`simple-esm-lint: error: no paths specified\n\n${usage}`);
         return 2;
     }
 
@@ -140,7 +140,7 @@ function lintPaths(args, cwd, log) {
     for (const path of paths) {
         const absPath = resolve(cwd, path);
         if (!existsSync(absPath)) {
-            log(`simple-lint: error: no such file or directory '${path}'`);
+            log(`simple-esm-lint: error: no such file or directory '${path}'`);
             return 2;
         }
         collectFiles(absPath, files);
@@ -312,7 +312,7 @@ function getModuleExports(path, exportsCache, seen) {
 </div>
 
 <nav>
-    <h2><a href="index.html">Home</a></h2><h3>Modules</h3><ul><li><a href="module-lib_ast.html">lib/ast</a></li><li><a href="module-lib_flow.html">lib/flow</a></li><li><a href="module-lib_globals.html">lib/globals</a></li><li><a href="module-lib_linter.html">lib/linter</a></li><li><a href="module-lib_main.html">lib/main</a></li><li><a href="module-lib_parser.html">lib/parser</a></li><li><a href="module-lib_rules.html">lib/rules</a></li><li><a href="module-lib_scope.html">lib/scope</a></li><li><a href="module-lib_simpleLint.html">lib/simpleLint</a></li></ul><h3>Classes</h3><ul><li><a href="module-lib_parser.ParseError.html">ParseError</a></li><li><a href="module-lib_scope.Reference.html">Reference</a></li><li><a href="module-lib_scope.Scope.html">Scope</a></li><li><a href="module-lib_scope.Variable.html">Variable</a></li></ul>
+    <h2><a href="index.html">Home</a></h2><h3>Modules</h3><ul><li><a href="module-lib_ast.html">lib/ast</a></li><li><a href="module-lib_flow.html">lib/flow</a></li><li><a href="module-lib_globals.html">lib/globals</a></li><li><a href="module-lib_linter.html">lib/linter</a></li><li><a href="module-lib_main.html">lib/main</a></li><li><a href="module-lib_parser.html">lib/parser</a></li><li><a href="module-lib_rules.html">lib/rules</a></li><li><a href="module-lib_scope.html">lib/scope</a></li><li><a href="module-lib_simpleEsmLint.html">lib/simpleEsmLint</a></li></ul><h3>Classes</h3><ul><li><a href="module-lib_parser.ParseError.html">ParseError</a></li><li><a href="module-lib_scope.Reference.html">Reference</a></li><li><a href="module-lib_scope.Scope.html">Scope</a></li><li><a href="module-lib_scope.Variable.html">Variable</a></li></ul>
 </nav>
 
 <br class="clear">

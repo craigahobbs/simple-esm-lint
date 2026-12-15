@@ -1,6 +1,6 @@
 # no-script-url
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow `javascript:` URLs
 

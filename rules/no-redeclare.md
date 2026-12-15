@@ -1,6 +1,6 @@
 # no-redeclare
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow variable redeclaration
 
@@ -10,7 +10,7 @@ that looks like it creates a fresh variable actually overwrites one that is alre
 
 In practice this rule reports repeated `var` declarations, and `var` declarations that redeclare a
 function parameter. Duplicate `let`, `const`, `class`, and `import` declarations are syntax errors,
-which simple-lint reports as parsing errors. The rule also reports a name declared in more than one
+which simple-esm-lint reports as parsing errors. The rule also reports a name declared in more than one
 `/* global */` comment, and a `/* global */` comment that declares a built-in global.
 
 

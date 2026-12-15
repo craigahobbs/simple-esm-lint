@@ -1,6 +1,6 @@
 # no-object-constructor
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow calls to the `Object` constructor without an argument
 

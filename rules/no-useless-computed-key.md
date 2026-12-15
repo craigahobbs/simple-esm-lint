@@ -1,6 +1,6 @@
 # no-useless-computed-key
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow unnecessary computed property keys in objects and classes
 

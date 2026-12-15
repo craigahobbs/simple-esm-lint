@@ -1,6 +1,6 @@
 # no-useless-rename
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow renaming import, export, and destructured assignments to the same name
 

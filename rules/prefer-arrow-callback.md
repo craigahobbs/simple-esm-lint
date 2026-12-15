@@ -1,6 +1,6 @@
 # prefer-arrow-callback
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Require using arrow functions for callbacks
 

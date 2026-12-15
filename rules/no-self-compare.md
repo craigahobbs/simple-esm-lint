@@ -1,6 +1,6 @@
 # no-self-compare
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow comparisons where both sides are exactly the same
 

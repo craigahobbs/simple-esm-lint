@@ -1,6 +1,6 @@
 # id-length
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Enforce minimum and maximum identifier lengths
 

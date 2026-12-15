@@ -1,11 +1,12 @@
 # ESLint Rules Left Out
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
-simple-lint leaves out the following ESLint core rules. It also leaves out ESLint's deprecated rules:
-the formatting rules that moved to [ESLint Stylistic](https://eslint.style) (`indent`, `semi`,
-`padded-blocks`, ...), the Node.js and CommonJS rules (`no-process-exit`, `global-require`, ...), and
-rules replaced by newer rules that simple-lint implements (`no-new-object`, `no-native-reassign`, ...).
+simple-esm-lint leaves out the following ESLint core rules. It also leaves out ESLint's deprecated
+rules: the formatting rules that moved to [ESLint Stylistic](https://eslint.style) (`indent`,
+`semi`, `padded-blocks`, ...), the Node.js and CommonJS rules (`no-process-exit`, `global-require`,
+...), and rules replaced by newer rules that simple-esm-lint implements (`no-new-object`,
+`no-native-reassign`, ...).
 
 | Rule | Reason |
 | --- | --- |
@@ -31,7 +32,7 @@ rules replaced by newer rules that simple-lint implements (`no-new-object`, `no-
 | `id-denylist` | No default behavior: it reports only the identifiers a project bans |
 | `id-match` | No default behavior: it enforces a naming pattern a project chooses; `camelcase` covers naming consistency |
 | `unicode-bom` | Formatting: whether a file starts with a byte order mark is an editor setting |
-| `no-void` | Conflicts: `void promise()` is how simple-lint's `no-floating-promise` marks a promise as deliberately ignored |
+| `no-void` | Conflicts: `void promise()` is how simple-esm-lint's `no-floating-promise` marks a promise as deliberately ignored |
 | `require-atomic-updates` | Frequent false positives; ESLint removed it from its recommended set |
 | `default-case` | Forces an empty `default:` even when every case is handled |
 | `guard-for-in` | Forces an `if` into every `for-in`, even over plain objects |

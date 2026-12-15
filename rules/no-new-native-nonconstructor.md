@@ -1,6 +1,6 @@
 # no-new-native-nonconstructor
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow 'new' operators with global non-constructor functions
 

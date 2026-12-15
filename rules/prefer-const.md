@@ -1,6 +1,6 @@
 # prefer-const
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Require 'const' declarations for variables that are never reassigned
 

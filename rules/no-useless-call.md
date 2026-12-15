@@ -1,6 +1,6 @@
 # no-useless-call
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow unnecessary calls to `.call()` and `.apply()`
 

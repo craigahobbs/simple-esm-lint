@@ -1,6 +1,6 @@
 # no-unused-result
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow calling methods and functions that return a new value without using the result
 

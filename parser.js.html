@@ -27,7 +27,7 @@
     <section>
         <article>
             <pre class="prettyprint source linenums"><code>// Licensed under the MIT License
-// https://github.com/craigahobbs/simple-lint/blob/main/LICENSE
+// https://github.com/craigahobbs/simple-esm-lint/blob/main/LICENSE
 
 /** @module lib/parser */
 
@@ -252,9 +252,6 @@ class CoverErrors {
 }
 
 
-// Legacy octal escape sequence (in raw string text)
-
-
 // Throw a parse error
 function raise(pos, message) {
     throw new ParseError(message, pos);
@@ -269,15 +266,11 @@ function checkBindingName(node) {
 }
 
 
-// Check a function's parameter names (no duplicates, no "eval" or "arguments")
+// Check that a function's parameter names are unique (the names are checked when parsed)
 function checkParams(node) {
     const names = new Set();
-    if (node.id !== null) {
-        checkBindingName(node.id);
-    }
     for (const param of node.params) {
         for (const ident of getPatternIdentifiers(param)) {
-            checkBindingName(ident);
             if (names.has(ident.name)) {
                 raise(ident.start, 'Argument name clash');
             }
@@ -459,7 +452,7 @@ class Parser {
 
     readToken(ch) {
         // Identifier or keyword
-        if (isIdStart(ch) || ch === 92 || (ch > 127 &amp;&amp; isIdStart(this.src.codePointAt(this.pos)))) {
+        if (isIdStart(ch > 127 ? this.src.codePointAt(this.pos) : ch) || ch === 92) {
             this.value = this.readWord();
             this.type = 'name';
             return;
@@ -559,11 +552,12 @@ class Parser {
         if (src.charCodeAt(this.pos) === 123) {
             const end = src.indexOf('}', this.pos);
             const hex = end === -1 ? '' : src.slice(this.pos + 1, end);
-            if (!/^[0-9a-fA-F]+$/.test(hex) || parseInt(hex, 16) > 0x10ffff) {
+            const codePoint = parseInt(hex, 16);
+            if (!/^[0-9a-fA-F]+$/.test(hex) || codePoint > 0x10ffff) {
                 raise(start - 2, 'Invalid Unicode escape sequence');
             }
             this.pos = end + 1;
-            return parseInt(hex, 16);
+            return codePoint;
         }
         const hex = src.slice(this.pos, this.pos + 4);
         if (!/^[0-9a-fA-F]{4}$/.test(hex)) {
@@ -933,11 +927,9 @@ class Parser {
         if (strictReserved.has(name)) {
             raise(pos, `The keyword '${name}' is reserved`);
         }
-        if (name === 'await' &amp;&amp; this.inStaticBlock) {
-            raise(pos, 'Cannot use await in class static initialization block');
-        }
         if (name === 'await') {
-            raise(pos, "Cannot use 'await' as identifier inside an async function");
+            raise(pos, this.inStaticBlock
+                ? 'Cannot use await in class static initialization block' : "Cannot use 'await' as identifier inside an async function");
         }
     }
 
@@ -1002,7 +994,7 @@ class Parser {
 
     parseStatement(context) {
         const node = this.startNode();
-        const isSingle = context === 'sub' || context === 'if' || context === 'label';
+        const isSingle = context === 'sub';
         if (this.type === 'name' &amp;&amp; !this.escaped) {
             switch (this.value) {
             case 'break':
@@ -1099,7 +1091,7 @@ class Parser {
         const startType = this.type;
         const expr = this.parseExpression();
         if (startType === 'name' &amp;&amp; expr.type === 'Identifier' &amp;&amp; this.eat(':')) {
-            return this.parseLabeled(node, expr, context === 'sub' || context === 'if' ? 'sub' : 'label');
+            return this.parseLabeled(node, expr);
         }
         node.expression = expr;
         this.semicolon();
@@ -1182,7 +1174,7 @@ class Parser {
         return this.finishNode(node, isBreak ? 'BreakStatement' : 'ContinueStatement');
     }
 
-    parseLabeled(node, expr, context) {
+    parseLabeled(node, expr) {
         for (const label of this.labels) {
             if (label.name === expr.name) {
                 raise(expr.start, `Label '${expr.name}' is already declared`);
@@ -1194,7 +1186,7 @@ class Parser {
             this.labels[ix].kind = kind;
         }
         this.labels.push({'name': expr.name, kind, 'statementStart': this.start});
-        node.body = this.parseStatement(context);
+        node.body = this.parseStatement('sub');
         this.labels.pop();
         node.label = expr;
         return this.finishNode(node, 'LabeledStatement');
@@ -1318,8 +1310,8 @@ class Parser {
     parseIf(node) {
         this.next();
         node.test = this.parseParenExpression();
-        node.consequent = this.parseStatement('if');
-        node.alternate = this.eatName('else') ? this.parseStatement('if') : null;
+        node.consequent = this.parseStatement('sub');
+        node.alternate = this.eatName('else') ? this.parseStatement('sub') : null;
         return this.finishNode(node, 'IfStatement');
     }
 
@@ -1441,7 +1433,7 @@ class Parser {
         if (this.type === '[') {
             const node = this.startNode();
             this.next();
-            node.elements = this.parseBindingList(']', true);
+            node.elements = this.parseBindingList(']');
             return this.finishNode(node, 'ArrayPattern');
         }
         if (this.type === '{') {
@@ -1450,13 +1442,13 @@ class Parser {
         return this.parseBindingIdent();
     }
 
-    parseBindingList(close, allowEmpty) {
+    parseBindingList(close) {
         const elements = [];
         while (!this.eat(close)) {
             if (elements.length !== 0) {
                 this.expect(',');
             }
-            if (allowEmpty &amp;&amp; this.type === ',') {
+            if (close === ']' &amp;&amp; this.type === ',') {
                 elements.push(null);
             } else if (this.eat(close)) {
                 break;
@@ -1563,7 +1555,7 @@ class Parser {
     parseFunctionRest(node, isMethod, allowSuperCall) {
         const saved = this.enterFunction(node.async, node.generator, false, isMethod, allowSuperCall);
         this.expect('(');
-        node.params = this.parseBindingList(')', false);
+        node.params = this.parseBindingList(')');
         this.parseFunctionBody(node, false);
         this.exitFunction(saved);
     }
@@ -1572,7 +1564,6 @@ class Parser {
         if (isArrow &amp;&amp; this.type !== '{') {
             node.body = this.parseMaybeAssign(this.noIn);
             node.expression = true;
-            checkParams(node);
             return;
         }
         const body = this.startNode();
@@ -1646,7 +1637,7 @@ class Parser {
 
         // Check private name references
         this.privateScopes.pop();
-        const parentScope = this.privateScopes.length !== 0 ? this.privateScopes[this.privateScopes.length - 1] : null;
+        const parentScope = this.privateScopes.at(-1) ?? null;
         for (const ident of privateScope.used) {
             if (!privateScope.declared.has(ident.name)) {
                 if (parentScope === null) {
@@ -1756,7 +1747,7 @@ class Parser {
 
         // Declare private name
         if (node.key.type === 'PrivateIdentifier') {
-            const privateScope = this.privateScopes[this.privateScopes.length - 1];
+            const privateScope = this.privateScopes.at(-1);
             const privateKind = `${isStatic ? 'static ' : ''}${result.type === 'PropertyDefinition' ? 'field' : kind}`;
             const prevKind = privateScope.declared.get(node.key.name);
             if (prevKind !== undefined &amp;&amp; !(
@@ -2137,8 +2128,7 @@ class Parser {
     }
 
     parseMaybeUnary(coverErrors) {
-        const {start} = this;
-        const {type} = this;
+        const {start, type} = this;
 
         // Await
         if (this.inAsync &amp;&amp; this.isName('await')) {
@@ -2806,7 +2796,7 @@ class Parser {
 </div>
 
 <nav>
-    <h2><a href="index.html">Home</a></h2><h3>Modules</h3><ul><li><a href="module-lib_ast.html">lib/ast</a></li><li><a href="module-lib_flow.html">lib/flow</a></li><li><a href="module-lib_globals.html">lib/globals</a></li><li><a href="module-lib_linter.html">lib/linter</a></li><li><a href="module-lib_main.html">lib/main</a></li><li><a href="module-lib_parser.html">lib/parser</a></li><li><a href="module-lib_rules.html">lib/rules</a></li><li><a href="module-lib_scope.html">lib/scope</a></li><li><a href="module-lib_simpleLint.html">lib/simpleLint</a></li></ul><h3>Classes</h3><ul><li><a href="module-lib_parser.ParseError.html">ParseError</a></li><li><a href="module-lib_scope.Reference.html">Reference</a></li><li><a href="module-lib_scope.Scope.html">Scope</a></li><li><a href="module-lib_scope.Variable.html">Variable</a></li></ul>
+    <h2><a href="index.html">Home</a></h2><h3>Modules</h3><ul><li><a href="module-lib_ast.html">lib/ast</a></li><li><a href="module-lib_flow.html">lib/flow</a></li><li><a href="module-lib_globals.html">lib/globals</a></li><li><a href="module-lib_linter.html">lib/linter</a></li><li><a href="module-lib_main.html">lib/main</a></li><li><a href="module-lib_parser.html">lib/parser</a></li><li><a href="module-lib_rules.html">lib/rules</a></li><li><a href="module-lib_scope.html">lib/scope</a></li><li><a href="module-lib_simpleEsmLint.html">lib/simpleEsmLint</a></li></ul><h3>Classes</h3><ul><li><a href="module-lib_parser.ParseError.html">ParseError</a></li><li><a href="module-lib_scope.Reference.html">Reference</a></li><li><a href="module-lib_scope.Scope.html">Scope</a></li><li><a href="module-lib_scope.Variable.html">Variable</a></li></ul>
 </nav>
 
 <br class="clear">

@@ -1,6 +1,6 @@
 # no-throw-literal
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow throwing literals as exceptions
 

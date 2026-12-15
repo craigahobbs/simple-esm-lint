@@ -1,6 +1,6 @@
 # getter-return
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Enforce return statements in getters
 

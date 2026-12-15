@@ -1,6 +1,6 @@
 # no-self-assign
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow assignments where both sides are exactly the same
 

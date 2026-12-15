@@ -1,6 +1,6 @@
 # no-unsafe-finally
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow control flow statements in finally blocks
 

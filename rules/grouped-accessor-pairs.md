@@ -1,6 +1,6 @@
 # grouped-accessor-pairs
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Require grouped accessor pairs in object literals and classes
 
