@@ -1,7 +1,7 @@
 {
     "type": "module",
     "name": "simple-esm-lint",
-    "version": "0.9.0",
+    "version": "1.0.0",
     "description": "simple-esm-lint - a fast, zero-dependency linter for JavaScript ES modules",
     "keywords": [
         "code quality",

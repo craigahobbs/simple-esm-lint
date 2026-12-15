@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.0.0 (2026-12-15)
+
+- [2237710](https://github.com/craigahobbs/simple-esm-lint/commit/2237710) - Rename simple-lint to simple-esm-lint, the npm package's name \(the command is now simple-esm-lint\)
+
+- [8c97217](https://github.com/craigahobbs/simple-esm-lint/commit/8c97217) - Simplify the parser, scope analysis, and rules; fix two bugs
+
+- [b8ebb37](https://github.com/craigahobbs/simple-esm-lint/commit/b8ebb37) - Optimize linting performance \(about 15% faster\)
+
+- [75b1d90](https://github.com/craigahobbs/simple-esm-lint/commit/75b1d90) - Report a directive comment that names an unknown rule
+
+- [dcde508](https://github.com/craigahobbs/simple-esm-lint/commit/dcde508) - README - add the npm version badge
+
 ## 0.9.0 (2026-12-15)
 
 - [85afc9a](https://github.com/craigahobbs/simple-esm-lint/commit/85afc9a) - Rename the npm package to simple-esm-lint \(the command is still simple-lint\)
