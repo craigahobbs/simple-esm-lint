@@ -41,5 +41,5 @@ const origin = new Point(0, 0);
 
 ## ESLint
 
-simple-lint adds this rule. ESLint's [new-cap](https://eslint.org/docs/latest/rules/new-cap) reports
-calling any capitalized function without `new`, based only on its name.
+ESLint's [new-cap](https://eslint.org/docs/latest/rules/new-cap) is
+related: it reports calling a capitalized function without `new`.

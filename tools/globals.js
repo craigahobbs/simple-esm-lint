@@ -4,7 +4,6 @@
 // Generate lib/globals.js from the "globals" package (https://github.com/sindresorhus/globals, MIT License)
 // usage: node tools/globals.js > lib/globals.js
 
-/* eslint-disable no-console */
 
 import {createRequire} from 'node:module';
 import process from 'node:process';

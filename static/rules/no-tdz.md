@@ -11,6 +11,10 @@ binding there throws a `ReferenceError`.
 This rule reports uses that appear before the declaration and run as part of the same code. It
 doesn't report uses inside nested functions, which may run after the declaration.
 
+A class's static field initializers and static blocks run when the class is defined, so a use there
+is reported. Instance field initializers and methods run later, so a use there isn't. A class's own
+name can't be used in its `extends` expression or in the computed keys of its members.
+
 A declaration's own initializer is in its temporal dead zone (`const size = size || 10`), and so is
 the expression of a `for-in` or `for-of` loop that declares the variable (`for (const item of
 item.children)`). In a destructuring declaration, the variables are initialized from left to right,
@@ -28,6 +32,13 @@ let count = 1;
 ```javascript
 const total = price * quantity;
 const price = 10;
+```
+
+```javascript
+class Shape {
+    static unit = defaultUnit;
+}
+const defaultUnit = 'px';
 ```
 
 
@@ -50,7 +61,6 @@ start();
 
 ## ESLint
 
-simple-lint adds this rule. ESLint's
-[no-use-before-define](https://eslint.org/docs/latest/rules/no-use-before-define) reports any use
-that appears before a declaration in the source, including safe uses inside functions that are
-called later.
+ESLint's
+[no-use-before-define](https://eslint.org/docs/latest/rules/no-use-before-define) is related: it
+reports any use that appears before the declaration in the source.

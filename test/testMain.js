@@ -3,15 +3,15 @@
 
 import {dirname, join} from 'node:path';
 import {globToRegExp, main} from '../lib/main.js';
-import {mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync} from 'node:fs';
+import {mkdirSync, mkdtempSync, rmSync, symlinkSync, unlinkSync, writeFileSync} from 'node:fs';
 import {strict as assert} from 'node:assert';
 import test from 'node:test';
 import {tmpdir} from 'node:os';
 
 
 // Create a temporary directory with files (and symbolic links), run the main entry point in it, and return the exit
-// code and output
-function runMain(files, args, links = {}) {
+// code and output. The optional onLog function is called with the directory and each output line.
+function runMain(files, args, links = {}, onLog = null) {
     const cwd = mkdtempSync(join(tmpdir(), 'simple-lint-'));
     try {
         for (const [path, content] of Object.entries(files)) {
@@ -22,7 +22,13 @@ function runMain(files, args, links = {}) {
             symlinkSync(target, join(cwd, path));
         }
         const output = [];
-        const code = main(args, {cwd, 'log': (line) => output.push(line)});
+        const code = main(args, {
+            cwd,
+            'log': (line) => {
+                output.push(line);
+                onLog?.(cwd, line);
+            }
+        });
         return [code, output.join('\n')];
     } finally {
         rmSync(cwd, {'recursive': true});
@@ -42,10 +48,10 @@ test('main, default options', () => {
     const output = [];
     const {log} = console;
     try {
-        console.log = (line) => output.push(line); // eslint-disable-line no-console
+        console.log = (line) => output.push(line);
         assert.equal(main(['--help']), 0);
     } finally {
-        console.log = log; // eslint-disable-line no-console
+        console.log = log;
     }
     assert.match(output.join('\n'), /^usage: simple-lint/);
 });
@@ -60,7 +66,7 @@ test('main, usage errors', () => {
     assert.equal(code, 2);
     assert.match(output, /^simple-lint: error: unrecognized argument '--bad'\n\nusage: simple-lint/);
 
-    for (const option of ['--ignore-pattern', '--disable', '--global']) {
+    for (const option of ['--ignore-pattern', '--disable', '--global', '--max-len']) {
         [code, output] = runMain({}, ['lib', option]);
         assert.equal(code, 2);
         assert.ok(output.startsWith(`simple-lint: error: argument ${option}: expected one argument\n\nusage: simple-lint`));
@@ -73,6 +79,81 @@ test('main, usage errors', () => {
     [code, output] = runMain({}, ['--disable', 'no-such-rule', 'lib']);
     assert.equal(code, 2);
     assert.match(output, /^simple-lint: error: unknown rule 'no-such-rule'\n\nusage: simple-lint/);
+
+    for (const value of ['0', '-1', '1.5', 'abc', '']) {
+        [code, output] = runMain({}, ['--max-len', value, 'lib']);
+        assert.equal(code, 2);
+        assert.ok(output.startsWith(`simple-lint: error: argument --max-len: invalid line length '${value}'\n\nusage: simple-lint`));
+    }
+});
+
+
+test('main, option values with equals', () => {
+    const files = {
+        'a.js': `debugger;\nexport const value = '${'a'.repeat(100)}';\nexport const other = process;\n`,
+        'lib/b.js': 'debugger;\n'
+    };
+    let [code, output] = runMain(files, ['--max-len=100', '--disable=no-debugger', '--global=process', '--ignore-pattern=lib', '.']);
+    assert.equal(code, 1);
+    assert.equal(output, 'a.js:2:1: This line has a length of 124. Maximum allowed is 100. (max-len)\n\n1 problem');
+
+    // An empty value is a value
+    [code, output] = runMain(files, ['--max-len=', 'a.js']);
+    assert.equal(code, 2);
+    assert.ok(output.startsWith("simple-lint: error: argument --max-len: invalid line length ''\n\nusage: simple-lint"));
+
+    // Only options take values
+    [code, output] = runMain(files, ['--bad=1', 'a.js']);
+    assert.equal(code, 2);
+    assert.match(output, /^simple-lint: error: unrecognized argument '--bad=1'\n\nusage: simple-lint/);
+    [code, output] = runMain(files, ['--help=1']);
+    assert.equal(code, 0);
+    assert.match(output, /^usage: simple-lint/);
+});
+
+
+test('main, file system error', () => {
+    // A file that can't be read (here, deleted while linting) is reported without a stack trace
+    const files = {'a.js': 'debugger;\n', 'b.js': 'debugger;\n'};
+    const [code, output] = runMain(files, ['.'], {}, (cwd, line) => {
+        if (line.startsWith('a.js:')) {
+            unlinkSync(join(cwd, 'b.js'));
+        }
+    });
+    assert.equal(code, 2);
+    const [problem, error] = output.split('\n');
+    assert.equal(problem, "a.js:1:1: Unexpected 'debugger' statement. (no-debugger)");
+    assert.match(error, /^simple-lint: error: ENOENT: no such file or directory, open '.*b\.js'$/);
+
+    // Any other error is not caught
+    assert.throws(
+        () => runMain(files, ['.'], {}, () => {
+            throw new Error('unexpected');
+        }),
+        {'message': 'unexpected'}
+    );
+});
+
+
+test('main, max-len', () => {
+    const files = {
+        'a.js': `export const value = '${'a'.repeat(120)}';\nexport const other = '${'b'.repeat(80)}';\n`
+    };
+    let [code, output] = runMain(files, ['a.js']);
+    assert.equal(code, 1);
+    assert.equal(output, 'a.js:1:1: This line has a length of 144. Maximum allowed is 140. (max-len)\n\n1 problem');
+
+    [code, output] = runMain(files, ['--max-len', '100', 'a.js']);
+    assert.equal(code, 1);
+    assert.equal(
+        output,
+        'a.js:1:1: This line has a length of 144. Maximum allowed is 100. (max-len)\n' +
+            'a.js:2:1: This line has a length of 104. Maximum allowed is 100. (max-len)\n\n2 problems'
+    );
+
+    [code, output] = runMain(files, ['--max-len', '150', 'a.js']);
+    assert.equal(code, 0);
+    assert.equal(output, '');
 });
 
 

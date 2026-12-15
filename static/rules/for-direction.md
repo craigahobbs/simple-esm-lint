@@ -9,8 +9,9 @@ condition. For example, a loop that runs while `i < length` but decrements `i` n
 until the counter is out of range). This is almost always a typo.
 
 The condition must compare the counter variable using `<`, `<=`, `>`, or `>=`, with the counter on
-either side. The update must be `i++`, `i--`, `i += n`, or `i -= n`, where `n` is a number literal
-(possibly negative). Other updates, such as `i += step` or `i *= 2`, aren't checked.
+either side. The update must be `i++`, `i--`, `i += n`, or `i -= n`, where `n` is a number whose
+value is known, such as a literal (possibly negative) or a `const` variable that is set to one.
+Other updates, such as `i *= 2` or `i += step` where `step` is a parameter, aren't checked.
 
 
 ## Incorrect

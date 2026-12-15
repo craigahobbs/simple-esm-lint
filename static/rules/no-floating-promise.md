@@ -104,7 +104,7 @@ export async function start() {
 
 ## ESLint
 
-simple-lint adds this rule. ESLint has no core equivalent. typescript-eslint's
+typescript-eslint's
 [no-floating-promises](https://typescript-eslint.io/rules/no-floating-promises/) and
 [no-misused-promises](https://typescript-eslint.io/rules/no-misused-promises/) report these
 mistakes for any promise, using type information.

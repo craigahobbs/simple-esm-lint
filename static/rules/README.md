@@ -1,6 +1,7 @@
 # simple-lint Rules
 
-simple-lint has a fixed set of rules with no options. The rules in the first table find errors - code
+simple-lint has a fixed set of rules. The only rule setting is the maximum line length (the
+`--max-len` command-line option). The rules in the first table find errors - code
 that is broken or almost certainly not what was intended. The rules in the second table keep code
 readable and consistent.
 
@@ -128,7 +129,7 @@ that simple-lint doesn't implement, each with the reason.
 | [grouped-accessor-pairs](#url=grouped-accessor-pairs.md) | Require grouped accessor pairs in object literals and classes |
 | [id-length](#url=id-length.md) | Enforce minimum and maximum identifier lengths |
 | [logical-assignment-operators](#url=logical-assignment-operators.md) | Require or disallow logical assignment operator shorthand |
-| [max-len](#url=max-len.md) | Enforce a maximum line length of 140 |
+| [max-len](#url=max-len.md) | Enforce a maximum line length (140 by default) |
 | [new-cap](#url=new-cap.md) | Require constructor names to begin with a capital letter |
 | [no-array-constructor](#url=no-array-constructor.md) | Disallow `Array` constructors |
 | [no-div-regex](#url=no-div-regex.md) | Disallow equal signs explicitly at the beginning of regular expressions |

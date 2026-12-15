@@ -15,7 +15,8 @@ The rule also reports browser globals whose names are easy to use by accident wi
 such as `name`, `event`, `status`, `parent`, `length`, `top`, `open`, and `close`. For example, a
 function that uses `event` without declaring it gets the global `window.event` instead of an error.
 Use `window.name` if the global is intended, otherwise declare the variable. A local variable or
-parameter with one of these names is fine.
+parameter with one of these names is fine, and so is a name that is declared with a
+`/* global name */` comment or the `--global` option.
 
 When an undeclared name matches a member of the enclosing class, and the reference is where `this` is
 that class (in a method, field initializer, or static block, or an arrow function inside one), the

@@ -64,7 +64,7 @@ export * from './util.js';
 
 ## ESLint
 
-simple-lint adds this rule. ESLint's core rules don't check imports against the file system - the
-closest are the [import/no-unresolved](https://github.com/import-js/eslint-plugin-import/blob/main/docs/rules/no-unresolved.md)
+The related ESLint rules are the
+[import/no-unresolved](https://github.com/import-js/eslint-plugin-import/blob/main/docs/rules/no-unresolved.md)
 and [import/named](https://github.com/import-js/eslint-plugin-import/blob/main/docs/rules/named.md)
 rules of the eslint-plugin-import plugin.

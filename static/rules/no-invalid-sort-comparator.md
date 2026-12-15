@@ -43,6 +43,6 @@ const byDate = events.toSorted((a, b) => (a.date < b.date ? -1 : (a.date > b.dat
 
 ## ESLint
 
-simple-lint adds this rule. ESLint's
-[array-callback-return](https://eslint.org/docs/latest/rules/array-callback-return) requires a sort
-comparator to return a value, but doesn't check what kind of value it returns.
+ESLint's
+[array-callback-return](https://eslint.org/docs/latest/rules/array-callback-return) is related: it
+requires a sort comparator to return a value.

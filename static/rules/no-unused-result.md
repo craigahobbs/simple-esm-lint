@@ -73,6 +73,6 @@ location.replace('/login');
 
 ## ESLint
 
-simple-lint adds this rule. ESLint's
-[no-unused-expressions](https://eslint.org/docs/latest/rules/no-unused-expressions) reports
-expressions that have no effect, but it allows all function calls.
+ESLint's
+[no-unused-expressions](https://eslint.org/docs/latest/rules/no-unused-expressions) is related:
+it reports expressions that have no effect.

@@ -4,10 +4,13 @@
     "version": "0.9.0",
     "description": "simple-lint - a fast, zero-dependency linter for JavaScript ES modules",
     "keywords": [
+        "code quality",
+        "es modules",
+        "eslint",
+        "esm",
+        "javascript",
         "lint",
         "linter",
-        "eslint",
-        "javascript",
         "static analysis"
     ],
     "homepage": "https://github.com/craigahobbs/simple-lint#readme",
@@ -28,6 +31,9 @@
         "bin/**/*",
         "lib/**/*"
     ],
+    "engines": {
+        "node": ">=20"
+    },
     "scripts": {
         "test": "node --test 'test/**/*.js'"
     },

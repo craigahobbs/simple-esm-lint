@@ -49,11 +49,26 @@ test('lint, options', () => {
     assert.deepEqual(lintMessages('foo();', {'globals': ['foo']}), []);
     assert.deepEqual(lintMessages('foo = 1;', {'globals': ['foo']}), []);
 
+    // A confusing browser global is reported unless it is declared
+    assert.deepEqual(lintMessages('foo(name);', {'globals': ['foo']}), [
+        "1:5 no-undef 'name' is a confusing browser global - use 'window.name' if that is intended, otherwise declare it."
+    ]);
+    assert.deepEqual(lintMessages('foo(name);', {'globals': ['foo', 'name']}), []);
+
     // rules
     assert.deepEqual(
         lintMessages('debugger; foo();', {'rules': new Set(['no-debugger'])}),
         ["1:1 no-debugger Unexpected 'debugger' statement."]
     );
+
+    // maxLen
+    const longLine = `export const value = '${'a'.repeat(80)}';`;
+    assert.deepEqual(lintMessages(longLine), []);
+    assert.deepEqual(lintMessages(longLine, {'maxLen': 104}), []);
+    assert.deepEqual(lintMessages(longLine, {'maxLen': 100}), ['1:1 max-len This line has a length of 104. Maximum allowed is 100.']);
+    const tabLine = `\t\t${longLine}`;
+    assert.deepEqual(lintMessages(tabLine, {'maxLen': 111}), ['1:1 max-len This line has a length of 112. Maximum allowed is 111.']);
+    assert.deepEqual(lintMessages(tabLine, {'maxLen': 112}), []);
 });
 
 
@@ -109,6 +124,16 @@ test('lint, directives', () => {
     assert.deepEqual(lintMessages('/* eslint-disable */\ndebugger;\n/* eslint-enable */\ndebugger;'), [
         "4:1 no-debugger Unexpected 'debugger' statement."
     ]);
+
+    // A disable or enable directive applies to a problem reported at the directive's position
+    assert.deepEqual(lintMessages('/* simple-lint-disable max-len */ export const value = 1;', {'maxLen': 40}), []);
+    assert.deepEqual(
+        lintMessages(
+            '/* simple-lint-disable max-len */ export const value = 1;\n/* simple-lint-enable max-len */ export const other = 2;',
+            {'maxLen': 40}
+        ),
+        ['2:1 max-len This line has a length of 56. Maximum allowed is 40.']
+    );
     assert.deepEqual(lintMessages('debugger;\n/* eslint-disable no-debugger */'), [
         "1:1 no-debugger Unexpected 'debugger' statement.",
         "2:1 null Unused eslint-disable directive (no problems were reported from 'no-debugger')"

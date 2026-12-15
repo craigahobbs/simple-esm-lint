@@ -49,7 +49,7 @@ if ((flags & FLAG_VISIBLE) !== 0) {
 
 ## ESLint
 
-simple-lint adds this rule. ESLint's
+ESLint's
 [no-unsafe-negation](https://eslint.org/docs/latest/rules/no-unsafe-negation) reports the same
 negation mistake for `in` and `instanceof`, and ESLint's
 [no-mixed-operators](https://eslint.org/docs/latest/rules/no-mixed-operators) requires parentheses
