@@ -70,8 +70,9 @@ as ESLint's, and the <code>eslint-disable</code> comments that are already in yo
 </li>
 </ul>
 <h2>Installation</h2>
-<pre class="prettyprint source"><code>npm install --save-dev simple-lint
+<pre class="prettyprint source"><code>npm install --save-dev simple-esm-lint
 </code></pre>
+<p>The npm package is named <code>simple-esm-lint</code>. It installs the <code>simple-lint</code> command.</p>
 <h2>Usage</h2>
 <pre class="prettyprint source"><code>npx simple-lint lib/ test/
 </code></pre>
@@ -288,7 +289,7 @@ option if your project uses a different maximum:</p>
 <code>globals</code>. Delete <code>eslint.config.js</code>.</p>
 </li>
 <li>
-<p>Install <code>simple-lint</code> and run it instead: <code>npx simple-lint lib/ test/</code>.</p>
+<p>Install <code>simple-esm-lint</code> and run it instead: <code>npx simple-lint lib/ test/</code>.</p>
 </li>
 <li>
 <p>Turn off the rules you don't want with <code>--disable</code>. See
@@ -336,7 +337,7 @@ well. See
 <h2>Using simple-lint from JavaScript</h2>
 <p>The <code>lint</code> function takes source text and returns an array of messages. It doesn't use the file
 system or any Node.js API, so it also runs in the browser:</p>
-<pre class="prettyprint source lang-javascript"><code>import {lint} from 'simple-lint';
+<pre class="prettyprint source lang-javascript"><code>import {lint} from 'simple-esm-lint';
 
 const messages = lint('let count = 1;\nshow(count);\n');
 // [
