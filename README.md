@@ -211,7 +211,8 @@ eval(code); // simple-lint-disable-line no-eval
 A directive without rule names applies to all rules. Text after `--` is a description:
 `// simple-lint-disable-line no-eval -- trusted input`.
 
-simple-lint reports a directive as unused if it names an enabled rule that reported nothing.
+simple-lint reports a directive as unused if it names an enabled rule that reported nothing. It
+reports a directive that names a rule that simple-lint doesn't have.
 
 
 ### Ignoring Files
@@ -276,8 +277,8 @@ What stays the same:
 
 - **Comments in your code.** simple-lint accepts ESLint's `eslint-disable`, `eslint-enable`,
   `eslint-disable-line`, and `eslint-disable-next-line` comments, and `/* global */` comments. A
-  comment for a rule that simple-lint doesn't have is ignored. In new code, use the `simple-lint-`
-  forms.
+  comment that names a rule that simple-lint doesn't have is reported, so remove that rule from the
+  comment. In new code, use the `simple-lint-` forms.
 
 What is different:
 

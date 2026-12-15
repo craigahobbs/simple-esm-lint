@@ -148,8 +148,22 @@ test('lint, directives', () => {
     assert.deepEqual(lintMessages('/* eslint-disable */'), ['1:1 null Unused eslint-disable directive (no problems were reported)']);
     assert.deepEqual(lintMessages('// eslint-disable-line'), ['1:1 null Unused eslint-disable directive (no problems were reported)']);
 
-    // Unknown rules are ignored
-    assert.deepEqual(lintMessages('// eslint-disable-line no-console'), []);
+    // Unknown rules are reported
+    assert.deepEqual(lintMessages('// eslint-disable-line no-console'), [
+        "1:1 null Unknown rule 'no-console' in eslint-disable-line directive"
+    ]);
+    assert.deepEqual(lintMessages('// simple-lint-disable-next-line no-debuger, no-debugger -- reason\ndebugger;'), [
+        "1:1 null Unknown rule 'no-debuger' in simple-lint-disable-next-line directive"
+    ]);
+    assert.deepEqual(lintMessages('/* simple-lint-disable no-consol, no-eval */\ndebugger;\n/* simple-lint-enable no-consol */'), [
+        "1:1 null Unknown rule 'no-consol' in simple-lint-disable directive",
+        "1:1 null Unused simple-lint-disable directive (no problems were reported from 'no-eval')",
+        "2:1 no-debugger Unexpected 'debugger' statement.",
+        "3:1 null Unknown rule 'no-consol' in simple-lint-enable directive"
+    ]);
+
+    // A known rule that is not enabled is neither unknown nor unused
+    assert.deepEqual(lint('// simple-lint-disable-line no-eval', {'rules': new Set(['no-debugger'])}), []);
 
     // Parse errors are not suppressed
     assert.deepEqual(lintMessages('let a = ; // eslint-disable-line'), ["1:9 null Parsing error: Unexpected token ';'"]);
