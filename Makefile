@@ -24,7 +24,6 @@ clean:
 
 
 # simple-esm-lint lints itself, so don't install it - link this package's bin for "npx simple-esm-lint"
-SIMPLE_LINT_VERSION :=
 SIMPLE_ESM_LINT_VERSION :=
 LINT_ARGS := $(LINT_ARGS) bin/ tools/
 _lint: node_modules/.bin/simple-esm-lint
