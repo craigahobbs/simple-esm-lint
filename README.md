@@ -25,8 +25,10 @@ and runs 3 to 4 times faster.
 ## Installation
 
 ```
-npm install --save-dev simple-lint
+npm install --save-dev simple-esm-lint
 ```
+
+The npm package is named `simple-esm-lint`. It installs the `simple-lint` command.
 
 
 ## Usage
@@ -258,7 +260,7 @@ To replace ESLint in a project of JavaScript ES modules:
 1. Uninstall `eslint` and the packages your configuration file imports, such as `@eslint/js` and
    `globals`. Delete `eslint.config.js`.
 
-2. Install `simple-lint` and run it instead: `npx simple-lint lib/ test/`.
+2. Install `simple-esm-lint` and run it instead: `npx simple-lint lib/ test/`.
 
 3. Turn off the rules you don't want with `--disable`. See
    [Linting a Project for the First Time](#linting-a-project-for-the-first-time).
@@ -299,7 +301,7 @@ The `lint` function takes source text and returns an array of messages. It doesn
 system or any Node.js API, so it also runs in the browser:
 
 ```javascript
-import {lint} from 'simple-lint';
+import {lint} from 'simple-esm-lint';
 
 const messages = lint('let count = 1;\nshow(count);\n');
 // [
