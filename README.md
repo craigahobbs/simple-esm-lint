@@ -1,5 +1,6 @@
 # simple-lint
 
+[![npm](https://img.shields.io/npm/v/simple-esm-lint)](https://www.npmjs.com/package/simple-esm-lint)
 [![GitHub](https://img.shields.io/github/license/craigahobbs/simple-lint)](https://github.com/craigahobbs/simple-lint/blob/main/LICENSE)
 
 simple-lint is a static analysis tool for JavaScript ES modules. It finds real bugs and keeps code
