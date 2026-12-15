@@ -3,19 +3,23 @@
 
 import {dirname, join} from 'node:path';
 import {globToRegExp, main} from '../lib/main.js';
-import {mkdirSync, mkdtempSync, rmSync, writeFileSync} from 'node:fs';
+import {mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync} from 'node:fs';
 import {strict as assert} from 'node:assert';
 import test from 'node:test';
 import {tmpdir} from 'node:os';
 
 
-// Create a temporary directory with files, run the main entry point in it, and return the exit code and output
-function runMain(files, args) {
+// Create a temporary directory with files (and symbolic links), run the main entry point in it, and return the exit
+// code and output
+function runMain(files, args, links = {}) {
     const cwd = mkdtempSync(join(tmpdir(), 'simple-lint-'));
     try {
         for (const [path, content] of Object.entries(files)) {
             mkdirSync(dirname(join(cwd, path)), {'recursive': true});
             writeFileSync(join(cwd, path), content);
+        }
+        for (const [path, target] of Object.entries(links)) {
+            symlinkSync(target, join(cwd, path));
         }
         const output = [];
         const code = main(args, {cwd, 'log': (line) => output.push(line)});
@@ -56,9 +60,11 @@ test('main, usage errors', () => {
     assert.equal(code, 2);
     assert.match(output, /^simple-lint: error: unrecognized argument '--bad'\n\nusage: simple-lint/);
 
-    [code, output] = runMain({}, ['--ignore-pattern']);
-    assert.equal(code, 2);
-    assert.match(output, /^simple-lint: error: unrecognized argument '--ignore-pattern'/);
+    for (const option of ['--ignore-pattern', '--disable', '--global']) {
+        [code, output] = runMain({}, ['lib', option]);
+        assert.equal(code, 2);
+        assert.ok(output.startsWith(`simple-lint: error: argument ${option}: expected one argument\n\nusage: simple-lint`));
+    }
 
     [code, output] = runMain({}, ['missing.js']);
     assert.equal(code, 2);
@@ -99,10 +105,9 @@ test('main, no problems', () => {
 test('main, problems', () => {
     const files = {
         'lib/a.js': 'debugger;\n',
-        'lib/sub/b.js': 'foo();\n',
+        'lib/sub/b.mjs': 'foo();\n',
         'lib/c.cjs': 'module.exports = require("x");\n',
-        'lib/d.mjs': 'debugger;\n',
-        'lib/e.txt': 'not javascript',
+        'lib/d.txt': 'not javascript',
         'lib/.hidden/e.js': 'debugger;\n',
         'lib/node_modules/f.js': 'debugger;\n',
         'g.js': 'let a = ;\n'
@@ -112,7 +117,7 @@ test('main, problems', () => {
     assert.equal(output, `\
 g.js:1:9: Parsing error: Unexpected token ';'
 lib/a.js:1:1: Unexpected 'debugger' statement. (no-debugger)
-lib/sub/b.js:1:1: 'foo' is not defined. (no-undef)
+lib/sub/b.mjs:1:1: 'foo' is not defined. (no-undef)
 
 3 problems`);
 
@@ -120,6 +125,40 @@ lib/sub/b.js:1:1: 'foo' is not defined. (no-undef)
     [code, output] = runMain(files, ['g.js']);
     assert.equal(code, 1);
     assert.equal(output, "g.js:1:9: Parsing error: Unexpected token ';'\n\n1 problem");
+});
+
+
+test('main, global', () => {
+    const files = {
+        'a.js': 'export const args = process.argv.slice(2);\nexport const size = Buffer.byteLength(args[0]);\n'
+    };
+    let [code, output] = runMain(files, ['a.js']);
+    assert.equal(code, 1);
+    assert.equal(output, "a.js:1:21: 'process' is not defined. (no-undef)\na.js:2:21: 'Buffer' is not defined. (no-undef)\n\n2 problems");
+
+    [code, output] = runMain(files, ['--global', 'process', '--global', 'Buffer', 'a.js']);
+    assert.equal(code, 0);
+    assert.equal(output, '');
+});
+
+
+test('main, links', () => {
+    const files = {
+        'lib/a.js': 'debugger;\n',
+        'other/b.js': 'debugger;\n'
+    };
+    const links = {
+        'lib/broken.js': 'missing.js',
+        'lib/linked.js': '../other/b.js',
+        'lib/other': '../other'
+    };
+    const [code, output] = runMain(files, ['lib'], links);
+    assert.equal(code, 1);
+    assert.equal(output, `\
+lib/a.js:1:1: Unexpected 'debugger' statement. (no-debugger)
+lib/linked.js:1:1: Unexpected 'debugger' statement. (no-debugger)
+
+2 problems`);
 });
 
 
@@ -136,6 +175,50 @@ test('main, ignore pattern', () => {
     [code, output] = runMain(files, ['--ignore-pattern', '**/a.js', '--ignore-pattern', './lib/sub/?.js', 'lib']);
     assert.equal(code, 0);
     assert.equal(output, '');
+
+    // A pattern that matches a directory ignores the directory's files
+    for (const pattern of ['lib/sub', 'lib/sub/', '**/sub', 'lib/s*']) {
+        [code, output] = runMain(files, ['--ignore-pattern', pattern, 'lib']);
+        assert.equal(code, 1, pattern);
+        assert.equal(output, "lib/a.js:1:1: Unexpected 'debugger' statement. (no-debugger)\n\n1 problem", pattern);
+    }
+    assert.equal(runMain(files, ['--ignore-pattern', 'lib', '.'])[0], 0);
+});
+
+
+test('main, problems by rule', () => {
+    const files = {
+        'a.js': `${'debugger;\n'.repeat(9)}${'foo();\n'.repeat(20)}${'bar();\n'.repeat(20)}`,
+        'b.js': 'let a = ;\n'
+    };
+
+    // Fewer problems than the summary count
+    let [code, output] = runMain(files, ['a.js']);
+    assert.equal(code, 1);
+    assert.ok(output.endsWith("a.js:49:1: 'bar' is not defined. (no-undef)\n\n49 problems"));
+
+    [code, output] = runMain(files, ['a.js', 'b.js']);
+    assert.equal(code, 1);
+    assert.ok(output.endsWith(`\
+b.js:1:9: Parsing error: Unexpected token ';'
+
+50 problems
+
+Problems by rule (fix them, or use "--disable RULE" to turn off a rule):
+
+  40  no-undef
+   9  no-debugger`));
+
+    // Rules with the same count are sorted by name
+    files['a.js'] = `${'debugger;\n'.repeat(30)}${'foo();\n'.repeat(30)}`;
+    [code, output] = runMain(files, ['a.js']);
+    assert.equal(code, 1);
+    assert.ok(output.endsWith('\n\n  30  no-debugger\n  30  no-undef'));
+
+    // Only parsing errors
+    [code, output] = runMain(Object.fromEntries(Array.from({'length': 50}, (unused, ix) => [`f${ix}.js`, 'let a = ;\n'])), ['.']);
+    assert.equal(code, 1);
+    assert.ok(output.endsWith('\n\n50 problems'));
 });
 
 
@@ -195,6 +278,7 @@ test('globToRegExp', () => {
     assert.deepEqual(globToRegExp('lib/*.js'), /^lib\/[^/]*\.js$/);
     assert.deepEqual(globToRegExp('./lib/**/a?.js'), /^lib\/(?:.*\/)?a[^/]\.js$/);
     assert.deepEqual(globToRegExp('lib/**'), /^lib\/(?:.*\/)?.*$/);
+    assert.deepEqual(globToRegExp('lib/sub/'), /^lib\/sub$/);
     assert.ok(globToRegExp('lib/**').test('lib/a/b.js'));
     assert.ok(globToRegExp('**/*.js').test('a.js'));
     assert.ok(globToRegExp('**/*.js').test('lib/a.js'));

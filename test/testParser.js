@@ -903,7 +903,73 @@ const validSources = [
     'async function f() { await 1; }',
     'function f() { "use strict"; 1; }',
     'function f() { "use strict"; "use strict"; }',
-    'if (a) l: b;'
+    'if (a) l: b;',
+    '{ using x = f(); }',
+    'using x = f();',
+    'async function f() { await using x = g(); }',
+    'for (using x of y) {}',
+    'for (using of y) {}',
+    'switch (a) { case 1: { using x = f(); } }',
+    'using [a] = b;',
+    'using\nx = 1;',
+    'for (using x = f();;) {}',
+    'for (await using x of y) {}',
+    'await using x = f();',
+    'using x = f(), y = g();',
+    'class C { static { using x = f(); } }',
+    'using using = f();',
+    'await using\nx = f();',
+    'for (using \\u0061 of y) {}',
+    'using x = f()\nusing y = g()',
+    'for await (using x of y) {}',
+    'for (using x = a, y = b; ;) {}',
+    'using = 1;',
+    'using(x);',
+    'using.x = 1;',
+    'using in x;',
+    'using instanceof x;',
+    'using\n[a] = b;',
+    'using => 1;',
+    'using: x();',
+    'let using = 1;',
+    'function using() {}',
+    'for (using x of y) { using z = x; }',
+    'for (using of = f();;) {}',
+    'for (await using of of y) {}',
+    'for (await using x = f();;) {}',
+    'async function* g() { await using x = f(); yield x; }',
+    'const f = async () => { await using x = g(); };',
+    'using x = f(); using x = g();',
+    'using x = f(); let x;',
+    'var x; { using x = f(); }',
+    'using x = x;',
+    'using x = f(), x = g();',
+    'using x = async () => { await using y = f(); };',
+    'function f() { using x = g(); return x; }',
+    '() => { using x = g(); }',
+    'using /* c */ x = f();',
+    'await /* c */ using /* d */ x = f();',
+    'using // c\nx = f();',
+    'await using // c\nx = f();',
+    'try { using x = f(); } catch { using y = g(); } finally { using z = h(); }',
+    'using async = f();',
+    'using of = f();',
+    'for (using [a] of b) {}',
+    'for (using.x of y) {}',
+    'for (using in y) {}',
+    'for (using x of of) {}',
+    'await using;',
+    'await using in x;',
+    'await using instanceof x;',
+    'await using(x);',
+    'await using.x;',
+    'await using [x];',
+    'using x = 1; export {x};',
+    'export default using;',
+    'import using from "x"; using y = using;',
+    'using x\n= f();',
+    'using\tx = f();',
+    'using x = f();;'
 ];
 
 
@@ -3672,5 +3738,305 @@ const invalidSources = [
         'if (a) l: function f() {}',
         'Function declarations are not allowed in a single-statement context',
         10
+    ],
+    [
+        'for (using of of y) {}',
+        "Unexpected token 'y'",
+        17
+    ],
+    [
+        'switch (a) { case 1: using x = f(); }',
+        'Using declaration cannot appear in the bare case statement',
+        21
+    ],
+    [
+        'switch (a) { default: await using x = f(); }',
+        'Using declaration cannot appear in the bare case statement',
+        22
+    ],
+    [
+        'if (a) using x = f();',
+        'Using declaration is not allowed in single-statement positions',
+        7
+    ],
+    [
+        'using {a} = b;',
+        "Unexpected token '{'",
+        6
+    ],
+    [
+        'using x;',
+        'Missing initializer in declaration',
+        7
+    ],
+    [
+        'for (using x in y) {}',
+        'Using declaration is not allowed in for-in loops',
+        13
+    ],
+    [
+        'function f() { await using x = g(); }',
+        'Await using cannot appear outside of async function',
+        15
+    ],
+    [
+        'export using x = f();',
+        "Unexpected token 'using'",
+        7
+    ],
+    [
+        'using await = f();',
+        "Cannot use 'await' as identifier inside an async function",
+        6
+    ],
+    [
+        'using let = f();',
+        "The keyword 'let' is reserved",
+        6
+    ],
+    [
+        'label: using x = f();',
+        'Using declaration is not allowed in single-statement positions',
+        7
+    ],
+    [
+        'class C { static { await using x = f(); } }',
+        'Await using cannot appear outside of async function',
+        19
+    ],
+    [
+        'await\nusing x = f();',
+        "Unexpected token 'x'",
+        12
+    ],
+    [
+        'for (using x of y, z) {}',
+        "Unexpected token ','",
+        17
+    ],
+    [
+        'for (using x of y) using z = 1;',
+        'Using declaration is not allowed in single-statement positions',
+        19
+    ],
+    [
+        'using x = 1, [y] = z;',
+        "Unexpected token '['",
+        13
+    ],
+    [
+        'using x = 1, y;',
+        'Missing initializer in declaration',
+        14
+    ],
+    [
+        'for (using x;;) {}',
+        'Missing initializer in declaration',
+        12
+    ],
+    [
+        'for (using of == f;;) {}',
+        "Unexpected token '=='",
+        14
+    ],
+    [
+        'for (using of => f;;) {}',
+        "Unexpected token '=>'",
+        14
+    ],
+    [
+        'for (using of in y) {}',
+        "Unexpected keyword 'in'",
+        14
+    ],
+    [
+        'for (await using of y) {}',
+        'Missing initializer in declaration',
+        19
+    ],
+    [
+        'for (await using x in y) {}',
+        'Using declaration is not allowed in for-in loops',
+        19
+    ],
+    [
+        'function f() { for (await using x of y) {} }',
+        'Await using cannot appear outside of async function',
+        20
+    ],
+    [
+        'while (a) await using x = f();',
+        'Using declaration is not allowed in single-statement positions',
+        10
+    ],
+    [
+        'using eval = f();',
+        "Binding 'eval' in strict mode",
+        6
+    ],
+    [
+        'using arguments = f();',
+        "Binding 'arguments' in strict mode",
+        6
+    ],
+    [
+        'us\\u0069ng x = f();',
+        "Unexpected token 'x'",
+        11
+    ],
+    [
+        'await us\\u0069ng x = f();',
+        "Unexpected token 'x'",
+        17
+    ],
+    [
+        'using x',
+        'Missing initializer in declaration',
+        7
+    ],
+    [
+        'await using x',
+        'Missing initializer in declaration',
+        13
+    ],
+    [
+        'do using x = f(); while (a);',
+        'Using declaration is not allowed in single-statement positions',
+        3
+    ],
+    [
+        'for (;;) using x = f();',
+        'Using declaration is not allowed in single-statement positions',
+        9
+    ],
+    [
+        'else: using x = 1;',
+        "Unexpected keyword 'else'",
+        0
+    ],
+    [
+        'using yield = f();',
+        "The keyword 'yield' is reserved",
+        6
+    ],
+    [
+        'function* g() { using yield = f(); }',
+        "The keyword 'yield' is reserved",
+        22
+    ],
+    [
+        'using static = f();',
+        "The keyword 'static' is reserved",
+        6
+    ],
+    [
+        'using x = y of z;',
+        "Unexpected token 'of'",
+        12
+    ],
+    [
+        'for (using x = y of z) {}',
+        'for-of loop variable declaration may not have an initializer',
+        5
+    ],
+    [
+        'for (using of of of) {}',
+        "Unexpected token 'of'",
+        17
+    ],
+    [
+        'await using [x] = y;',
+        'Invalid destructuring assignment target',
+        0
+    ],
+    [
+        'await using {x} = y;',
+        "Unexpected token '{'",
+        12
+    ],
+    [
+        'using\\u0020x = f();',
+        'Invalid Unicode escape',
+        5
+    ],
+    [
+        'new using x();',
+        "Unexpected token 'x'",
+        10
+    ],
+    [
+        'a = using x;',
+        "Unexpected token 'x'",
+        10
+    ],
+    [
+        '(using x = f());',
+        "Unexpected token 'x'",
+        7
+    ],
+    [
+        'using x = using y = f();',
+        "Unexpected token 'y'",
+        16
+    ],
+    [
+        'using x = 1 using y = 2;',
+        "Unexpected token 'using'",
+        12
+    ],
+    [
+        'using this = f();',
+        "Unexpected keyword 'this'",
+        6
+    ],
+    [
+        'using null = f();',
+        "Unexpected keyword 'null'",
+        6
+    ],
+    [
+        'using function = f();',
+        "Unexpected keyword 'function'",
+        6
+    ],
+    [
+        'using class = f();',
+        "Unexpected keyword 'class'",
+        6
+    ],
+    [
+        'using 1 = f();',
+        "Unexpected token '1'",
+        6
+    ],
+    [
+        'using "x" = f();',
+        'Unexpected token \'"x"\'',
+        6
+    ],
+    [
+        'using #x = f();',
+        "Unexpected token '#x'",
+        6
+    ],
+    [
+        'using `x` = f();',
+        'Invalid destructuring assignment target',
+        0
+    ],
+    [
+        'await using this = f();',
+        "Unexpected keyword 'this'",
+        12
+    ],
+    [
+        'for (using this of y) {}',
+        "Unexpected keyword 'this'",
+        11
+    ],
+    [
+        'for (using x of y) label: using z = 1;',
+        'Using declaration is not allowed in single-statement positions',
+        26
     ]
 ];

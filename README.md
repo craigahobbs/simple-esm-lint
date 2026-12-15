@@ -8,7 +8,7 @@ options. You run it and fix what it reports.
 
 simple-lint includes:
 
-- a complete ES2025 parser that produces ESTree ASTs identical to [acorn](https://github.com/acornjs/acorn)'s
+- a complete ES2026 parser that produces ESTree ASTs identical to [acorn](https://github.com/acornjs/acorn)'s
 - scope analysis that matches [eslint-scope](https://github.com/eslint/js/tree/main/packages/eslint-scope)
 - the error-finding and consistency rules of [ESLint](https://eslint.org), plus new rules that catch more bugs
 
@@ -25,17 +25,20 @@ npm install --save-dev simple-lint
 ## Usage
 
 ```
-usage: simple-lint [-h] [--ignore-pattern GLOB]... [--disable RULE]... PATH...
+usage: simple-lint [-h] [--ignore-pattern GLOB]... [--disable RULE]... [--global NAME]... PATH...
 
-simple-lint - find errors and inconsistencies in JavaScript files
+simple-lint - find errors and inconsistencies in JavaScript ES modules
 
 positional arguments:
   PATH                   the JavaScript files or directories to lint
 
 options:
   -h, --help             show this help message and exit
-  --ignore-pattern GLOB  ignore files matching the glob pattern (relative to the current directory)
+  --ignore-pattern GLOB  ignore files and directories matching the glob pattern (relative to the current directory)
   --disable RULE         disable a rule
+  --global NAME          define a global variable (e.g. "process")
+
+The rules are documented at https://craigahobbs.github.io/simple-lint/rules/
 ```
 
 For example:
@@ -44,11 +47,57 @@ For example:
 npx simple-lint lib/ test/
 ```
 
-simple-lint lints ES modules only, with browser and ECMAScript globals. In directories, it lints
-`.js` files and skips `node_modules` and dot directories. Files named on the command line are linted
-whatever their extension. CommonJS and other non-module scripts aren't supported.
+simple-lint lints ES modules only. In directories, it lints `.js` and `.mjs` files and skips
+`node_modules` and dot directories. Files named on the command line are linted whatever their
+extension. CommonJS and other non-module scripts aren't supported.
 
-The exit code is 0 if no problems are found, 1 if problems are found, and 2 for usage errors.
+Each problem is reported as `path:line:column: message (rule)`. The exit code is 0 if no problems are
+found, 1 if problems are found, and 2 for usage errors.
+
+When there are 50 or more problems, simple-lint also reports the problem counts by rule. Linting a
+project for the first time usually reports many problems from a few rules, and the counts show
+which rules to fix or to disable:
+
+```
+543 problems
+
+Problems by rule (fix them, or use "--disable RULE" to turn off a rule):
+
+  264  camelcase
+   69  id-length
+   48  prefer-destructuring
+   ...
+```
+
+
+### Ignoring files
+
+Use the `--ignore-pattern` option to skip files or directories. In a pattern, `*` and `?` match
+within a file or directory name, and `**` matches any number of directories:
+
+```
+npx simple-lint --ignore-pattern lib/vendor --ignore-pattern '**/*.min.js' lib/
+```
+
+
+### Globals
+
+simple-lint knows the ECMAScript and browser globals. Any other undeclared name is reported by the
+`no-undef` rule. Use the `--global` option to define the globals of another environment, such as
+Node.js or a test framework:
+
+```
+npx simple-lint --global process --global Buffer lib/
+```
+
+To define a global for a single file, use a `/* global */` comment:
+
+```javascript
+/* global process, describe, it */
+```
+
+In Node.js modules you can also import the Node.js globals, for example
+`import process from 'node:process'`.
 
 
 ### Disabling rules
@@ -100,7 +149,7 @@ const messages = lint('let x = 1;\nfoo(x);\n');
 
 The `lint` options are:
 
-- `globals` - an array of additional global variable names
+- `globals` - an array of additional global variable names (the `--global` option)
 - `rules` - a `Set` of rule names to run (default is all rules)
 - `resolveImport` - a function used by the `no-unresolved-import` rule. It is called with each
   relative import specifier and returns `null` (unknown) or an object with `exists` (boolean) and

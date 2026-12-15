@@ -14,7 +14,8 @@ property where destructuring would say the same thing more directly:
 An array index is reported for any assignment target, including properties (`this.first = items[0]`).
 A property is reported only when assigned to a variable with the same name. Properties with a
 different name (`const id = user.userId`), computed indexes (`items[ix]`), optional chains,
-`super` properties, private fields, compound assignments, and parameter defaults are not reported.
+`super` properties, private fields, compound assignments, parameter defaults, and `using`
+declarations (which can't be destructured) are not reported.
 
 
 ## Incorrect

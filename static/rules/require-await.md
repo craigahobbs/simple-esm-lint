@@ -5,7 +5,7 @@
 Disallow async functions which have no `await` expression
 
 This rule reports `async` functions, methods, and arrow functions that contain no `await`
-expression or `for await` loop. An `async` function without `await` is often a refactoring leftover
+expression, `for await` loop, or `await using` declaration. An `async` function without `await` is often a refactoring leftover
 or a missing `await`, and it needlessly wraps its result in a promise.
 
 An `await` in a nested function doesn't count for the outer function. Async generators and empty

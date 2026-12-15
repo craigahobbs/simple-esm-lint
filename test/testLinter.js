@@ -164,6 +164,12 @@ test('lint, scope errors', () => {
 });
 
 
+test('lint, deeply nested code', () => {
+    const source = `export const total = ${Array(100000).fill('1').join(' + ')};\n`;
+    assert.deepEqual(lintMessages(source), ['1:1 null Parsing error: Code is nested too deeply']);
+});
+
+
 test('lint, resolveImport', () => {
     const resolveImport = (specifier) => {
         if (specifier === './unknown.js') {
@@ -178,7 +184,9 @@ import {'d e' as d} from './x.js';
 import {f} from './unknown.js';
 import {g} from './any.js';
 import {h} from './missing.js';
-export {a, b, c, d, f, g, h};
+import {i} from '/root/x.js';
+import {j} from 'package';
+export {a, b, c, d, f, g, h, i, j};
 `;
     assert.deepEqual(lintMessages(source, {resolveImport, 'rules': new Set(['no-unresolved-import'])}), [
         "1:12 no-unresolved-import 'b' is not exported by './x.js?query'.",

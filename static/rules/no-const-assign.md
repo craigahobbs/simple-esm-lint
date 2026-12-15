@@ -10,6 +10,9 @@ assignment (`=`, `+=`, ...), increment and decrement, destructuring assignment, 
 
 Changing the properties of a constant object or array is allowed. Only the binding is constant.
 
+Variables declared with `using` and `await using` are constants too, and assignments to them are
+reported.
+
 
 ## Incorrect
 

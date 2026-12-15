@@ -2699,6 +2699,148 @@ const ruleTests = [
         ]
     ],
     [
+        'func-style',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();\nres.go();',
+        []
+    ],
+    [
+        'func-style',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();',
+        []
+    ],
+    [
+        'func-style',
+        '/* global acquire, list, fns, obj, arr */\n{ using res = acquire(); res.go(); }',
+        []
+    ],
+    [
+        'func-style',
+        '/* global acquire, list, fns, obj, arr */\nfunction f() { { using res = acquire(); res.go(); } }\nf();',
+        []
+    ],
+    [
+        'func-style',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();\nres = 1;',
+        []
+    ],
+    [
+        'func-style',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();\nres++;',
+        []
+    ],
+    [
+        'func-style',
+        '/* global acquire, list, fns, obj, arr */\nfor (using res of list) { res = 1; }',
+        []
+    ],
+    [
+        'func-style',
+        '/* global acquire, list, fns, obj, arr */\nfor (using res of list) { res.go(); }',
+        []
+    ],
+    [
+        'func-style',
+        '/* global acquire, list, fns, obj, arr */\nfor (using res = acquire(); ;) { res.go(); break; }',
+        []
+    ],
+    [
+        'func-style',
+        '/* global acquire, list, fns, obj, arr */\nusing res = obj.res;\nres.go();',
+        []
+    ],
+    [
+        'func-style',
+        '/* global acquire, list, fns, obj, arr */\nusing res = arr[0];\nres.go();',
+        []
+    ],
+    [
+        'func-style',
+        '/* global acquire, list, fns, obj, arr */\nexport async function f() { await using res = acquire(); res.go(); }',
+        []
+    ],
+    [
+        'func-style',
+        '/* global acquire, list, fns, obj, arr */\nexport async function f() { using res = acquire(); res.go(); }',
+        []
+    ],
+    [
+        'func-style',
+        '/* global acquire, list, fns, obj, arr */\nexport async function f() { for (await using res of list) { res.go(); } }',
+        []
+    ],
+    [
+        'func-style',
+        '/* global acquire, list, fns, obj, arr */\nawait using res = acquire();\nres.go();',
+        []
+    ],
+    [
+        'func-style',
+        '/* global acquire, list, fns, obj, arr */\nfor (const item of list) { using res = acquire(item); fns.push(() => res); }',
+        []
+    ],
+    [
+        'func-style',
+        '/* global acquire, list, fns, obj, arr */\nfor (using res of list) { fns.push(() => res); }',
+        []
+    ],
+    [
+        'func-style',
+        '/* global acquire, list, fns, obj, arr */\nlet count = 0;\nfor (const item of list) { using res = acquire(item);' +
+            ' fns.push(() => res.go(count)); count += 1; }',
+        []
+    ],
+    [
+        'func-style',
+        '/* global acquire, list, fns, obj, arr */\nusing res = undefined;\nres?.go();',
+        []
+    ],
+    [
+        'func-style',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();\nexport function f() { using res = acquire(); ' +
+            'return res; }\nres.go();',
+        []
+    ],
+    [
+        'func-style',
+        '/* global acquire, list, fns, obj, arr */\nexport function f(a) { if (a) { return 1; } else { using res = acquir' +
+            'e(); return res.go(); } }',
+        []
+    ],
+    [
+        'func-style',
+        '/* global acquire, list, fns, obj, arr */\nexport function f() { return 1; using res = acquire(); }',
+        []
+    ],
+    [
+        'func-style',
+        '/* global acquire, list, fns, obj, arr */\nusing fn = function () {};\nfn();',
+        [
+            '2:7 Expected a function declaration.'
+        ]
+    ],
+    [
+        'func-style',
+        '/* global acquire, list, fns, obj, arr */\nres.go();\nusing res = acquire();',
+        []
+    ],
+    [
+        'func-style',
+        '/* global acquire, list, fns, obj, arr */\nexport function f() { let res; { using inner = acquire(); res = inner' +
+            '.go(); } return res; }',
+        []
+    ],
+    [
+        'func-style',
+        '/* global acquire, list, fns, obj, arr */\nexport class C { static { using res = acquire(); res.go(); } }',
+        []
+    ],
+    [
+        'func-style',
+        '/* global acquire, list, fns, obj, arr */\nexport const f = async () => { await using res = acquire(); return re' +
+            's.go(); };',
+        []
+    ],
+    [
         'getter-return',
         'export const a = {get x() { }};',
         [
@@ -3240,6 +3382,167 @@ const ruleTests = [
         'id-length',
         'label: { const ab = { cd: 1 }; }',
         []
+    ],
+    [
+        'id-length',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();\nres.go();',
+        []
+    ],
+    [
+        'id-length',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();',
+        []
+    ],
+    [
+        'id-length',
+        '/* global acquire, list, fns, obj, arr */\n{ using res = acquire(); res.go(); }',
+        []
+    ],
+    [
+        'id-length',
+        '/* global acquire, list, fns, obj, arr */\nfunction f() { { using res = acquire(); res.go(); } }\nf();',
+        [
+            "2:10 Identifier name 'f' is too short (< 2)."
+        ]
+    ],
+    [
+        'id-length',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();\nres = 1;',
+        []
+    ],
+    [
+        'id-length',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();\nres++;',
+        []
+    ],
+    [
+        'id-length',
+        '/* global acquire, list, fns, obj, arr */\nfor (using res of list) { res = 1; }',
+        []
+    ],
+    [
+        'id-length',
+        '/* global acquire, list, fns, obj, arr */\nfor (using res of list) { res.go(); }',
+        []
+    ],
+    [
+        'id-length',
+        '/* global acquire, list, fns, obj, arr */\nfor (using res = acquire(); ;) { res.go(); break; }',
+        []
+    ],
+    [
+        'id-length',
+        '/* global acquire, list, fns, obj, arr */\nusing res = obj.res;\nres.go();',
+        []
+    ],
+    [
+        'id-length',
+        '/* global acquire, list, fns, obj, arr */\nusing res = arr[0];\nres.go();',
+        []
+    ],
+    [
+        'id-length',
+        '/* global acquire, list, fns, obj, arr */\nexport async function f() { await using res = acquire(); res.go(); }',
+        [
+            "2:23 Identifier name 'f' is too short (< 2)."
+        ]
+    ],
+    [
+        'id-length',
+        '/* global acquire, list, fns, obj, arr */\nexport async function f() { using res = acquire(); res.go(); }',
+        [
+            "2:23 Identifier name 'f' is too short (< 2)."
+        ]
+    ],
+    [
+        'id-length',
+        '/* global acquire, list, fns, obj, arr */\nexport async function f() { for (await using res of list) { res.go(); } }',
+        [
+            "2:23 Identifier name 'f' is too short (< 2)."
+        ]
+    ],
+    [
+        'id-length',
+        '/* global acquire, list, fns, obj, arr */\nawait using res = acquire();\nres.go();',
+        []
+    ],
+    [
+        'id-length',
+        '/* global acquire, list, fns, obj, arr */\nfor (const item of list) { using res = acquire(item); fns.push(() => res); }',
+        []
+    ],
+    [
+        'id-length',
+        '/* global acquire, list, fns, obj, arr */\nfor (using res of list) { fns.push(() => res); }',
+        []
+    ],
+    [
+        'id-length',
+        '/* global acquire, list, fns, obj, arr */\nlet count = 0;\nfor (const item of list) { using res = acquire(item);' +
+            ' fns.push(() => res.go(count)); count += 1; }',
+        []
+    ],
+    [
+        'id-length',
+        '/* global acquire, list, fns, obj, arr */\nusing res = undefined;\nres?.go();',
+        []
+    ],
+    [
+        'id-length',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();\nexport function f() { using res = acquire(); ' +
+            'return res; }\nres.go();',
+        [
+            "3:17 Identifier name 'f' is too short (< 2)."
+        ]
+    ],
+    [
+        'id-length',
+        '/* global acquire, list, fns, obj, arr */\nexport function f(a) { if (a) { return 1; } else { using res = acquir' +
+            'e(); return res.go(); } }',
+        [
+            "2:17 Identifier name 'f' is too short (< 2).",
+            "2:19 Identifier name 'a' is too short (< 2)."
+        ]
+    ],
+    [
+        'id-length',
+        '/* global acquire, list, fns, obj, arr */\nexport function f() { return 1; using res = acquire(); }',
+        [
+            "2:17 Identifier name 'f' is too short (< 2)."
+        ]
+    ],
+    [
+        'id-length',
+        '/* global acquire, list, fns, obj, arr */\nusing fn = function () {};\nfn();',
+        []
+    ],
+    [
+        'id-length',
+        '/* global acquire, list, fns, obj, arr */\nres.go();\nusing res = acquire();',
+        []
+    ],
+    [
+        'id-length',
+        '/* global acquire, list, fns, obj, arr */\nexport function f() { let res; { using inner = acquire(); res = inner' +
+            '.go(); } return res; }',
+        [
+            "2:17 Identifier name 'f' is too short (< 2)."
+        ]
+    ],
+    [
+        'id-length',
+        '/* global acquire, list, fns, obj, arr */\nexport class C { static { using res = acquire(); res.go(); } }',
+        [
+            "2:14 Identifier name 'C' is too short (< 2)."
+        ]
+    ],
+    [
+        'id-length',
+        '/* global acquire, list, fns, obj, arr */\nexport const f = async () => { await using res = acquire(); return re' +
+            's.go(); };',
+        [
+            "2:14 Identifier name 'f' is too short (< 2)."
+        ]
     ],
     [
         'logical-assignment-operators',
@@ -4238,6 +4541,152 @@ const ruleTests = [
         [
             "1:23 'a' is constant."
         ]
+    ],
+    [
+        'no-const-assign',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();\nres.go();',
+        []
+    ],
+    [
+        'no-const-assign',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();',
+        []
+    ],
+    [
+        'no-const-assign',
+        '/* global acquire, list, fns, obj, arr */\n{ using res = acquire(); res.go(); }',
+        []
+    ],
+    [
+        'no-const-assign',
+        '/* global acquire, list, fns, obj, arr */\nfunction f() { { using res = acquire(); res.go(); } }\nf();',
+        []
+    ],
+    [
+        'no-const-assign',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();\nres = 1;',
+        [
+            "3:1 'res' is constant."
+        ]
+    ],
+    [
+        'no-const-assign',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();\nres++;',
+        [
+            "3:1 'res' is constant."
+        ]
+    ],
+    [
+        'no-const-assign',
+        '/* global acquire, list, fns, obj, arr */\nfor (using res of list) { res = 1; }',
+        [
+            "2:27 'res' is constant."
+        ]
+    ],
+    [
+        'no-const-assign',
+        '/* global acquire, list, fns, obj, arr */\nfor (using res of list) { res.go(); }',
+        []
+    ],
+    [
+        'no-const-assign',
+        '/* global acquire, list, fns, obj, arr */\nfor (using res = acquire(); ;) { res.go(); break; }',
+        []
+    ],
+    [
+        'no-const-assign',
+        '/* global acquire, list, fns, obj, arr */\nusing res = obj.res;\nres.go();',
+        []
+    ],
+    [
+        'no-const-assign',
+        '/* global acquire, list, fns, obj, arr */\nusing res = arr[0];\nres.go();',
+        []
+    ],
+    [
+        'no-const-assign',
+        '/* global acquire, list, fns, obj, arr */\nexport async function f() { await using res = acquire(); res.go(); }',
+        []
+    ],
+    [
+        'no-const-assign',
+        '/* global acquire, list, fns, obj, arr */\nexport async function f() { using res = acquire(); res.go(); }',
+        []
+    ],
+    [
+        'no-const-assign',
+        '/* global acquire, list, fns, obj, arr */\nexport async function f() { for (await using res of list) { res.go(); } }',
+        []
+    ],
+    [
+        'no-const-assign',
+        '/* global acquire, list, fns, obj, arr */\nawait using res = acquire();\nres.go();',
+        []
+    ],
+    [
+        'no-const-assign',
+        '/* global acquire, list, fns, obj, arr */\nfor (const item of list) { using res = acquire(item); fns.push(() => res); }',
+        []
+    ],
+    [
+        'no-const-assign',
+        '/* global acquire, list, fns, obj, arr */\nfor (using res of list) { fns.push(() => res); }',
+        []
+    ],
+    [
+        'no-const-assign',
+        '/* global acquire, list, fns, obj, arr */\nlet count = 0;\nfor (const item of list) { using res = acquire(item);' +
+            ' fns.push(() => res.go(count)); count += 1; }',
+        []
+    ],
+    [
+        'no-const-assign',
+        '/* global acquire, list, fns, obj, arr */\nusing res = undefined;\nres?.go();',
+        []
+    ],
+    [
+        'no-const-assign',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();\nexport function f() { using res = acquire(); ' +
+            'return res; }\nres.go();',
+        []
+    ],
+    [
+        'no-const-assign',
+        '/* global acquire, list, fns, obj, arr */\nexport function f(a) { if (a) { return 1; } else { using res = acquir' +
+            'e(); return res.go(); } }',
+        []
+    ],
+    [
+        'no-const-assign',
+        '/* global acquire, list, fns, obj, arr */\nexport function f() { return 1; using res = acquire(); }',
+        []
+    ],
+    [
+        'no-const-assign',
+        '/* global acquire, list, fns, obj, arr */\nusing fn = function () {};\nfn();',
+        []
+    ],
+    [
+        'no-const-assign',
+        '/* global acquire, list, fns, obj, arr */\nres.go();\nusing res = acquire();',
+        []
+    ],
+    [
+        'no-const-assign',
+        '/* global acquire, list, fns, obj, arr */\nexport function f() { let res; { using inner = acquire(); res = inner' +
+            '.go(); } return res; }',
+        []
+    ],
+    [
+        'no-const-assign',
+        '/* global acquire, list, fns, obj, arr */\nexport class C { static { using res = acquire(); res.go(); } }',
+        []
+    ],
+    [
+        'no-const-assign',
+        '/* global acquire, list, fns, obj, arr */\nexport const f = async () => { await using res = acquire(); return re' +
+            's.go(); };',
+        []
     ],
     [
         'no-constant-binary-expression',
@@ -6337,6 +6786,148 @@ const ruleTests = [
         [
             "1:43 Unnecessary 'else' after 'return'."
         ]
+    ],
+    [
+        'no-else-return',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();\nres.go();',
+        []
+    ],
+    [
+        'no-else-return',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();',
+        []
+    ],
+    [
+        'no-else-return',
+        '/* global acquire, list, fns, obj, arr */\n{ using res = acquire(); res.go(); }',
+        []
+    ],
+    [
+        'no-else-return',
+        '/* global acquire, list, fns, obj, arr */\nfunction f() { { using res = acquire(); res.go(); } }\nf();',
+        []
+    ],
+    [
+        'no-else-return',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();\nres = 1;',
+        []
+    ],
+    [
+        'no-else-return',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();\nres++;',
+        []
+    ],
+    [
+        'no-else-return',
+        '/* global acquire, list, fns, obj, arr */\nfor (using res of list) { res = 1; }',
+        []
+    ],
+    [
+        'no-else-return',
+        '/* global acquire, list, fns, obj, arr */\nfor (using res of list) { res.go(); }',
+        []
+    ],
+    [
+        'no-else-return',
+        '/* global acquire, list, fns, obj, arr */\nfor (using res = acquire(); ;) { res.go(); break; }',
+        []
+    ],
+    [
+        'no-else-return',
+        '/* global acquire, list, fns, obj, arr */\nusing res = obj.res;\nres.go();',
+        []
+    ],
+    [
+        'no-else-return',
+        '/* global acquire, list, fns, obj, arr */\nusing res = arr[0];\nres.go();',
+        []
+    ],
+    [
+        'no-else-return',
+        '/* global acquire, list, fns, obj, arr */\nexport async function f() { await using res = acquire(); res.go(); }',
+        []
+    ],
+    [
+        'no-else-return',
+        '/* global acquire, list, fns, obj, arr */\nexport async function f() { using res = acquire(); res.go(); }',
+        []
+    ],
+    [
+        'no-else-return',
+        '/* global acquire, list, fns, obj, arr */\nexport async function f() { for (await using res of list) { res.go(); } }',
+        []
+    ],
+    [
+        'no-else-return',
+        '/* global acquire, list, fns, obj, arr */\nawait using res = acquire();\nres.go();',
+        []
+    ],
+    [
+        'no-else-return',
+        '/* global acquire, list, fns, obj, arr */\nfor (const item of list) { using res = acquire(item); fns.push(() => res); }',
+        []
+    ],
+    [
+        'no-else-return',
+        '/* global acquire, list, fns, obj, arr */\nfor (using res of list) { fns.push(() => res); }',
+        []
+    ],
+    [
+        'no-else-return',
+        '/* global acquire, list, fns, obj, arr */\nlet count = 0;\nfor (const item of list) { using res = acquire(item);' +
+            ' fns.push(() => res.go(count)); count += 1; }',
+        []
+    ],
+    [
+        'no-else-return',
+        '/* global acquire, list, fns, obj, arr */\nusing res = undefined;\nres?.go();',
+        []
+    ],
+    [
+        'no-else-return',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();\nexport function f() { using res = acquire(); ' +
+            'return res; }\nres.go();',
+        []
+    ],
+    [
+        'no-else-return',
+        '/* global acquire, list, fns, obj, arr */\nexport function f(a) { if (a) { return 1; } else { using res = acquir' +
+            'e(); return res.go(); } }',
+        [
+            "2:50 Unnecessary 'else' after 'return'."
+        ]
+    ],
+    [
+        'no-else-return',
+        '/* global acquire, list, fns, obj, arr */\nexport function f() { return 1; using res = acquire(); }',
+        []
+    ],
+    [
+        'no-else-return',
+        '/* global acquire, list, fns, obj, arr */\nusing fn = function () {};\nfn();',
+        []
+    ],
+    [
+        'no-else-return',
+        '/* global acquire, list, fns, obj, arr */\nres.go();\nusing res = acquire();',
+        []
+    ],
+    [
+        'no-else-return',
+        '/* global acquire, list, fns, obj, arr */\nexport function f() { let res; { using inner = acquire(); res = inner' +
+            '.go(); } return res; }',
+        []
+    ],
+    [
+        'no-else-return',
+        '/* global acquire, list, fns, obj, arr */\nexport class C { static { using res = acquire(); res.go(); } }',
+        []
+    ],
+    [
+        'no-else-return',
+        '/* global acquire, list, fns, obj, arr */\nexport const f = async () => { await using res = acquire(); return re' +
+            's.go(); };',
+        []
     ],
     [
         'no-empty',
@@ -9353,6 +9944,148 @@ const ruleTests = [
         ]
     ],
     [
+        'no-lone-blocks',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();\nres.go();',
+        []
+    ],
+    [
+        'no-lone-blocks',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();',
+        []
+    ],
+    [
+        'no-lone-blocks',
+        '/* global acquire, list, fns, obj, arr */\n{ using res = acquire(); res.go(); }',
+        []
+    ],
+    [
+        'no-lone-blocks',
+        '/* global acquire, list, fns, obj, arr */\nfunction f() { { using res = acquire(); res.go(); } }\nf();',
+        [
+            '2:16 Nested block is redundant.'
+        ]
+    ],
+    [
+        'no-lone-blocks',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();\nres = 1;',
+        []
+    ],
+    [
+        'no-lone-blocks',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();\nres++;',
+        []
+    ],
+    [
+        'no-lone-blocks',
+        '/* global acquire, list, fns, obj, arr */\nfor (using res of list) { res = 1; }',
+        []
+    ],
+    [
+        'no-lone-blocks',
+        '/* global acquire, list, fns, obj, arr */\nfor (using res of list) { res.go(); }',
+        []
+    ],
+    [
+        'no-lone-blocks',
+        '/* global acquire, list, fns, obj, arr */\nfor (using res = acquire(); ;) { res.go(); break; }',
+        []
+    ],
+    [
+        'no-lone-blocks',
+        '/* global acquire, list, fns, obj, arr */\nusing res = obj.res;\nres.go();',
+        []
+    ],
+    [
+        'no-lone-blocks',
+        '/* global acquire, list, fns, obj, arr */\nusing res = arr[0];\nres.go();',
+        []
+    ],
+    [
+        'no-lone-blocks',
+        '/* global acquire, list, fns, obj, arr */\nexport async function f() { await using res = acquire(); res.go(); }',
+        []
+    ],
+    [
+        'no-lone-blocks',
+        '/* global acquire, list, fns, obj, arr */\nexport async function f() { using res = acquire(); res.go(); }',
+        []
+    ],
+    [
+        'no-lone-blocks',
+        '/* global acquire, list, fns, obj, arr */\nexport async function f() { for (await using res of list) { res.go(); } }',
+        []
+    ],
+    [
+        'no-lone-blocks',
+        '/* global acquire, list, fns, obj, arr */\nawait using res = acquire();\nres.go();',
+        []
+    ],
+    [
+        'no-lone-blocks',
+        '/* global acquire, list, fns, obj, arr */\nfor (const item of list) { using res = acquire(item); fns.push(() => res); }',
+        []
+    ],
+    [
+        'no-lone-blocks',
+        '/* global acquire, list, fns, obj, arr */\nfor (using res of list) { fns.push(() => res); }',
+        []
+    ],
+    [
+        'no-lone-blocks',
+        '/* global acquire, list, fns, obj, arr */\nlet count = 0;\nfor (const item of list) { using res = acquire(item);' +
+            ' fns.push(() => res.go(count)); count += 1; }',
+        []
+    ],
+    [
+        'no-lone-blocks',
+        '/* global acquire, list, fns, obj, arr */\nusing res = undefined;\nres?.go();',
+        []
+    ],
+    [
+        'no-lone-blocks',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();\nexport function f() { using res = acquire(); ' +
+            'return res; }\nres.go();',
+        []
+    ],
+    [
+        'no-lone-blocks',
+        '/* global acquire, list, fns, obj, arr */\nexport function f(a) { if (a) { return 1; } else { using res = acquir' +
+            'e(); return res.go(); } }',
+        []
+    ],
+    [
+        'no-lone-blocks',
+        '/* global acquire, list, fns, obj, arr */\nexport function f() { return 1; using res = acquire(); }',
+        []
+    ],
+    [
+        'no-lone-blocks',
+        '/* global acquire, list, fns, obj, arr */\nusing fn = function () {};\nfn();',
+        []
+    ],
+    [
+        'no-lone-blocks',
+        '/* global acquire, list, fns, obj, arr */\nres.go();\nusing res = acquire();',
+        []
+    ],
+    [
+        'no-lone-blocks',
+        '/* global acquire, list, fns, obj, arr */\nexport function f() { let res; { using inner = acquire(); res = inner' +
+            '.go(); } return res; }',
+        []
+    ],
+    [
+        'no-lone-blocks',
+        '/* global acquire, list, fns, obj, arr */\nexport class C { static { using res = acquire(); res.go(); } }',
+        []
+    ],
+    [
+        'no-lone-blocks',
+        '/* global acquire, list, fns, obj, arr */\nexport const f = async () => { await using res = acquire(); return re' +
+            's.go(); };',
+        []
+    ],
+    [
         'no-loop-func',
         'for (var i = 0; i < 10; i++) { arr.push(function () { return i; }); }',
         [
@@ -9603,6 +10336,148 @@ const ruleTests = [
     [
         'no-loop-func',
         'for (var i = 0; i < 1; i++) { (function f() { return i; })(); }',
+        []
+    ],
+    [
+        'no-loop-func',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();\nres.go();',
+        []
+    ],
+    [
+        'no-loop-func',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();',
+        []
+    ],
+    [
+        'no-loop-func',
+        '/* global acquire, list, fns, obj, arr */\n{ using res = acquire(); res.go(); }',
+        []
+    ],
+    [
+        'no-loop-func',
+        '/* global acquire, list, fns, obj, arr */\nfunction f() { { using res = acquire(); res.go(); } }\nf();',
+        []
+    ],
+    [
+        'no-loop-func',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();\nres = 1;',
+        []
+    ],
+    [
+        'no-loop-func',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();\nres++;',
+        []
+    ],
+    [
+        'no-loop-func',
+        '/* global acquire, list, fns, obj, arr */\nfor (using res of list) { res = 1; }',
+        []
+    ],
+    [
+        'no-loop-func',
+        '/* global acquire, list, fns, obj, arr */\nfor (using res of list) { res.go(); }',
+        []
+    ],
+    [
+        'no-loop-func',
+        '/* global acquire, list, fns, obj, arr */\nfor (using res = acquire(); ;) { res.go(); break; }',
+        []
+    ],
+    [
+        'no-loop-func',
+        '/* global acquire, list, fns, obj, arr */\nusing res = obj.res;\nres.go();',
+        []
+    ],
+    [
+        'no-loop-func',
+        '/* global acquire, list, fns, obj, arr */\nusing res = arr[0];\nres.go();',
+        []
+    ],
+    [
+        'no-loop-func',
+        '/* global acquire, list, fns, obj, arr */\nexport async function f() { await using res = acquire(); res.go(); }',
+        []
+    ],
+    [
+        'no-loop-func',
+        '/* global acquire, list, fns, obj, arr */\nexport async function f() { using res = acquire(); res.go(); }',
+        []
+    ],
+    [
+        'no-loop-func',
+        '/* global acquire, list, fns, obj, arr */\nexport async function f() { for (await using res of list) { res.go(); } }',
+        []
+    ],
+    [
+        'no-loop-func',
+        '/* global acquire, list, fns, obj, arr */\nawait using res = acquire();\nres.go();',
+        []
+    ],
+    [
+        'no-loop-func',
+        '/* global acquire, list, fns, obj, arr */\nfor (const item of list) { using res = acquire(item); fns.push(() => res); }',
+        []
+    ],
+    [
+        'no-loop-func',
+        '/* global acquire, list, fns, obj, arr */\nfor (using res of list) { fns.push(() => res); }',
+        []
+    ],
+    [
+        'no-loop-func',
+        '/* global acquire, list, fns, obj, arr */\nlet count = 0;\nfor (const item of list) { using res = acquire(item);' +
+            ' fns.push(() => res.go(count)); count += 1; }',
+        [
+            "3:64 Function declared in a loop contains unsafe references to variable(s) 'count'."
+        ]
+    ],
+    [
+        'no-loop-func',
+        '/* global acquire, list, fns, obj, arr */\nusing res = undefined;\nres?.go();',
+        []
+    ],
+    [
+        'no-loop-func',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();\nexport function f() { using res = acquire(); ' +
+            'return res; }\nres.go();',
+        []
+    ],
+    [
+        'no-loop-func',
+        '/* global acquire, list, fns, obj, arr */\nexport function f(a) { if (a) { return 1; } else { using res = acquir' +
+            'e(); return res.go(); } }',
+        []
+    ],
+    [
+        'no-loop-func',
+        '/* global acquire, list, fns, obj, arr */\nexport function f() { return 1; using res = acquire(); }',
+        []
+    ],
+    [
+        'no-loop-func',
+        '/* global acquire, list, fns, obj, arr */\nusing fn = function () {};\nfn();',
+        []
+    ],
+    [
+        'no-loop-func',
+        '/* global acquire, list, fns, obj, arr */\nres.go();\nusing res = acquire();',
+        []
+    ],
+    [
+        'no-loop-func',
+        '/* global acquire, list, fns, obj, arr */\nexport function f() { let res; { using inner = acquire(); res = inner' +
+            '.go(); } return res; }',
+        []
+    ],
+    [
+        'no-loop-func',
+        '/* global acquire, list, fns, obj, arr */\nexport class C { static { using res = acquire(); res.go(); } }',
+        []
+    ],
+    [
+        'no-loop-func',
+        '/* global acquire, list, fns, obj, arr */\nexport const f = async () => { await using res = acquire(); return re' +
+            's.go(); };',
         []
     ],
     [
@@ -13025,6 +13900,148 @@ const ruleTests = [
         ]
     ],
     [
+        'no-shadow',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();\nres.go();',
+        []
+    ],
+    [
+        'no-shadow',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();',
+        []
+    ],
+    [
+        'no-shadow',
+        '/* global acquire, list, fns, obj, arr */\n{ using res = acquire(); res.go(); }',
+        []
+    ],
+    [
+        'no-shadow',
+        '/* global acquire, list, fns, obj, arr */\nfunction f() { { using res = acquire(); res.go(); } }\nf();',
+        []
+    ],
+    [
+        'no-shadow',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();\nres = 1;',
+        []
+    ],
+    [
+        'no-shadow',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();\nres++;',
+        []
+    ],
+    [
+        'no-shadow',
+        '/* global acquire, list, fns, obj, arr */\nfor (using res of list) { res = 1; }',
+        []
+    ],
+    [
+        'no-shadow',
+        '/* global acquire, list, fns, obj, arr */\nfor (using res of list) { res.go(); }',
+        []
+    ],
+    [
+        'no-shadow',
+        '/* global acquire, list, fns, obj, arr */\nfor (using res = acquire(); ;) { res.go(); break; }',
+        []
+    ],
+    [
+        'no-shadow',
+        '/* global acquire, list, fns, obj, arr */\nusing res = obj.res;\nres.go();',
+        []
+    ],
+    [
+        'no-shadow',
+        '/* global acquire, list, fns, obj, arr */\nusing res = arr[0];\nres.go();',
+        []
+    ],
+    [
+        'no-shadow',
+        '/* global acquire, list, fns, obj, arr */\nexport async function f() { await using res = acquire(); res.go(); }',
+        []
+    ],
+    [
+        'no-shadow',
+        '/* global acquire, list, fns, obj, arr */\nexport async function f() { using res = acquire(); res.go(); }',
+        []
+    ],
+    [
+        'no-shadow',
+        '/* global acquire, list, fns, obj, arr */\nexport async function f() { for (await using res of list) { res.go(); } }',
+        []
+    ],
+    [
+        'no-shadow',
+        '/* global acquire, list, fns, obj, arr */\nawait using res = acquire();\nres.go();',
+        []
+    ],
+    [
+        'no-shadow',
+        '/* global acquire, list, fns, obj, arr */\nfor (const item of list) { using res = acquire(item); fns.push(() => res); }',
+        []
+    ],
+    [
+        'no-shadow',
+        '/* global acquire, list, fns, obj, arr */\nfor (using res of list) { fns.push(() => res); }',
+        []
+    ],
+    [
+        'no-shadow',
+        '/* global acquire, list, fns, obj, arr */\nlet count = 0;\nfor (const item of list) { using res = acquire(item);' +
+            ' fns.push(() => res.go(count)); count += 1; }',
+        []
+    ],
+    [
+        'no-shadow',
+        '/* global acquire, list, fns, obj, arr */\nusing res = undefined;\nres?.go();',
+        []
+    ],
+    [
+        'no-shadow',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();\nexport function f() { using res = acquire(); ' +
+            'return res; }\nres.go();',
+        [
+            "3:29 'res' is already declared in the upper scope on line 2 column 7."
+        ]
+    ],
+    [
+        'no-shadow',
+        '/* global acquire, list, fns, obj, arr */\nexport function f(a) { if (a) { return 1; } else { using res = acquir' +
+            'e(); return res.go(); } }',
+        []
+    ],
+    [
+        'no-shadow',
+        '/* global acquire, list, fns, obj, arr */\nexport function f() { return 1; using res = acquire(); }',
+        []
+    ],
+    [
+        'no-shadow',
+        '/* global acquire, list, fns, obj, arr */\nusing fn = function () {};\nfn();',
+        []
+    ],
+    [
+        'no-shadow',
+        '/* global acquire, list, fns, obj, arr */\nres.go();\nusing res = acquire();',
+        []
+    ],
+    [
+        'no-shadow',
+        '/* global acquire, list, fns, obj, arr */\nexport function f() { let res; { using inner = acquire(); res = inner' +
+            '.go(); } return res; }',
+        []
+    ],
+    [
+        'no-shadow',
+        '/* global acquire, list, fns, obj, arr */\nexport class C { static { using res = acquire(); res.go(); } }',
+        []
+    ],
+    [
+        'no-shadow',
+        '/* global acquire, list, fns, obj, arr */\nexport const f = async () => { await using res = acquire(); return re' +
+            's.go(); };',
+        []
+    ],
+    [
         'no-shadow-restricted-names',
         'export function f(undefined) { return 1; }',
         [
@@ -13145,6 +14162,235 @@ const ruleTests = [
     [
         'no-tdz',
         'var a = 1; var a = 2; export {a};',
+        []
+    ],
+    [
+        'no-tdz',
+        'const [a, b = a] = x; export {a, b};',
+        []
+    ],
+    [
+        'no-tdz',
+        'const [a = a] = x; export {a};',
+        [
+            "1:12 'a' is used before its declaration (temporal dead zone)."
+        ]
+    ],
+    [
+        'no-tdz',
+        'const [{a} = a] = x; export {a};',
+        [
+            "1:14 'a' is used before its declaration (temporal dead zone)."
+        ]
+    ],
+    [
+        'no-tdz',
+        'const {a, [a]: b} = x; export {a, b};',
+        []
+    ],
+    [
+        'no-tdz',
+        'const {[b]: a, b} = x; export {a, b};',
+        [
+            "1:9 'b' is used before its declaration (temporal dead zone)."
+        ]
+    ],
+    [
+        'no-tdz',
+        'const {a = 1, b = a, c = () => d, d = c} = x; export {a, b, c, d};',
+        []
+    ],
+    [
+        'no-tdz',
+        'for (const a of a) { x(a); }',
+        [
+            "1:17 'a' is used before its declaration (temporal dead zone)."
+        ]
+    ],
+    [
+        'no-tdz',
+        'for (const a in a.b) { x(a); }',
+        [
+            "1:17 'a' is used before its declaration (temporal dead zone)."
+        ]
+    ],
+    [
+        'no-tdz',
+        'for (const a of b) { x(a); }',
+        []
+    ],
+    [
+        'no-tdz',
+        'for (const a of [() => a]) { x(a); }',
+        []
+    ],
+    [
+        'no-tdz',
+        'for (const [a, b = a] of x) { y(a, b); }',
+        []
+    ],
+    [
+        'no-tdz',
+        'for (let a = 0, b = a; a < b; a++) { x(a); }',
+        []
+    ],
+    [
+        'no-tdz',
+        'for (var a of a) { x(a); }',
+        []
+    ],
+    [
+        'no-tdz',
+        'class A extends A {} export {A};',
+        [
+            "1:17 'A' is used before its declaration (temporal dead zone)."
+        ]
+    ],
+    [
+        'no-tdz',
+        'class A { static b = A; } export {A};',
+        []
+    ],
+    [
+        'no-tdz',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();\nres.go();',
+        []
+    ],
+    [
+        'no-tdz',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();',
+        []
+    ],
+    [
+        'no-tdz',
+        '/* global acquire, list, fns, obj, arr */\n{ using res = acquire(); res.go(); }',
+        []
+    ],
+    [
+        'no-tdz',
+        '/* global acquire, list, fns, obj, arr */\nfunction f() { { using res = acquire(); res.go(); } }\nf();',
+        []
+    ],
+    [
+        'no-tdz',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();\nres = 1;',
+        []
+    ],
+    [
+        'no-tdz',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();\nres++;',
+        []
+    ],
+    [
+        'no-tdz',
+        '/* global acquire, list, fns, obj, arr */\nfor (using res of list) { res = 1; }',
+        []
+    ],
+    [
+        'no-tdz',
+        '/* global acquire, list, fns, obj, arr */\nfor (using res of list) { res.go(); }',
+        []
+    ],
+    [
+        'no-tdz',
+        '/* global acquire, list, fns, obj, arr */\nfor (using res = acquire(); ;) { res.go(); break; }',
+        []
+    ],
+    [
+        'no-tdz',
+        '/* global acquire, list, fns, obj, arr */\nusing res = obj.res;\nres.go();',
+        []
+    ],
+    [
+        'no-tdz',
+        '/* global acquire, list, fns, obj, arr */\nusing res = arr[0];\nres.go();',
+        []
+    ],
+    [
+        'no-tdz',
+        '/* global acquire, list, fns, obj, arr */\nexport async function f() { await using res = acquire(); res.go(); }',
+        []
+    ],
+    [
+        'no-tdz',
+        '/* global acquire, list, fns, obj, arr */\nexport async function f() { using res = acquire(); res.go(); }',
+        []
+    ],
+    [
+        'no-tdz',
+        '/* global acquire, list, fns, obj, arr */\nexport async function f() { for (await using res of list) { res.go(); } }',
+        []
+    ],
+    [
+        'no-tdz',
+        '/* global acquire, list, fns, obj, arr */\nawait using res = acquire();\nres.go();',
+        []
+    ],
+    [
+        'no-tdz',
+        '/* global acquire, list, fns, obj, arr */\nfor (const item of list) { using res = acquire(item); fns.push(() => res); }',
+        []
+    ],
+    [
+        'no-tdz',
+        '/* global acquire, list, fns, obj, arr */\nfor (using res of list) { fns.push(() => res); }',
+        []
+    ],
+    [
+        'no-tdz',
+        '/* global acquire, list, fns, obj, arr */\nlet count = 0;\nfor (const item of list) { using res = acquire(item);' +
+            ' fns.push(() => res.go(count)); count += 1; }',
+        []
+    ],
+    [
+        'no-tdz',
+        '/* global acquire, list, fns, obj, arr */\nusing res = undefined;\nres?.go();',
+        []
+    ],
+    [
+        'no-tdz',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();\nexport function f() { using res = acquire(); ' +
+            'return res; }\nres.go();',
+        []
+    ],
+    [
+        'no-tdz',
+        '/* global acquire, list, fns, obj, arr */\nexport function f(a) { if (a) { return 1; } else { using res = acquir' +
+            'e(); return res.go(); } }',
+        []
+    ],
+    [
+        'no-tdz',
+        '/* global acquire, list, fns, obj, arr */\nexport function f() { return 1; using res = acquire(); }',
+        []
+    ],
+    [
+        'no-tdz',
+        '/* global acquire, list, fns, obj, arr */\nusing fn = function () {};\nfn();',
+        []
+    ],
+    [
+        'no-tdz',
+        '/* global acquire, list, fns, obj, arr */\nres.go();\nusing res = acquire();',
+        [
+            "2:1 'res' is used before its declaration (temporal dead zone)."
+        ]
+    ],
+    [
+        'no-tdz',
+        '/* global acquire, list, fns, obj, arr */\nexport function f() { let res; { using inner = acquire(); res = inner' +
+            '.go(); } return res; }',
+        []
+    ],
+    [
+        'no-tdz',
+        '/* global acquire, list, fns, obj, arr */\nexport class C { static { using res = acquire(); res.go(); } }',
+        []
+    ],
+    [
+        'no-tdz',
+        '/* global acquire, list, fns, obj, arr */\nexport const f = async () => { await using res = acquire(); return re' +
+            's.go(); };',
         []
     ],
     [
@@ -14087,6 +15333,146 @@ const ruleTests = [
         []
     ],
     [
+        'no-undef-init',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();\nres.go();',
+        []
+    ],
+    [
+        'no-undef-init',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();',
+        []
+    ],
+    [
+        'no-undef-init',
+        '/* global acquire, list, fns, obj, arr */\n{ using res = acquire(); res.go(); }',
+        []
+    ],
+    [
+        'no-undef-init',
+        '/* global acquire, list, fns, obj, arr */\nfunction f() { { using res = acquire(); res.go(); } }\nf();',
+        []
+    ],
+    [
+        'no-undef-init',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();\nres = 1;',
+        []
+    ],
+    [
+        'no-undef-init',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();\nres++;',
+        []
+    ],
+    [
+        'no-undef-init',
+        '/* global acquire, list, fns, obj, arr */\nfor (using res of list) { res = 1; }',
+        []
+    ],
+    [
+        'no-undef-init',
+        '/* global acquire, list, fns, obj, arr */\nfor (using res of list) { res.go(); }',
+        []
+    ],
+    [
+        'no-undef-init',
+        '/* global acquire, list, fns, obj, arr */\nfor (using res = acquire(); ;) { res.go(); break; }',
+        []
+    ],
+    [
+        'no-undef-init',
+        '/* global acquire, list, fns, obj, arr */\nusing res = obj.res;\nres.go();',
+        []
+    ],
+    [
+        'no-undef-init',
+        '/* global acquire, list, fns, obj, arr */\nusing res = arr[0];\nres.go();',
+        []
+    ],
+    [
+        'no-undef-init',
+        '/* global acquire, list, fns, obj, arr */\nexport async function f() { await using res = acquire(); res.go(); }',
+        []
+    ],
+    [
+        'no-undef-init',
+        '/* global acquire, list, fns, obj, arr */\nexport async function f() { using res = acquire(); res.go(); }',
+        []
+    ],
+    [
+        'no-undef-init',
+        '/* global acquire, list, fns, obj, arr */\nexport async function f() { for (await using res of list) { res.go(); } }',
+        []
+    ],
+    [
+        'no-undef-init',
+        '/* global acquire, list, fns, obj, arr */\nawait using res = acquire();\nres.go();',
+        []
+    ],
+    [
+        'no-undef-init',
+        '/* global acquire, list, fns, obj, arr */\nfor (const item of list) { using res = acquire(item); fns.push(() => res); }',
+        []
+    ],
+    [
+        'no-undef-init',
+        '/* global acquire, list, fns, obj, arr */\nfor (using res of list) { fns.push(() => res); }',
+        []
+    ],
+    [
+        'no-undef-init',
+        '/* global acquire, list, fns, obj, arr */\nlet count = 0;\nfor (const item of list) { using res = acquire(item);' +
+            ' fns.push(() => res.go(count)); count += 1; }',
+        []
+    ],
+    [
+        'no-undef-init',
+        '/* global acquire, list, fns, obj, arr */\nusing res = undefined;\nres?.go();',
+        []
+    ],
+    [
+        'no-undef-init',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();\nexport function f() { using res = acquire(); ' +
+            'return res; }\nres.go();',
+        []
+    ],
+    [
+        'no-undef-init',
+        '/* global acquire, list, fns, obj, arr */\nexport function f(a) { if (a) { return 1; } else { using res = acquir' +
+            'e(); return res.go(); } }',
+        []
+    ],
+    [
+        'no-undef-init',
+        '/* global acquire, list, fns, obj, arr */\nexport function f() { return 1; using res = acquire(); }',
+        []
+    ],
+    [
+        'no-undef-init',
+        '/* global acquire, list, fns, obj, arr */\nusing fn = function () {};\nfn();',
+        []
+    ],
+    [
+        'no-undef-init',
+        '/* global acquire, list, fns, obj, arr */\nres.go();\nusing res = acquire();',
+        []
+    ],
+    [
+        'no-undef-init',
+        '/* global acquire, list, fns, obj, arr */\nexport function f() { let res; { using inner = acquire(); res = inner' +
+            '.go(); } return res; }',
+        []
+    ],
+    [
+        'no-undef-init',
+        '/* global acquire, list, fns, obj, arr */\nexport class C { static { using res = acquire(); res.go(); } }',
+        []
+    ],
+    [
+        'no-undef-init',
+        '/* global acquire, list, fns, obj, arr */\nexport const f = async () => { await using res = acquire(); return re' +
+            's.go(); };',
+        []
+    ],
+    [
         'no-unexpected-multiline',
         'export const a = x\n(y);',
         [
@@ -14968,6 +16354,148 @@ const ruleTests = [
         [
             '1:83 Unreachable code.'
         ]
+    ],
+    [
+        'no-unreachable',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();\nres.go();',
+        []
+    ],
+    [
+        'no-unreachable',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();',
+        []
+    ],
+    [
+        'no-unreachable',
+        '/* global acquire, list, fns, obj, arr */\n{ using res = acquire(); res.go(); }',
+        []
+    ],
+    [
+        'no-unreachable',
+        '/* global acquire, list, fns, obj, arr */\nfunction f() { { using res = acquire(); res.go(); } }\nf();',
+        []
+    ],
+    [
+        'no-unreachable',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();\nres = 1;',
+        []
+    ],
+    [
+        'no-unreachable',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();\nres++;',
+        []
+    ],
+    [
+        'no-unreachable',
+        '/* global acquire, list, fns, obj, arr */\nfor (using res of list) { res = 1; }',
+        []
+    ],
+    [
+        'no-unreachable',
+        '/* global acquire, list, fns, obj, arr */\nfor (using res of list) { res.go(); }',
+        []
+    ],
+    [
+        'no-unreachable',
+        '/* global acquire, list, fns, obj, arr */\nfor (using res = acquire(); ;) { res.go(); break; }',
+        []
+    ],
+    [
+        'no-unreachable',
+        '/* global acquire, list, fns, obj, arr */\nusing res = obj.res;\nres.go();',
+        []
+    ],
+    [
+        'no-unreachable',
+        '/* global acquire, list, fns, obj, arr */\nusing res = arr[0];\nres.go();',
+        []
+    ],
+    [
+        'no-unreachable',
+        '/* global acquire, list, fns, obj, arr */\nexport async function f() { await using res = acquire(); res.go(); }',
+        []
+    ],
+    [
+        'no-unreachable',
+        '/* global acquire, list, fns, obj, arr */\nexport async function f() { using res = acquire(); res.go(); }',
+        []
+    ],
+    [
+        'no-unreachable',
+        '/* global acquire, list, fns, obj, arr */\nexport async function f() { for (await using res of list) { res.go(); } }',
+        []
+    ],
+    [
+        'no-unreachable',
+        '/* global acquire, list, fns, obj, arr */\nawait using res = acquire();\nres.go();',
+        []
+    ],
+    [
+        'no-unreachable',
+        '/* global acquire, list, fns, obj, arr */\nfor (const item of list) { using res = acquire(item); fns.push(() => res); }',
+        []
+    ],
+    [
+        'no-unreachable',
+        '/* global acquire, list, fns, obj, arr */\nfor (using res of list) { fns.push(() => res); }',
+        []
+    ],
+    [
+        'no-unreachable',
+        '/* global acquire, list, fns, obj, arr */\nlet count = 0;\nfor (const item of list) { using res = acquire(item);' +
+            ' fns.push(() => res.go(count)); count += 1; }',
+        []
+    ],
+    [
+        'no-unreachable',
+        '/* global acquire, list, fns, obj, arr */\nusing res = undefined;\nres?.go();',
+        []
+    ],
+    [
+        'no-unreachable',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();\nexport function f() { using res = acquire(); ' +
+            'return res; }\nres.go();',
+        []
+    ],
+    [
+        'no-unreachable',
+        '/* global acquire, list, fns, obj, arr */\nexport function f(a) { if (a) { return 1; } else { using res = acquir' +
+            'e(); return res.go(); } }',
+        []
+    ],
+    [
+        'no-unreachable',
+        '/* global acquire, list, fns, obj, arr */\nexport function f() { return 1; using res = acquire(); }',
+        [
+            '2:33 Unreachable code.'
+        ]
+    ],
+    [
+        'no-unreachable',
+        '/* global acquire, list, fns, obj, arr */\nusing fn = function () {};\nfn();',
+        []
+    ],
+    [
+        'no-unreachable',
+        '/* global acquire, list, fns, obj, arr */\nres.go();\nusing res = acquire();',
+        []
+    ],
+    [
+        'no-unreachable',
+        '/* global acquire, list, fns, obj, arr */\nexport function f() { let res; { using inner = acquire(); res = inner' +
+            '.go(); } return res; }',
+        []
+    ],
+    [
+        'no-unreachable',
+        '/* global acquire, list, fns, obj, arr */\nexport class C { static { using res = acquire(); res.go(); } }',
+        []
+    ],
+    [
+        'no-unreachable',
+        '/* global acquire, list, fns, obj, arr */\nexport const f = async () => { await using res = acquire(); return re' +
+            's.go(); };',
+        []
     ],
     [
         'no-unreachable-loop',
@@ -16049,6 +17577,67 @@ const ruleTests = [
     ],
     [
         'no-unused-result',
+        'a.normalize();',
+        []
+    ],
+    [
+        'no-unused-result',
+        'a.normalize("NFC");',
+        []
+    ],
+    [
+        'no-unused-result',
+        'a.replace(b, c);',
+        [
+            "1:1 The result of 'replace' is unused - it does not modify its arguments or object."
+        ]
+    ],
+    [
+        'no-unused-result',
+        'a.replace(/x/g, (m) => { x.push(m); });',
+        []
+    ],
+    [
+        'no-unused-result',
+        'a.replace(b, function () {});',
+        []
+    ],
+    [
+        'no-unused-result',
+        'a.replaceAll(b, () => c());',
+        []
+    ],
+    [
+        'no-unused-result',
+        'el.classList.replace("a", "b");',
+        []
+    ],
+    [
+        'no-unused-result',
+        'classList.replace("a", "b");',
+        []
+    ],
+    [
+        'no-unused-result',
+        'el?.classList.replace(a, b);',
+        []
+    ],
+    [
+        'no-unused-result',
+        'a.b.replace("a", "b");',
+        [
+            "1:1 The result of 'replace' is unused - it does not modify its arguments or object."
+        ]
+    ],
+    [
+        'no-unused-result',
+        'a().replace("a", "b");',
+        [
+            "1:1 The result of 'replace' is unused - it does not modify its arguments or object."
+        ]
+    ],
+    [
+        'no-unused-result',
         's.trim();',
         [
             "1:1 The result of 'trim' is unused - it does not modify its arguments or object."
@@ -16762,6 +18351,283 @@ const ruleTests = [
         '/* global foo */ /* global foo */\nexport const a = 1;',
         [
             "1:11 'foo' is defined but never used."
+        ]
+    ],
+    [
+        'no-unused-vars',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();\nres.go();',
+        [
+            "1:20 'list' is defined but never used.",
+            "1:26 'fns' is defined but never used.",
+            "1:31 'obj' is defined but never used.",
+            "1:36 'arr' is defined but never used."
+        ]
+    ],
+    [
+        'no-unused-vars',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();',
+        [
+            "1:20 'list' is defined but never used.",
+            "1:26 'fns' is defined but never used.",
+            "1:31 'obj' is defined but never used.",
+            "1:36 'arr' is defined but never used.",
+            "2:7 'res' is assigned a value but never used."
+        ]
+    ],
+    [
+        'no-unused-vars',
+        '/* global acquire, list, fns, obj, arr */\n{ using res = acquire(); res.go(); }',
+        [
+            "1:20 'list' is defined but never used.",
+            "1:26 'fns' is defined but never used.",
+            "1:31 'obj' is defined but never used.",
+            "1:36 'arr' is defined but never used."
+        ]
+    ],
+    [
+        'no-unused-vars',
+        '/* global acquire, list, fns, obj, arr */\nfunction f() { { using res = acquire(); res.go(); } }\nf();',
+        [
+            "1:20 'list' is defined but never used.",
+            "1:26 'fns' is defined but never used.",
+            "1:31 'obj' is defined but never used.",
+            "1:36 'arr' is defined but never used."
+        ]
+    ],
+    [
+        'no-unused-vars',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();\nres = 1;',
+        [
+            "1:20 'list' is defined but never used.",
+            "1:26 'fns' is defined but never used.",
+            "1:31 'obj' is defined but never used.",
+            "1:36 'arr' is defined but never used.",
+            "3:1 'res' is assigned a value but never used."
+        ]
+    ],
+    [
+        'no-unused-vars',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();\nres++;',
+        [
+            "1:20 'list' is defined but never used.",
+            "1:26 'fns' is defined but never used.",
+            "1:31 'obj' is defined but never used.",
+            "1:36 'arr' is defined but never used.",
+            "3:1 'res' is assigned a value but never used."
+        ]
+    ],
+    [
+        'no-unused-vars',
+        '/* global acquire, list, fns, obj, arr */\nfor (using res of list) { res = 1; }',
+        [
+            "1:11 'acquire' is defined but never used.",
+            "1:26 'fns' is defined but never used.",
+            "1:31 'obj' is defined but never used.",
+            "1:36 'arr' is defined but never used.",
+            "2:27 'res' is assigned a value but never used."
+        ]
+    ],
+    [
+        'no-unused-vars',
+        '/* global acquire, list, fns, obj, arr */\nfor (using res of list) { res.go(); }',
+        [
+            "1:11 'acquire' is defined but never used.",
+            "1:26 'fns' is defined but never used.",
+            "1:31 'obj' is defined but never used.",
+            "1:36 'arr' is defined but never used."
+        ]
+    ],
+    [
+        'no-unused-vars',
+        '/* global acquire, list, fns, obj, arr */\nfor (using res = acquire(); ;) { res.go(); break; }',
+        [
+            "1:20 'list' is defined but never used.",
+            "1:26 'fns' is defined but never used.",
+            "1:31 'obj' is defined but never used.",
+            "1:36 'arr' is defined but never used."
+        ]
+    ],
+    [
+        'no-unused-vars',
+        '/* global acquire, list, fns, obj, arr */\nusing res = obj.res;\nres.go();',
+        [
+            "1:11 'acquire' is defined but never used.",
+            "1:20 'list' is defined but never used.",
+            "1:26 'fns' is defined but never used.",
+            "1:36 'arr' is defined but never used."
+        ]
+    ],
+    [
+        'no-unused-vars',
+        '/* global acquire, list, fns, obj, arr */\nusing res = arr[0];\nres.go();',
+        [
+            "1:11 'acquire' is defined but never used.",
+            "1:20 'list' is defined but never used.",
+            "1:26 'fns' is defined but never used.",
+            "1:31 'obj' is defined but never used."
+        ]
+    ],
+    [
+        'no-unused-vars',
+        '/* global acquire, list, fns, obj, arr */\nexport async function f() { await using res = acquire(); res.go(); }',
+        [
+            "1:20 'list' is defined but never used.",
+            "1:26 'fns' is defined but never used.",
+            "1:31 'obj' is defined but never used.",
+            "1:36 'arr' is defined but never used."
+        ]
+    ],
+    [
+        'no-unused-vars',
+        '/* global acquire, list, fns, obj, arr */\nexport async function f() { using res = acquire(); res.go(); }',
+        [
+            "1:20 'list' is defined but never used.",
+            "1:26 'fns' is defined but never used.",
+            "1:31 'obj' is defined but never used.",
+            "1:36 'arr' is defined but never used."
+        ]
+    ],
+    [
+        'no-unused-vars',
+        '/* global acquire, list, fns, obj, arr */\nexport async function f() { for (await using res of list) { res.go(); } }',
+        [
+            "1:11 'acquire' is defined but never used.",
+            "1:26 'fns' is defined but never used.",
+            "1:31 'obj' is defined but never used.",
+            "1:36 'arr' is defined but never used."
+        ]
+    ],
+    [
+        'no-unused-vars',
+        '/* global acquire, list, fns, obj, arr */\nawait using res = acquire();\nres.go();',
+        [
+            "1:20 'list' is defined but never used.",
+            "1:26 'fns' is defined but never used.",
+            "1:31 'obj' is defined but never used.",
+            "1:36 'arr' is defined but never used."
+        ]
+    ],
+    [
+        'no-unused-vars',
+        '/* global acquire, list, fns, obj, arr */\nfor (const item of list) { using res = acquire(item); fns.push(() => res); }',
+        [
+            "1:31 'obj' is defined but never used.",
+            "1:36 'arr' is defined but never used."
+        ]
+    ],
+    [
+        'no-unused-vars',
+        '/* global acquire, list, fns, obj, arr */\nfor (using res of list) { fns.push(() => res); }',
+        [
+            "1:11 'acquire' is defined but never used.",
+            "1:31 'obj' is defined but never used.",
+            "1:36 'arr' is defined but never used."
+        ]
+    ],
+    [
+        'no-unused-vars',
+        '/* global acquire, list, fns, obj, arr */\nlet count = 0;\nfor (const item of list) { using res = acquire(item);' +
+            ' fns.push(() => res.go(count)); count += 1; }',
+        [
+            "1:31 'obj' is defined but never used.",
+            "1:36 'arr' is defined but never used."
+        ]
+    ],
+    [
+        'no-unused-vars',
+        '/* global acquire, list, fns, obj, arr */\nusing res = undefined;\nres?.go();',
+        [
+            "1:11 'acquire' is defined but never used.",
+            "1:20 'list' is defined but never used.",
+            "1:26 'fns' is defined but never used.",
+            "1:31 'obj' is defined but never used.",
+            "1:36 'arr' is defined but never used."
+        ]
+    ],
+    [
+        'no-unused-vars',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();\nexport function f() { using res = acquire(); ' +
+            'return res; }\nres.go();',
+        [
+            "1:20 'list' is defined but never used.",
+            "1:26 'fns' is defined but never used.",
+            "1:31 'obj' is defined but never used.",
+            "1:36 'arr' is defined but never used."
+        ]
+    ],
+    [
+        'no-unused-vars',
+        '/* global acquire, list, fns, obj, arr */\nexport function f(a) { if (a) { return 1; } else { using res = acquir' +
+            'e(); return res.go(); } }',
+        [
+            "1:20 'list' is defined but never used.",
+            "1:26 'fns' is defined but never used.",
+            "1:31 'obj' is defined but never used.",
+            "1:36 'arr' is defined but never used."
+        ]
+    ],
+    [
+        'no-unused-vars',
+        '/* global acquire, list, fns, obj, arr */\nexport function f() { return 1; using res = acquire(); }',
+        [
+            "1:20 'list' is defined but never used.",
+            "1:26 'fns' is defined but never used.",
+            "1:31 'obj' is defined but never used.",
+            "1:36 'arr' is defined but never used.",
+            "2:39 'res' is assigned a value but never used."
+        ]
+    ],
+    [
+        'no-unused-vars',
+        '/* global acquire, list, fns, obj, arr */\nusing fn = function () {};\nfn();',
+        [
+            "1:11 'acquire' is defined but never used.",
+            "1:20 'list' is defined but never used.",
+            "1:26 'fns' is defined but never used.",
+            "1:31 'obj' is defined but never used.",
+            "1:36 'arr' is defined but never used."
+        ]
+    ],
+    [
+        'no-unused-vars',
+        '/* global acquire, list, fns, obj, arr */\nres.go();\nusing res = acquire();',
+        [
+            "1:20 'list' is defined but never used.",
+            "1:26 'fns' is defined but never used.",
+            "1:31 'obj' is defined but never used.",
+            "1:36 'arr' is defined but never used."
+        ]
+    ],
+    [
+        'no-unused-vars',
+        '/* global acquire, list, fns, obj, arr */\nexport function f() { let res; { using inner = acquire(); res = inner' +
+            '.go(); } return res; }',
+        [
+            "1:20 'list' is defined but never used.",
+            "1:26 'fns' is defined but never used.",
+            "1:31 'obj' is defined but never used.",
+            "1:36 'arr' is defined but never used."
+        ]
+    ],
+    [
+        'no-unused-vars',
+        '/* global acquire, list, fns, obj, arr */\nexport class C { static { using res = acquire(); res.go(); } }',
+        [
+            "1:20 'list' is defined but never used.",
+            "1:26 'fns' is defined but never used.",
+            "1:31 'obj' is defined but never used.",
+            "1:36 'arr' is defined but never used."
+        ]
+    ],
+    [
+        'no-unused-vars',
+        '/* global acquire, list, fns, obj, arr */\nexport const f = async () => { await using res = acquire(); return re' +
+            's.go(); };',
+        [
+            "1:20 'list' is defined but never used.",
+            "1:26 'fns' is defined but never used.",
+            "1:31 'obj' is defined but never used.",
+            "1:36 'arr' is defined but never used."
         ]
     ],
     [
@@ -17534,6 +19400,150 @@ const ruleTests = [
         [
             "1:27 The value assigned to 'v' is not used in subsequent statements."
         ]
+    ],
+    [
+        'no-useless-assignment',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();\nres.go();',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        '/* global acquire, list, fns, obj, arr */\n{ using res = acquire(); res.go(); }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        '/* global acquire, list, fns, obj, arr */\nfunction f() { { using res = acquire(); res.go(); } }\nf();',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();\nres = 1;',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();\nres++;',
+        [
+            "3:1 The value assigned to 'res' is not used in subsequent statements."
+        ]
+    ],
+    [
+        'no-useless-assignment',
+        '/* global acquire, list, fns, obj, arr */\nfor (using res of list) { res = 1; }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        '/* global acquire, list, fns, obj, arr */\nfor (using res of list) { res.go(); }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        '/* global acquire, list, fns, obj, arr */\nfor (using res = acquire(); ;) { res.go(); break; }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        '/* global acquire, list, fns, obj, arr */\nusing res = obj.res;\nres.go();',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        '/* global acquire, list, fns, obj, arr */\nusing res = arr[0];\nres.go();',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        '/* global acquire, list, fns, obj, arr */\nexport async function f() { await using res = acquire(); res.go(); }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        '/* global acquire, list, fns, obj, arr */\nexport async function f() { using res = acquire(); res.go(); }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        '/* global acquire, list, fns, obj, arr */\nexport async function f() { for (await using res of list) { res.go(); } }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        '/* global acquire, list, fns, obj, arr */\nawait using res = acquire();\nres.go();',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        '/* global acquire, list, fns, obj, arr */\nfor (const item of list) { using res = acquire(item); fns.push(() => res); }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        '/* global acquire, list, fns, obj, arr */\nfor (using res of list) { fns.push(() => res); }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        '/* global acquire, list, fns, obj, arr */\nlet count = 0;\nfor (const item of list) { using res = acquire(item);' +
+            ' fns.push(() => res.go(count)); count += 1; }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        '/* global acquire, list, fns, obj, arr */\nusing res = undefined;\nres?.go();',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();\nexport function f() { using res = acquire(); ' +
+            'return res; }\nres.go();',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        '/* global acquire, list, fns, obj, arr */\nexport function f(a) { if (a) { return 1; } else { using res = acquir' +
+            'e(); return res.go(); } }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        '/* global acquire, list, fns, obj, arr */\nexport function f() { return 1; using res = acquire(); }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        '/* global acquire, list, fns, obj, arr */\nusing fn = function () {};\nfn();',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        '/* global acquire, list, fns, obj, arr */\nres.go();\nusing res = acquire();',
+        [
+            "3:7 The value assigned to 'res' is not used in subsequent statements."
+        ]
+    ],
+    [
+        'no-useless-assignment',
+        '/* global acquire, list, fns, obj, arr */\nexport function f() { let res; { using inner = acquire(); res = inner' +
+            '.go(); } return res; }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        '/* global acquire, list, fns, obj, arr */\nexport class C { static { using res = acquire(); res.go(); } }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        '/* global acquire, list, fns, obj, arr */\nexport const f = async () => { await using res = acquire(); return re' +
+            's.go(); };',
+        []
     ],
     [
         'no-useless-backreference',
@@ -20856,6 +22866,146 @@ const ruleTests = [
         []
     ],
     [
+        'prefer-const',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();\nres.go();',
+        []
+    ],
+    [
+        'prefer-const',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();',
+        []
+    ],
+    [
+        'prefer-const',
+        '/* global acquire, list, fns, obj, arr */\n{ using res = acquire(); res.go(); }',
+        []
+    ],
+    [
+        'prefer-const',
+        '/* global acquire, list, fns, obj, arr */\nfunction f() { { using res = acquire(); res.go(); } }\nf();',
+        []
+    ],
+    [
+        'prefer-const',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();\nres = 1;',
+        []
+    ],
+    [
+        'prefer-const',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();\nres++;',
+        []
+    ],
+    [
+        'prefer-const',
+        '/* global acquire, list, fns, obj, arr */\nfor (using res of list) { res = 1; }',
+        []
+    ],
+    [
+        'prefer-const',
+        '/* global acquire, list, fns, obj, arr */\nfor (using res of list) { res.go(); }',
+        []
+    ],
+    [
+        'prefer-const',
+        '/* global acquire, list, fns, obj, arr */\nfor (using res = acquire(); ;) { res.go(); break; }',
+        []
+    ],
+    [
+        'prefer-const',
+        '/* global acquire, list, fns, obj, arr */\nusing res = obj.res;\nres.go();',
+        []
+    ],
+    [
+        'prefer-const',
+        '/* global acquire, list, fns, obj, arr */\nusing res = arr[0];\nres.go();',
+        []
+    ],
+    [
+        'prefer-const',
+        '/* global acquire, list, fns, obj, arr */\nexport async function f() { await using res = acquire(); res.go(); }',
+        []
+    ],
+    [
+        'prefer-const',
+        '/* global acquire, list, fns, obj, arr */\nexport async function f() { using res = acquire(); res.go(); }',
+        []
+    ],
+    [
+        'prefer-const',
+        '/* global acquire, list, fns, obj, arr */\nexport async function f() { for (await using res of list) { res.go(); } }',
+        []
+    ],
+    [
+        'prefer-const',
+        '/* global acquire, list, fns, obj, arr */\nawait using res = acquire();\nres.go();',
+        []
+    ],
+    [
+        'prefer-const',
+        '/* global acquire, list, fns, obj, arr */\nfor (const item of list) { using res = acquire(item); fns.push(() => res); }',
+        []
+    ],
+    [
+        'prefer-const',
+        '/* global acquire, list, fns, obj, arr */\nfor (using res of list) { fns.push(() => res); }',
+        []
+    ],
+    [
+        'prefer-const',
+        '/* global acquire, list, fns, obj, arr */\nlet count = 0;\nfor (const item of list) { using res = acquire(item);' +
+            ' fns.push(() => res.go(count)); count += 1; }',
+        []
+    ],
+    [
+        'prefer-const',
+        '/* global acquire, list, fns, obj, arr */\nusing res = undefined;\nres?.go();',
+        []
+    ],
+    [
+        'prefer-const',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();\nexport function f() { using res = acquire(); ' +
+            'return res; }\nres.go();',
+        []
+    ],
+    [
+        'prefer-const',
+        '/* global acquire, list, fns, obj, arr */\nexport function f(a) { if (a) { return 1; } else { using res = acquir' +
+            'e(); return res.go(); } }',
+        []
+    ],
+    [
+        'prefer-const',
+        '/* global acquire, list, fns, obj, arr */\nexport function f() { return 1; using res = acquire(); }',
+        []
+    ],
+    [
+        'prefer-const',
+        '/* global acquire, list, fns, obj, arr */\nusing fn = function () {};\nfn();',
+        []
+    ],
+    [
+        'prefer-const',
+        '/* global acquire, list, fns, obj, arr */\nres.go();\nusing res = acquire();',
+        []
+    ],
+    [
+        'prefer-const',
+        '/* global acquire, list, fns, obj, arr */\nexport function f() { let res; { using inner = acquire(); res = inner' +
+            '.go(); } return res; }',
+        []
+    ],
+    [
+        'prefer-const',
+        '/* global acquire, list, fns, obj, arr */\nexport class C { static { using res = acquire(); res.go(); } }',
+        []
+    ],
+    [
+        'prefer-const',
+        '/* global acquire, list, fns, obj, arr */\nexport const f = async () => { await using res = acquire(); return re' +
+            's.go(); };',
+        []
+    ],
+    [
         'prefer-destructuring',
         'const a = b[0];',
         [
@@ -20988,6 +23138,146 @@ const ruleTests = [
     [
         'prefer-destructuring',
         'const a = b[0n];',
+        []
+    ],
+    [
+        'prefer-destructuring',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();\nres.go();',
+        []
+    ],
+    [
+        'prefer-destructuring',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();',
+        []
+    ],
+    [
+        'prefer-destructuring',
+        '/* global acquire, list, fns, obj, arr */\n{ using res = acquire(); res.go(); }',
+        []
+    ],
+    [
+        'prefer-destructuring',
+        '/* global acquire, list, fns, obj, arr */\nfunction f() { { using res = acquire(); res.go(); } }\nf();',
+        []
+    ],
+    [
+        'prefer-destructuring',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();\nres = 1;',
+        []
+    ],
+    [
+        'prefer-destructuring',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();\nres++;',
+        []
+    ],
+    [
+        'prefer-destructuring',
+        '/* global acquire, list, fns, obj, arr */\nfor (using res of list) { res = 1; }',
+        []
+    ],
+    [
+        'prefer-destructuring',
+        '/* global acquire, list, fns, obj, arr */\nfor (using res of list) { res.go(); }',
+        []
+    ],
+    [
+        'prefer-destructuring',
+        '/* global acquire, list, fns, obj, arr */\nfor (using res = acquire(); ;) { res.go(); break; }',
+        []
+    ],
+    [
+        'prefer-destructuring',
+        '/* global acquire, list, fns, obj, arr */\nusing res = obj.res;\nres.go();',
+        []
+    ],
+    [
+        'prefer-destructuring',
+        '/* global acquire, list, fns, obj, arr */\nusing res = arr[0];\nres.go();',
+        []
+    ],
+    [
+        'prefer-destructuring',
+        '/* global acquire, list, fns, obj, arr */\nexport async function f() { await using res = acquire(); res.go(); }',
+        []
+    ],
+    [
+        'prefer-destructuring',
+        '/* global acquire, list, fns, obj, arr */\nexport async function f() { using res = acquire(); res.go(); }',
+        []
+    ],
+    [
+        'prefer-destructuring',
+        '/* global acquire, list, fns, obj, arr */\nexport async function f() { for (await using res of list) { res.go(); } }',
+        []
+    ],
+    [
+        'prefer-destructuring',
+        '/* global acquire, list, fns, obj, arr */\nawait using res = acquire();\nres.go();',
+        []
+    ],
+    [
+        'prefer-destructuring',
+        '/* global acquire, list, fns, obj, arr */\nfor (const item of list) { using res = acquire(item); fns.push(() => res); }',
+        []
+    ],
+    [
+        'prefer-destructuring',
+        '/* global acquire, list, fns, obj, arr */\nfor (using res of list) { fns.push(() => res); }',
+        []
+    ],
+    [
+        'prefer-destructuring',
+        '/* global acquire, list, fns, obj, arr */\nlet count = 0;\nfor (const item of list) { using res = acquire(item);' +
+            ' fns.push(() => res.go(count)); count += 1; }',
+        []
+    ],
+    [
+        'prefer-destructuring',
+        '/* global acquire, list, fns, obj, arr */\nusing res = undefined;\nres?.go();',
+        []
+    ],
+    [
+        'prefer-destructuring',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();\nexport function f() { using res = acquire(); ' +
+            'return res; }\nres.go();',
+        []
+    ],
+    [
+        'prefer-destructuring',
+        '/* global acquire, list, fns, obj, arr */\nexport function f(a) { if (a) { return 1; } else { using res = acquir' +
+            'e(); return res.go(); } }',
+        []
+    ],
+    [
+        'prefer-destructuring',
+        '/* global acquire, list, fns, obj, arr */\nexport function f() { return 1; using res = acquire(); }',
+        []
+    ],
+    [
+        'prefer-destructuring',
+        '/* global acquire, list, fns, obj, arr */\nusing fn = function () {};\nfn();',
+        []
+    ],
+    [
+        'prefer-destructuring',
+        '/* global acquire, list, fns, obj, arr */\nres.go();\nusing res = acquire();',
+        []
+    ],
+    [
+        'prefer-destructuring',
+        '/* global acquire, list, fns, obj, arr */\nexport function f() { let res; { using inner = acquire(); res = inner' +
+            '.go(); } return res; }',
+        []
+    ],
+    [
+        'prefer-destructuring',
+        '/* global acquire, list, fns, obj, arr */\nexport class C { static { using res = acquire(); res.go(); } }',
+        []
+    ],
+    [
+        'prefer-destructuring',
+        '/* global acquire, list, fns, obj, arr */\nexport const f = async () => { await using res = acquire(); return re' +
+            's.go(); };',
         []
     ],
     [
@@ -23130,6 +25420,148 @@ const ruleTests = [
         [
             "1:1 Async function 'f' has no 'await' expression."
         ]
+    ],
+    [
+        'require-await',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();\nres.go();',
+        []
+    ],
+    [
+        'require-await',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();',
+        []
+    ],
+    [
+        'require-await',
+        '/* global acquire, list, fns, obj, arr */\n{ using res = acquire(); res.go(); }',
+        []
+    ],
+    [
+        'require-await',
+        '/* global acquire, list, fns, obj, arr */\nfunction f() { { using res = acquire(); res.go(); } }\nf();',
+        []
+    ],
+    [
+        'require-await',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();\nres = 1;',
+        []
+    ],
+    [
+        'require-await',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();\nres++;',
+        []
+    ],
+    [
+        'require-await',
+        '/* global acquire, list, fns, obj, arr */\nfor (using res of list) { res = 1; }',
+        []
+    ],
+    [
+        'require-await',
+        '/* global acquire, list, fns, obj, arr */\nfor (using res of list) { res.go(); }',
+        []
+    ],
+    [
+        'require-await',
+        '/* global acquire, list, fns, obj, arr */\nfor (using res = acquire(); ;) { res.go(); break; }',
+        []
+    ],
+    [
+        'require-await',
+        '/* global acquire, list, fns, obj, arr */\nusing res = obj.res;\nres.go();',
+        []
+    ],
+    [
+        'require-await',
+        '/* global acquire, list, fns, obj, arr */\nusing res = arr[0];\nres.go();',
+        []
+    ],
+    [
+        'require-await',
+        '/* global acquire, list, fns, obj, arr */\nexport async function f() { await using res = acquire(); res.go(); }',
+        []
+    ],
+    [
+        'require-await',
+        '/* global acquire, list, fns, obj, arr */\nexport async function f() { using res = acquire(); res.go(); }',
+        [
+            "2:8 Async function 'f' has no 'await' expression."
+        ]
+    ],
+    [
+        'require-await',
+        '/* global acquire, list, fns, obj, arr */\nexport async function f() { for (await using res of list) { res.go(); } }',
+        []
+    ],
+    [
+        'require-await',
+        '/* global acquire, list, fns, obj, arr */\nawait using res = acquire();\nres.go();',
+        []
+    ],
+    [
+        'require-await',
+        '/* global acquire, list, fns, obj, arr */\nfor (const item of list) { using res = acquire(item); fns.push(() => res); }',
+        []
+    ],
+    [
+        'require-await',
+        '/* global acquire, list, fns, obj, arr */\nfor (using res of list) { fns.push(() => res); }',
+        []
+    ],
+    [
+        'require-await',
+        '/* global acquire, list, fns, obj, arr */\nlet count = 0;\nfor (const item of list) { using res = acquire(item);' +
+            ' fns.push(() => res.go(count)); count += 1; }',
+        []
+    ],
+    [
+        'require-await',
+        '/* global acquire, list, fns, obj, arr */\nusing res = undefined;\nres?.go();',
+        []
+    ],
+    [
+        'require-await',
+        '/* global acquire, list, fns, obj, arr */\nusing res = acquire();\nexport function f() { using res = acquire(); ' +
+            'return res; }\nres.go();',
+        []
+    ],
+    [
+        'require-await',
+        '/* global acquire, list, fns, obj, arr */\nexport function f(a) { if (a) { return 1; } else { using res = acquir' +
+            'e(); return res.go(); } }',
+        []
+    ],
+    [
+        'require-await',
+        '/* global acquire, list, fns, obj, arr */\nexport function f() { return 1; using res = acquire(); }',
+        []
+    ],
+    [
+        'require-await',
+        '/* global acquire, list, fns, obj, arr */\nusing fn = function () {};\nfn();',
+        []
+    ],
+    [
+        'require-await',
+        '/* global acquire, list, fns, obj, arr */\nres.go();\nusing res = acquire();',
+        []
+    ],
+    [
+        'require-await',
+        '/* global acquire, list, fns, obj, arr */\nexport function f() { let res; { using inner = acquire(); res = inner' +
+            '.go(); } return res; }',
+        []
+    ],
+    [
+        'require-await',
+        '/* global acquire, list, fns, obj, arr */\nexport class C { static { using res = acquire(); res.go(); } }',
+        []
+    ],
+    [
+        'require-await',
+        '/* global acquire, list, fns, obj, arr */\nexport const f = async () => { await using res = acquire(); return re' +
+            's.go(); };',
+        []
     ],
     [
         'require-yield',

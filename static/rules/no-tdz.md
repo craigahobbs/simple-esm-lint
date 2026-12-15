@@ -11,6 +11,12 @@ binding there throws a `ReferenceError`.
 This rule reports uses that appear before the declaration and run as part of the same code. It
 doesn't report uses inside nested functions, which may run after the declaration.
 
+A declaration's own initializer is in its temporal dead zone (`const size = size || 10`), and so is
+the expression of a `for-in` or `for-of` loop that declares the variable (`for (const item of
+item.children)`). In a destructuring declaration, the variables are initialized from left to right,
+so a default value may use an earlier variable (`const [first, last = first] = range`) but not its
+own variable or a later one.
+
 
 ## Incorrect
 
