@@ -2,6 +2,8 @@
 
 ## 0.9.0 (2026-12-15)
 
+- [85afc9a](https://github.com/craigahobbs/simple-lint/commit/85afc9a) - Rename the npm package to simple-esm-lint \(the command is still simple-lint\)
+
 - [00e1b61](https://github.com/craigahobbs/simple-lint/commit/00e1b61) - Fix rule bugs, add --max-len and --option=value, and expand rule tests
 
 - [9b926a8](https://github.com/craigahobbs/simple-lint/commit/9b926a8) - Support ES2026, fix false positives, and improve the CLI
