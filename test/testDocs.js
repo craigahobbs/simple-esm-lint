@@ -1,7 +1,7 @@
 // Licensed under the MIT License
-// https://github.com/craigahobbs/simple-lint/blob/main/LICENSE
+// https://github.com/craigahobbs/simple-esm-lint/blob/main/LICENSE
 
-import {lint, rules} from '../lib/simpleLint.js';
+import {lint, rules} from '../lib/simpleEsmLint.js';
 import {readFileSync, readdirSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -70,7 +70,7 @@ test('docs, rule pages', () => {
         const lines = markdown.split('\n');
         assert.equal(lines[0], `# ${rule.name}`);
         assert.ok(lines.includes(rule.description), `${rule.name}: missing description`);
-        assert.ok(lines.includes('[simple-lint rules](#url=README.md)'), `${rule.name}: missing rules link`);
+        assert.ok(lines.includes('[simple-esm-lint rules](#url=README.md)'), `${rule.name}: missing rules link`);
 
         // Every incorrect example has a problem, and no correct example has one
         const blocks = getCodeBlocks(markdown);

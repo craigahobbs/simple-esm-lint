@@ -1,6 +1,6 @@
 # no-cond-assign
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow assignment operators in conditional expressions (unless parenthesized)
 

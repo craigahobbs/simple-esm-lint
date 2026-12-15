@@ -1,6 +1,6 @@
 # no-useless-constructor
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow unnecessary constructors
 

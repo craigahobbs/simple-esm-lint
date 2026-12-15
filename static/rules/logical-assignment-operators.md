@@ -1,6 +1,6 @@
 # logical-assignment-operators
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Require or disallow logical assignment operator shorthand
 

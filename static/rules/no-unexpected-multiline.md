@@ -1,6 +1,6 @@
 # no-unexpected-multiline
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow confusing multiline expressions
 

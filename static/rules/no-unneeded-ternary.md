@@ -1,6 +1,6 @@
 # no-unneeded-ternary
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow ternary operators when simpler alternatives exist
 

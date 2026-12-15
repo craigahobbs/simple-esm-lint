@@ -1,6 +1,6 @@
 # no-useless-catch
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow unnecessary `catch` clauses
 

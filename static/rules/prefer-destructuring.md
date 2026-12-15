@@ -1,6 +1,6 @@
 # prefer-destructuring
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Require destructuring from arrays and objects
 

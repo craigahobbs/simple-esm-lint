@@ -1,6 +1,6 @@
 # no-extend-native
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow extending native types
 

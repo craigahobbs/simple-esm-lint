@@ -1,6 +1,6 @@
 # no-duplicate-case
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow duplicate case labels
 

@@ -1,6 +1,6 @@
 # no-unused-private-class-members
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow unused private class members
 

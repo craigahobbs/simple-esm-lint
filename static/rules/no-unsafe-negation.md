@@ -1,6 +1,6 @@
 # no-unsafe-negation
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow negating the left operand of relational operators ('in', 'instanceof')
 

@@ -1,6 +1,6 @@
 # no-invalid-regexp
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow invalid regular expression strings in 'RegExp' constructors
 
@@ -9,7 +9,7 @@ regular expression, or whose flags string contains an unknown flag, a duplicate 
 `u` and `v` flags. An invalid regular expression literal is a syntax error, but an invalid
 `RegExp` string isn't found until the call throws a `SyntaxError` at runtime.
 
-The pattern is checked by the JavaScript engine that runs simple-lint, and the message comes from that
+The pattern is checked by the JavaScript engine that runs simple-esm-lint, and the message comes from that
 engine. Regular expression syntax that is newer than the engine is reported as invalid.
 
 Only calls of the global `RegExp` are checked. The flags are checked when they are a string

@@ -1,6 +1,6 @@
 # no-unused-labels
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow unused labels
 

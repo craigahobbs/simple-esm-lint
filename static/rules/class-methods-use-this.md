@@ -1,6 +1,6 @@
 # class-methods-use-this
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Enforce that class methods use 'this'
 

@@ -1,6 +1,6 @@
 # no-dupe-else-if
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow duplicate conditions in if-else-if chains
 

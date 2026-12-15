@@ -1,6 +1,6 @@
 # no-constructor-return
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow returning value from constructor
 

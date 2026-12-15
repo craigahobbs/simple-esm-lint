@@ -1,6 +1,6 @@
 # eqeqeq
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Require the use of '===' and '!=='
 

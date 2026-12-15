@@ -1,6 +1,6 @@
 # no-misleading-character-class
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow multi-code-point characters in regular expression character classes
 

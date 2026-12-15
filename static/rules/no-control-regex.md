@@ -1,6 +1,6 @@
 # no-control-regex
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow control characters in regular expressions
 

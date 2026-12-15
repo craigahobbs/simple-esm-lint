@@ -1,6 +1,6 @@
 # no-new-func
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow 'new Function'
 

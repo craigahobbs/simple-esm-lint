@@ -1,6 +1,6 @@
 # prefer-regex-literals
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow use of the `RegExp` constructor in favor of regular expression literals
 

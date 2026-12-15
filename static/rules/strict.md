@@ -1,6 +1,6 @@
 # strict
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Require or disallow strict mode directives
 

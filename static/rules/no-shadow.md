@@ -1,6 +1,6 @@
 # no-shadow
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow variable declarations from shadowing variables declared in an outer scope
 

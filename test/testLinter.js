@@ -1,7 +1,7 @@
 // Licensed under the MIT License
-// https://github.com/craigahobbs/simple-lint/blob/main/LICENSE
+// https://github.com/craigahobbs/simple-esm-lint/blob/main/LICENSE
 
-import {ParseError, lint, parse, ruleNames, rules} from '../lib/simpleLint.js';
+import {ParseError, lint, parse, ruleNames, rules} from '../lib/simpleEsmLint.js';
 import {strict as assert} from 'node:assert';
 import test from 'node:test';
 
@@ -12,7 +12,7 @@ function lintMessages(source, options) {
 }
 
 
-test('simple-lint exports', () => {
+test('simple-esm-lint exports', () => {
     assert.equal(typeof parse, 'function');
     assert.equal(ParseError.name, 'ParseError');
     assert.equal(ruleNames.size, rules.length);
@@ -126,22 +126,29 @@ test('lint, directives', () => {
     ]);
 
     // A disable or enable directive applies to a problem reported at the directive's position
-    assert.deepEqual(lintMessages('/* simple-lint-disable max-len */ export const value = 1;', {'maxLen': 40}), []);
+    assert.deepEqual(lintMessages('/* simple-esm-lint-disable max-len */ export const value = 1;', {'maxLen': 40}), []);
     assert.deepEqual(
         lintMessages(
-            '/* simple-lint-disable max-len */ export const value = 1;\n/* simple-lint-enable max-len */ export const other = 2;',
+            '/* simple-esm-lint-disable max-len */ export const value = 1;\n/* simple-esm-lint-enable max-len */ export const other = 2;',
             {'maxLen': 40}
         ),
-        ['2:1 max-len This line has a length of 56. Maximum allowed is 40.']
+        ['2:1 max-len This line has a length of 60. Maximum allowed is 40.']
     );
     assert.deepEqual(lintMessages('debugger;\n/* eslint-disable no-debugger */'), [
         "1:1 no-debugger Unexpected 'debugger' statement.",
         "2:1 null Unused eslint-disable directive (no problems were reported from 'no-debugger')"
     ]);
 
-    // simple-lint- prefix, multiple rules, and description
-    assert.deepEqual(lintMessages('/* simple-lint-disable no-debugger, no-eval -- reason */\ndebugger;'), [
-        "1:1 null Unused simple-lint-disable directive (no problems were reported from 'no-eval')"
+    // simple-esm-lint- prefix, multiple rules, and description
+    assert.deepEqual(lintMessages('/* simple-esm-lint-disable no-debugger, no-eval -- reason */\ndebugger;'), [
+        "1:1 null Unused simple-esm-lint-disable directive (no problems were reported from 'no-eval')"
+    ]);
+
+    // The simple-lint- prefix of the former name
+    assert.deepEqual(lintMessages('debugger; // simple-lint-disable-line no-debugger'), []);
+    assert.deepEqual(lintMessages('debugger; // simple-lint-disable-line no-eval'), [
+        "1:1 no-debugger Unexpected 'debugger' statement.",
+        "1:11 null Unused simple-lint-disable directive (no problems were reported from 'no-eval')"
     ]);
 
     // Unused directives
@@ -152,18 +159,18 @@ test('lint, directives', () => {
     assert.deepEqual(lintMessages('// eslint-disable-line no-console'), [
         "1:1 null Unknown rule 'no-console' in eslint-disable-line directive"
     ]);
-    assert.deepEqual(lintMessages('// simple-lint-disable-next-line no-debuger, no-debugger -- reason\ndebugger;'), [
-        "1:1 null Unknown rule 'no-debuger' in simple-lint-disable-next-line directive"
+    assert.deepEqual(lintMessages('// simple-esm-lint-disable-next-line no-debuger, no-debugger -- reason\ndebugger;'), [
+        "1:1 null Unknown rule 'no-debuger' in simple-esm-lint-disable-next-line directive"
     ]);
-    assert.deepEqual(lintMessages('/* simple-lint-disable no-consol, no-eval */\ndebugger;\n/* simple-lint-enable no-consol */'), [
-        "1:1 null Unknown rule 'no-consol' in simple-lint-disable directive",
-        "1:1 null Unused simple-lint-disable directive (no problems were reported from 'no-eval')",
+    assert.deepEqual(lintMessages('/* simple-esm-lint-disable no-consol, no-eval */\ndebugger;\n/* simple-esm-lint-enable no-consol */'), [
+        "1:1 null Unknown rule 'no-consol' in simple-esm-lint-disable directive",
+        "1:1 null Unused simple-esm-lint-disable directive (no problems were reported from 'no-eval')",
         "2:1 no-debugger Unexpected 'debugger' statement.",
-        "3:1 null Unknown rule 'no-consol' in simple-lint-enable directive"
+        "3:1 null Unknown rule 'no-consol' in simple-esm-lint-enable directive"
     ]);
 
     // A known rule that is not enabled is neither unknown nor unused
-    assert.deepEqual(lint('// simple-lint-disable-line no-eval', {'rules': new Set(['no-debugger'])}), []);
+    assert.deepEqual(lint('// simple-esm-lint-disable-line no-eval', {'rules': new Set(['no-debugger'])}), []);
 
     // Parse errors are not suppressed
     assert.deepEqual(lintMessages('let a = ; // eslint-disable-line'), ["1:9 null Parsing error: Unexpected token ';'"]);

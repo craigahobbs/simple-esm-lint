@@ -1,5 +1,5 @@
 // Licensed under the MIT License
-// https://github.com/craigahobbs/simple-lint/blob/main/LICENSE
+// https://github.com/craigahobbs/simple-esm-lint/blob/main/LICENSE
 
 import {ParseError, getLineStarts, getLocation, getPatternIdentifiers, parse} from '../lib/parser.js';
 import {strict as assert} from 'node:assert';

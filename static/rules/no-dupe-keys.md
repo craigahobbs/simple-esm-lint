@@ -1,6 +1,6 @@
 # no-dupe-keys
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow duplicate keys in object literals
 

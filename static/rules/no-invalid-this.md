@@ -1,6 +1,6 @@
 # no-invalid-this
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow 'this' where it is undefined
 

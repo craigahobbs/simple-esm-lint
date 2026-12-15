@@ -1,6 +1,6 @@
 # no-async-promise-executor
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow using an async function as a Promise executor
 

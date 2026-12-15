@@ -1,6 +1,6 @@
 # no-implied-eval
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow the use of eval()-like methods ('setTimeout' with a string)
 
@@ -38,4 +38,4 @@ window.setInterval(() => poll(endpoint), 5000);
 ## ESLint
 
 This rule matches ESLint's [no-implied-eval](https://eslint.org/docs/latest/rules/no-implied-eval),
-except that simple-lint doesn't check Internet Explorer's `execScript`.
+except that simple-esm-lint doesn't check Internet Explorer's `execScript`.

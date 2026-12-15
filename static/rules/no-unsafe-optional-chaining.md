@@ -1,6 +1,6 @@
 # no-unsafe-optional-chaining
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow optional chaining in contexts where the undefined value is not allowed
 

@@ -1,6 +1,6 @@
 # no-sequences
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow comma operators (unless parenthesized)
 

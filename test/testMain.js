@@ -1,5 +1,5 @@
 // Licensed under the MIT License
-// https://github.com/craigahobbs/simple-lint/blob/main/LICENSE
+// https://github.com/craigahobbs/simple-esm-lint/blob/main/LICENSE
 
 import {dirname, join} from 'node:path';
 import {globToRegExp, main} from '../lib/main.js';
@@ -12,7 +12,7 @@ import {tmpdir} from 'node:os';
 // Create a temporary directory with files (and symbolic links), run the main entry point in it, and return the exit
 // code and output. The optional onLog function is called with the directory and each output line.
 function runMain(files, args, links = {}, onLog = null) {
-    const cwd = mkdtempSync(join(tmpdir(), 'simple-lint-'));
+    const cwd = mkdtempSync(join(tmpdir(), 'simple-esm-lint-'));
     try {
         for (const [path, content] of Object.entries(files)) {
             mkdirSync(dirname(join(cwd, path)), {'recursive': true});
@@ -39,7 +39,7 @@ function runMain(files, args, links = {}, onLog = null) {
 test('main, help', () => {
     const [code, output] = runMain({}, ['-h']);
     assert.equal(code, 0);
-    assert.match(output, /^usage: simple-lint/);
+    assert.match(output, /^usage: simple-esm-lint/);
     assert.equal(runMain({}, ['--help'])[0], 0);
 });
 
@@ -53,37 +53,39 @@ test('main, default options', () => {
     } finally {
         console.log = log;
     }
-    assert.match(output.join('\n'), /^usage: simple-lint/);
+    assert.match(output.join('\n'), /^usage: simple-esm-lint/);
 });
 
 
 test('main, usage errors', () => {
     let [code, output] = runMain({}, []);
     assert.equal(code, 2);
-    assert.match(output, /^simple-lint: error: no paths specified\n\nusage: simple-lint/);
+    assert.match(output, /^simple-esm-lint: error: no paths specified\n\nusage: simple-esm-lint/);
 
     [code, output] = runMain({}, ['--bad', 'lib']);
     assert.equal(code, 2);
-    assert.match(output, /^simple-lint: error: unrecognized argument '--bad'\n\nusage: simple-lint/);
+    assert.match(output, /^simple-esm-lint: error: unrecognized argument '--bad'\n\nusage: simple-esm-lint/);
 
     for (const option of ['--ignore-pattern', '--disable', '--global', '--max-len']) {
         [code, output] = runMain({}, ['lib', option]);
         assert.equal(code, 2);
-        assert.ok(output.startsWith(`simple-lint: error: argument ${option}: expected one argument\n\nusage: simple-lint`));
+        assert.ok(output.startsWith(`simple-esm-lint: error: argument ${option}: expected one argument\n\nusage: simple-esm-lint`));
     }
 
     [code, output] = runMain({}, ['missing.js']);
     assert.equal(code, 2);
-    assert.equal(output, "simple-lint: error: no such file or directory 'missing.js'");
+    assert.equal(output, "simple-esm-lint: error: no such file or directory 'missing.js'");
 
     [code, output] = runMain({}, ['--disable', 'no-such-rule', 'lib']);
     assert.equal(code, 2);
-    assert.match(output, /^simple-lint: error: unknown rule 'no-such-rule'\n\nusage: simple-lint/);
+    assert.match(output, /^simple-esm-lint: error: unknown rule 'no-such-rule'\n\nusage: simple-esm-lint/);
 
     for (const value of ['0', '-1', '1.5', 'abc', '']) {
         [code, output] = runMain({}, ['--max-len', value, 'lib']);
         assert.equal(code, 2);
-        assert.ok(output.startsWith(`simple-lint: error: argument --max-len: invalid line length '${value}'\n\nusage: simple-lint`));
+        assert.ok(
+            output.startsWith(`simple-esm-lint: error: argument --max-len: invalid line length '${value}'\n\nusage: simple-esm-lint`)
+        );
     }
 });
 
@@ -100,15 +102,15 @@ test('main, option values with equals', () => {
     // An empty value is a value
     [code, output] = runMain(files, ['--max-len=', 'a.js']);
     assert.equal(code, 2);
-    assert.ok(output.startsWith("simple-lint: error: argument --max-len: invalid line length ''\n\nusage: simple-lint"));
+    assert.ok(output.startsWith("simple-esm-lint: error: argument --max-len: invalid line length ''\n\nusage: simple-esm-lint"));
 
     // Only options take values
     [code, output] = runMain(files, ['--bad=1', 'a.js']);
     assert.equal(code, 2);
-    assert.match(output, /^simple-lint: error: unrecognized argument '--bad=1'\n\nusage: simple-lint/);
+    assert.match(output, /^simple-esm-lint: error: unrecognized argument '--bad=1'\n\nusage: simple-esm-lint/);
     [code, output] = runMain(files, ['--help=1']);
     assert.equal(code, 0);
-    assert.match(output, /^usage: simple-lint/);
+    assert.match(output, /^usage: simple-esm-lint/);
 });
 
 
@@ -123,7 +125,7 @@ test('main, file system error', () => {
     assert.equal(code, 2);
     const [problem, error] = output.split('\n');
     assert.equal(problem, "a.js:1:1: Unexpected 'debugger' statement. (no-debugger)");
-    assert.match(error, /^simple-lint: error: ENOENT: no such file or directory, open '.*b\.js'$/);
+    assert.match(error, /^simple-esm-lint: error: ENOENT: no such file or directory, open '.*b\.js'$/);
 
     // Any other error is not caught
     assert.throws(

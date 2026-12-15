@@ -1,6 +1,6 @@
 # no-useless-assignment
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow variable assignments when the value is not used
 
@@ -58,6 +58,6 @@ export function getLevel(score) {
 ## ESLint
 
 This rule matches ESLint's
-[no-useless-assignment](https://eslint.org/docs/latest/rules/no-useless-assignment). simple-lint
+[no-useless-assignment](https://eslint.org/docs/latest/rules/no-useless-assignment). simple-esm-lint
 follows the statement and expression structure of the function instead of ESLint's code path
 analysis, which gives the same results in practice.

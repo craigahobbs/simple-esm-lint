@@ -1,6 +1,6 @@
 # no-confusing-precedence
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow expressions whose operator precedence is likely misunderstood
 

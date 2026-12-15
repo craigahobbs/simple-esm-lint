@@ -1,6 +1,6 @@
 # no-floating-promise
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow ignoring the promise of a known async function call (missing 'await')
 

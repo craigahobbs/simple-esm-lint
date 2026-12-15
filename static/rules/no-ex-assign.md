@@ -1,6 +1,6 @@
 # no-ex-assign
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow reassigning exceptions in catch clauses
 

@@ -1,6 +1,6 @@
 # no-multi-assign
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow use of chained assignment expressions
 

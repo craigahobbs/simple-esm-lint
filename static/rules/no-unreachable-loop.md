@@ -1,6 +1,6 @@
 # no-unreachable-loop
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow loops with a body that allows only one iteration
 

@@ -2,7 +2,7 @@
     "type": "module",
     "name": "simple-esm-lint",
     "version": "0.9.0",
-    "description": "simple-lint - a fast, zero-dependency linter for JavaScript ES modules",
+    "description": "simple-esm-lint - a fast, zero-dependency linter for JavaScript ES modules",
     "keywords": [
         "code quality",
         "es modules",
@@ -13,8 +13,8 @@
         "linter",
         "static analysis"
     ],
-    "homepage": "https://github.com/craigahobbs/simple-lint#readme",
-    "bugs": "https://github.com/craigahobbs/simple-lint/issues",
+    "homepage": "https://github.com/craigahobbs/simple-esm-lint#readme",
+    "bugs": "https://github.com/craigahobbs/simple-esm-lint/issues",
     "license": "MIT",
     "author": {
         "name": "Craig A. Hobbs",
@@ -22,10 +22,10 @@
         "url": "https://github.com/craigahobbs"
     },
     "bin": {
-        "simple-lint": "bin/simple-lint.js"
+        "simple-esm-lint": "bin/simple-esm-lint.js"
     },
     "exports": {
-        ".": "./lib/simpleLint.js"
+        ".": "./lib/simpleEsmLint.js"
     },
     "files": [
         "bin/**/*",

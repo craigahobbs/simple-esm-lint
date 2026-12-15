@@ -1,6 +1,6 @@
 # no-loss-of-precision
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow literal numbers that lose precision
 

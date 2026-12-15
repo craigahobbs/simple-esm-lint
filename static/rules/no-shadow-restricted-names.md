@@ -1,6 +1,6 @@
 # no-shadow-restricted-names
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow identifiers from shadowing restricted names
 

@@ -1,6 +1,6 @@
 # max-len
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Enforce a maximum line length (140 by default)
 
@@ -10,10 +10,10 @@ horizontal scrolling in editors, diffs, and code review tools.
 To use a different maximum, use the `--max-len` command-line option:
 
 ```
-npx simple-lint --max-len 100 lib/
+npx simple-esm-lint --max-len 100 lib/
 ```
 
-This is simple-lint's only rule setting. From JavaScript, use the `lint` function's `maxLen` option.
+This is simple-esm-lint's only rule setting. From JavaScript, use the `lint` function's `maxLen` option.
 
 Every line counts, including comments, strings, template literals, and URLs. A tab counts as the
 spaces needed to reach the next multiple of 4 columns. A character outside the Basic Multilingual

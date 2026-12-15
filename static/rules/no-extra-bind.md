@@ -1,6 +1,6 @@
 # no-extra-bind
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow unnecessary calls to `.bind()`
 

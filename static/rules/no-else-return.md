@@ -1,6 +1,6 @@
 # no-else-return
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow `else` blocks after `return` statements in `if` statements
 

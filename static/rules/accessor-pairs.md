@@ -1,6 +1,6 @@
 # accessor-pairs
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Enforce getter and setter pairs in objects and classes
 

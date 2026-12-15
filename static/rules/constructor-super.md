@@ -1,6 +1,6 @@
 # constructor-super
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Require 'super()' calls in constructors of derived classes
 

@@ -1,6 +1,6 @@
 # no-prototype-builtins
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow calling some Object.prototype methods directly on objects
 

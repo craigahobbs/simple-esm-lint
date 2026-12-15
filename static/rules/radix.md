@@ -1,6 +1,6 @@
 # radix
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Enforce the use of the radix argument when using `parseInt()`
 

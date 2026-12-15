@@ -1,6 +1,6 @@
 # func-name-matching
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Require function names to match the name of the variable or property to which they are assigned
 

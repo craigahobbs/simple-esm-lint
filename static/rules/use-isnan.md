@@ -1,6 +1,6 @@
 # use-isnan
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Require calls to isNaN() when checking for NaN
 

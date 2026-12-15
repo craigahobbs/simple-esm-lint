@@ -1,6 +1,6 @@
 # no-constant-binary-expression
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow expressions where the operation does not affect the value
 

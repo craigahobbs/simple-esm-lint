@@ -1,6 +1,6 @@
 # no-fallthrough
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow fallthrough of case statements
 

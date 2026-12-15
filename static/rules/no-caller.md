@@ -1,6 +1,6 @@
 # no-caller
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow the use of 'arguments.caller' or 'arguments.callee'
 

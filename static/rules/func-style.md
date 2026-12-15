@@ -1,6 +1,6 @@
 # func-style
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Require function declarations instead of function expressions assigned to variables
 

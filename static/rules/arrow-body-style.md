@@ -1,6 +1,6 @@
 # arrow-body-style
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Require braces around arrow function bodies
 

@@ -1,21 +1,21 @@
-# simple-lint
+# simple-esm-lint
 
 [![npm](https://img.shields.io/npm/v/simple-esm-lint)](https://www.npmjs.com/package/simple-esm-lint)
-[![GitHub](https://img.shields.io/github/license/craigahobbs/simple-lint)](https://github.com/craigahobbs/simple-lint/blob/main/LICENSE)
+[![GitHub](https://img.shields.io/github/license/craigahobbs/simple-esm-lint)](https://github.com/craigahobbs/simple-esm-lint/blob/main/LICENSE)
 
-simple-lint is a static analysis tool for JavaScript ES modules. It finds real bugs and keeps code
-readable and consistent, and it has no dependencies and no configuration file. It replaces ESLint
-and runs 3 to 4 times faster.
+simple-esm-lint is a static analysis tool for JavaScript ES modules. It finds real bugs and keeps
+code readable and consistent, and it has no dependencies and no configuration file. It replaces
+ESLint and runs 3 to 4 times faster.
 
-- **Powerful static analysis.** simple-lint has 147 rules, backed by scope analysis, control-flow
-  analysis, and checking of imports across files. It finds bugs such as a forgotten `await`, an
-  import of a name that the module doesn't export, and a result that is thrown away.
+- **Powerful static analysis.** simple-esm-lint has 147 rules, backed by scope analysis,
+  control-flow analysis, and checking of imports across files. It finds bugs such as a forgotten
+  `await`, an import of a name that the module doesn't export, and a result that is thrown away.
 
-- **No dependencies and no configuration file.** simple-lint is one 100 kB package. There is nothing
-  to configure, no plugins to choose, and nothing to migrate when a new version comes out. ESLint
-  installs more than 60 packages and needs a configuration file before it reports anything.
+- **No dependencies and no configuration file.** simple-esm-lint is one 100 kB package. There is
+  nothing to configure, no plugins to choose, and nothing to migrate when a new version comes out.
+  ESLint installs more than 60 packages and needs a configuration file before it reports anything.
 
-- **Fast.** simple-lint lints 135,000 lines of JavaScript in 1.1 seconds. ESLint, running the
+- **Fast.** simple-esm-lint lints 135,000 lines of JavaScript in 1.1 seconds. ESLint, running the
   equivalent rules, takes 4.2 seconds.
 
 - **Compatible with ESLint, within reason.** Rules have the same names and report the same problems
@@ -29,26 +29,24 @@ and runs 3 to 4 times faster.
 npm install --save-dev simple-esm-lint
 ```
 
-The npm package is named `simple-esm-lint`. It installs the `simple-lint` command.
-
 
 ## Usage
 
 ```
-npx simple-lint lib/ test/
+npx simple-esm-lint lib/ test/
 ```
 
-simple-lint lints the `.js` and `.mjs` files in each directory, skipping `node_modules` and dot
+simple-esm-lint lints the `.js` and `.mjs` files in each directory, skipping `node_modules` and dot
 directories. Files named on the command line are linted whatever their extension. It reports each
 problem as `path:line:column: message (rule)`. The exit code is 0 if there are no problems, 1 if
 there are problems, and 2 for a usage error.
 
-simple-lint lints modern JavaScript, through ES2026. It lints ES modules only. CommonJS and other
-non-module scripts aren't supported.
+simple-esm-lint lints modern JavaScript, through ES2026. It lints ES modules only. CommonJS and
+other non-module scripts aren't supported.
 
-simple-lint runs on Node.js 20 or later. It checks regular expressions with the JavaScript engine
-that runs it, so it reports regular expression syntax that is newer than your Node.js version as an
-error.
+simple-esm-lint runs on Node.js 20 or later. It checks regular expressions with the JavaScript
+engine that runs it, so it reports regular expression syntax that is newer than your Node.js version
+as an error.
 
 See [Command-Line Options](#command-line-options) for the options.
 
@@ -77,7 +75,7 @@ export async function updateProfile(displayName) {
 }
 ```
 
-simple-lint reports all five:
+simple-esm-lint reports all five:
 
 ```
 lib/profile.js:1:23: 'saveSettings' is not exported by './settings.js'. (no-unresolved-import)
@@ -92,16 +90,17 @@ lib/profile.js:16:5: Promise returned by async function 'upload' is not handled 
 
 ## Rules
 
-simple-lint has 147 rules. 89 of them find errors: code that is broken, or that almost certainly
-doesn't do what was intended. The other 58 keep code readable and consistent. The
-[rule documentation](https://craigahobbs.github.io/simple-lint/rules/) describes every rule, with
+simple-esm-lint has 147 rules. 89 of them find errors: code that is broken, or that almost certainly
+doesn't do what was intended. The other 58 keep code readable and consistent. The [rule
+documentation](https://craigahobbs.github.io/simple-esm-lint/rules/) describes every rule, with
 examples.
 
-The rules have no options. Where a rule could be configured, simple-lint uses one setting, chosen
-as a good default: single-quoted strings, braces around every `if` and loop body, identifiers of at
-least two characters. A rule you disagree with can be turned off, but it can't be adjusted. That is
-what keeps simple-lint free of configuration. The one exception is the maximum line length, because
-projects have good reasons to differ on it and turning the rule off would mean no limit at all.
+The rules have no options. Where a rule could be configured, simple-esm-lint uses one setting,
+chosen as a good default: single-quoted strings, braces around every `if` and loop body, identifiers
+of at least two characters. A rule you disagree with can be turned off, but it can't be adjusted.
+That is what keeps simple-esm-lint free of configuration. The one exception is the maximum line
+length, because projects have good reasons to differ on it and turning the rule off would mean no
+limit at all.
 
 Here are some of the errors that the rules find:
 
@@ -120,15 +119,15 @@ The `no-undef` rule also reports browser globals that are easy to use by acciden
 `name`, `event`, `status`, and `parent`, when they are used without `window.`. It also suggests
 `this.x` when an undefined name is a member of the enclosing class.
 
-simple-lint reports syntax errors too, including duplicate `let`, `const`, `class`, and `import`
+simple-esm-lint reports syntax errors too, including duplicate `let`, `const`, `class`, and `import`
 declarations.
 
 
 ## Performance
 
-simple-lint is 3 to 4 times faster than ESLint running the equivalent rules:
+simple-esm-lint is 3 to 4 times faster than ESLint running the equivalent rules:
 
-| Code | ESLint | simple-lint | Speedup |
+| Code | ESLint | simple-esm-lint | Speedup |
 | --- | --- | --- | --- |
 | 12 projects: 373 files, 135,000 lines | 4.2 s | 1.1 s | 3.8x |
 | One project: 19 files, 21,000 lines | 0.56 s | 0.19 s | 3.0x |
@@ -141,10 +140,10 @@ with ESLint 10.14 on Node.js 26.
 ## Command-Line Options
 
 ```
-usage: simple-lint [-h] [--ignore-pattern GLOB]... [--disable RULE]... [--global NAME]...
-                   [--max-len N] PATH...
+usage: simple-esm-lint [-h] [--ignore-pattern GLOB]... [--disable RULE]... [--global NAME]...
+                       [--max-len N] PATH...
 
-simple-lint - find errors and inconsistencies in JavaScript ES modules
+simple-esm-lint - find errors and inconsistencies in JavaScript ES modules
 
 positional arguments:
   PATH                   the JavaScript files or directories to lint
@@ -156,7 +155,7 @@ options:
   --global NAME          define a global variable (e.g. "process")
   --max-len N            the maximum line length (default is 140)
 
-The rules are documented at https://craigahobbs.github.io/simple-lint/rules/
+The rules are documented at https://craigahobbs.github.io/simple-esm-lint/rules/
 ```
 
 An option's value can also be given as `--option=value`, for example `--max-len=100`.
@@ -165,8 +164,8 @@ An option's value can also be given as `--option=value`, for example `--max-len=
 ### Linting a Project for the First Time
 
 Every rule is on, so the first run on an existing project usually reports many problems, most of
-them from a few rules. When there are 50 or more problems, simple-lint lists the problem counts by
-rule:
+them from a few rules. When there are 50 or more problems, simple-esm-lint lists the problem counts
+by rule:
 
 ```
 543 problems
@@ -183,7 +182,7 @@ Fix the rules you agree with, and turn off the rest with `--disable`. Put the co
 `package.json` scripts or your makefile. That command line is the whole configuration:
 
 ```
-npx simple-lint --disable camelcase --disable id-length lib/ test/
+npx simple-esm-lint --disable camelcase --disable id-length lib/ test/
 ```
 
 
@@ -192,27 +191,28 @@ npx simple-lint --disable camelcase --disable id-length lib/ test/
 Use the `--disable` option to turn off a rule for all files:
 
 ```
-npx simple-lint --disable prefer-template lib/
+npx simple-esm-lint --disable prefer-template lib/
 ```
 
 To turn off a rule in part of a file, use a directive comment:
 
 ```javascript
-// simple-lint-disable-next-line no-eval
+// simple-esm-lint-disable-next-line no-eval
 eval(code);
 
-/* simple-lint-disable no-eval */
+/* simple-esm-lint-disable no-eval */
 eval(code);
-/* simple-lint-enable no-eval */
+/* simple-esm-lint-enable no-eval */
 
-eval(code); // simple-lint-disable-line no-eval
+eval(code); // simple-esm-lint-disable-line no-eval
 ```
 
 A directive without rule names applies to all rules. Text after `--` is a description:
-`// simple-lint-disable-line no-eval -- trusted input`.
+`// simple-esm-lint-disable-line no-eval -- trusted input`.
 
-simple-lint reports a directive as unused if it names an enabled rule that reported nothing. It
-reports a directive that names a rule that simple-lint doesn't have.
+simple-esm-lint reports a directive as unused if it names an enabled rule that reported nothing. It
+reports a directive that names a rule that simple-esm-lint doesn't have. The `simple-lint-` forms of
+simple-esm-lint's former name work too.
 
 
 ### Ignoring Files
@@ -221,18 +221,18 @@ Use the `--ignore-pattern` option to skip files or directories. In a pattern, `*
 within a file or directory name, and `**` matches any number of directories:
 
 ```
-npx simple-lint --ignore-pattern lib/vendor --ignore-pattern '**/*.min.js' lib/
+npx simple-esm-lint --ignore-pattern lib/vendor --ignore-pattern '**/*.min.js' lib/
 ```
 
 
 ### Globals
 
-simple-lint knows the ECMAScript and browser globals. It reports any other undeclared name (the
+simple-esm-lint knows the ECMAScript and browser globals. It reports any other undeclared name (the
 `no-undef` rule). Use the `--global` option to define the globals of another environment, such as
 Node.js or a test framework:
 
 ```
-npx simple-lint --global process --global Buffer lib/
+npx simple-esm-lint --global process --global Buffer lib/
 ```
 
 To define a global for a single file, use a `/* global */` comment:
@@ -247,11 +247,11 @@ In Node.js modules you can also import the Node.js globals, for example
 
 ### Line Length
 
-simple-lint reports lines longer than 140 characters (the `max-len` rule). Use the `--max-len`
+simple-esm-lint reports lines longer than 140 characters (the `max-len` rule). Use the `--max-len`
 option if your project uses a different maximum:
 
 ```
-npx simple-lint --max-len 100 lib/
+npx simple-esm-lint --max-len 100 lib/
 ```
 
 
@@ -262,42 +262,42 @@ To replace ESLint in a project of JavaScript ES modules:
 1. Uninstall `eslint` and the packages your configuration file imports, such as `@eslint/js` and
    `globals`. Delete `eslint.config.js`.
 
-2. Install `simple-esm-lint` and run it instead: `npx simple-lint lib/ test/`.
+2. Install `simple-esm-lint` and run it instead: `npx simple-esm-lint lib/ test/`.
 
 3. Turn off the rules you don't want with `--disable`. See
    [Linting a Project for the First Time](#linting-a-project-for-the-first-time).
 
 What stays the same:
 
-- **Rule names.** The rules that simple-lint shares with ESLint have ESLint's names.
+- **Rule names.** The rules that simple-esm-lint shares with ESLint have ESLint's names.
 
 - **Rule behavior.** A shared rule reports the same problems as ESLint's rule does with the same
   setting, at the same positions, with the same messages. The one exception is `no-undef`, which
   reports more (see [Rules](#rules)).
 
-- **Comments in your code.** simple-lint accepts ESLint's `eslint-disable`, `eslint-enable`,
+- **Comments in your code.** simple-esm-lint accepts ESLint's `eslint-disable`, `eslint-enable`,
   `eslint-disable-line`, and `eslint-disable-next-line` comments, and `/* global */` comments. A
-  comment that names a rule that simple-lint doesn't have is reported, so remove that rule from the
-  comment. In new code, use the `simple-lint-` forms.
+  comment that names a rule that simple-esm-lint doesn't have is reported, so remove that rule from
+  the comment. In new code, use the `simple-esm-lint-` forms.
 
 What is different:
 
 - **There is no configuration file.** `eslint.config.js` is not read. Rules can be turned off, but
   they have no options. The only setting is the maximum line length (`--max-len`).
 
-- **There are no plugins.** simple-lint lints JavaScript ES modules. It doesn't lint TypeScript,
+- **There are no plugins.** simple-esm-lint lints JavaScript ES modules. It doesn't lint TypeScript,
   JSX, or CommonJS.
 
-- **There is no `--fix` option.** simple-lint reports problems and doesn't change your files.
+- **There is no `--fix` option.** simple-esm-lint reports problems and doesn't change your files.
 
 - **Some ESLint rules are left out,** each for a reason: the rule can't report anything in an ES
   module, another rule covers it, it reports too much correct code, or it does nothing until a
   project gives it a list of its own. The formatting rules that ESLint deprecated are left out as
-  well. See
-  [ESLint rules left out](https://craigahobbs.github.io/simple-lint/rules/#url=left-out-eslint-rules.md).
+  well. See [ESLint rules left
+  out](https://craigahobbs.github.io/simple-esm-lint/rules/#url=left-out-eslint-rules.md).
 
 
-## Using simple-lint from JavaScript
+## Using simple-esm-lint from JavaScript
 
 The `lint` function takes source text and returns an array of messages. It doesn't use the file
 system or any Node.js API, so it also runs in the browser:
@@ -324,5 +324,6 @@ The `lint` options are:
 
 ## Development
 
-This package is developed using [javascript-build](https://github.com/craigahobbs/javascript-build#readme).
-It was started using [javascript-template](https://github.com/craigahobbs/javascript-template#readme).
+This package is developed using
+[javascript-build](https://github.com/craigahobbs/javascript-build#readme). It was started using
+[javascript-template](https://github.com/craigahobbs/javascript-template#readme).

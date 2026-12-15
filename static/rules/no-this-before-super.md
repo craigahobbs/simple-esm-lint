@@ -1,6 +1,6 @@
 # no-this-before-super
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow 'this'/'super' before calling 'super()' in constructors
 

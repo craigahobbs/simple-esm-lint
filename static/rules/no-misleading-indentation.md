@@ -1,6 +1,6 @@
 # no-misleading-indentation
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow statements indented as if they were part of a preceding unbraced body
 

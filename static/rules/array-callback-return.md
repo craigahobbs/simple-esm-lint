@@ -1,6 +1,6 @@
 # array-callback-return
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Require return values in array method callbacks
 

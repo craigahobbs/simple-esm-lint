@@ -1,6 +1,6 @@
 # no-undef
 
-[simple-lint rules](#url=README.md)
+[simple-esm-lint rules](#url=README.md)
 
 Disallow the use of undeclared variables and confusing browser globals
 
@@ -74,5 +74,5 @@ export class Counter {
 ## ESLint
 
 This rule matches ESLint's [no-undef](https://eslint.org/docs/latest/rules/no-undef), with `typeof`
-operands allowed. simple-lint adds the confusing browser globals check and the `this.name`
+operands allowed. simple-esm-lint adds the confusing browser globals check and the `this.name`
 suggestion.
