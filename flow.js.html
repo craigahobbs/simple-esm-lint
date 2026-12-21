@@ -61,7 +61,7 @@ export function canComplete(node) {
     case 'ForStatement':
         return !isAlwaysTrue(node.test) || hasBreak(node.body, null, true);
     case 'DoWhileStatement':
-        return ((canComplete(node.body) || hasContinue(node.body, null)) &amp;&amp; !isAlwaysTrue(node.test)) ||
+        return ((canComplete(node.body) || hasLoopContinue(node)) &amp;&amp; !isAlwaysTrue(node.test)) ||
             hasBreak(node.body, null, true);
     case 'SwitchStatement': {
         if (!node.cases.some((switchCase) => switchCase.test === null)) {
@@ -112,14 +112,17 @@ function hasBreak(node, label, unlabeled) {
 
 
 /**
- * Does a statement contain a continue that targets the enclosing loop?
+ * Does a loop's body contain a continue that targets the loop (unlabeled, or with any of the loop's labels)?
  *
- * @param {Object} node - The loop body statement
- * @param {?string} label - The loop's label name, or null
+ * @param {Object} loop - The loop statement
  * @returns {boolean}
  */
-export function hasContinue(node, label) {
-    return hasJump(node, 'ContinueStatement', label, true);
+export function hasLoopContinue(loop) {
+    let found = hasJump(loop.body, 'ContinueStatement', null, true);
+    for (let labeled = loop.parent; !found &amp;&amp; labeled.type === 'LabeledStatement'; labeled = labeled.parent) {
+        found = hasJump(loop.body, 'ContinueStatement', labeled.label.name, false);
+    }
+    return found;
 }
 
 

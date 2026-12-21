@@ -23,12 +23,16 @@ The rule reports these calls:
 
 A method is reported only when it is called with the number of arguments the built-in method takes,
 so a different method with the same name, like `location.replace(url)`, is not reported. Methods
-called on `this` are not reported. Methods that change their object, like `sort`, `reverse`, and
-`splice`, are fine.
+called on `this` or `super` are not reported. Methods that change their object, like `sort`,
+`reverse`, and `splice`, are fine.
 
 A `replace` or `replaceAll` call isn't reported when its replacement is a function, which may be
 called for its side effects, or when it is called on a `classList`, whose `replace` method changes
 the list.
+
+A call of `encodeURI`, `encodeURIComponent`, `decodeURI`, `decodeURIComponent`, or `JSON.stringify`
+isn't reported when it is a statement of a `try` block. These functions throw for a value they
+can't convert, so the call may be there to find out whether it throws.
 
 
 ## Incorrect

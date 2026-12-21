@@ -239,18 +239,23 @@ function resolveImport(path, exportsCache) {
     if (!existsSync(path) || !statSync(path).isFile()) {
         return {'exists': false, 'exports': null};
     }
-    return {'exists': true, 'exports': rJavaScriptFile.test(path) ? getModuleExports(path, exportsCache, new Set()) : null};
+    const visit = {'seen': new Set(), 'isCyclic': false};
+    return {'exists': true, 'exports': rJavaScriptFile.test(path) ? getModuleExports(path, exportsCache, visit) : null};
 }
 
 
-// Get the export names of a module file (or null if unknown)
-function getModuleExports(path, exportsCache, seen) {
+// Get the export names of a module file (or null if unknown) - "visit" is the state of the visit of a module and the
+// modules it re-exports
+function getModuleExports(path, exportsCache, visit) {
     if (exportsCache.has(path)) {
         return exportsCache.get(path);
     }
+    const {seen} = visit;
     if (seen.has(path)) {
+        visit.isCyclic = true;
         return new Set();
     }
+    const isRoot = seen.size === 0;
     seen.add(path);
 
     let exports = new Set();
@@ -281,7 +286,7 @@ function getModuleExports(path, exportsCache, seen) {
                 } else {
                     const source = node.source.value;
                     const sourcePath = resolve(dirname(path), source);
-                    const sourceExports = /^\.{1,2}\//.test(source) ? getModuleExports(sourcePath, exportsCache, seen) : null;
+                    const sourceExports = /^\.{1,2}\//.test(source) ? getModuleExports(sourcePath, exportsCache, visit) : null;
                     if (sourceExports === null) {
                         exports = null;
                         break;
@@ -298,7 +303,10 @@ function getModuleExports(path, exportsCache, seen) {
         exports = null;
     }
 
-    exportsCache.set(path, exports);
+    // Within an export cycle, only the first module visited has all of the cycle's exports
+    if (isRoot || !visit.isCyclic) {
+        exportsCache.set(path, exports);
+    }
     return exports;
 }
 

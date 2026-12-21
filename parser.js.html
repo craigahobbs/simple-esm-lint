@@ -242,6 +242,14 @@ export function getPatternIdentifiers(pattern, names = []) {
 }
 
 
+// Check that the operand of a unary or binary operator is not an arrow function (e.g. "a || b => c")
+function checkNotArrow(node) {
+    if (node.type === 'ArrowFunctionExpression' &amp;&amp; !node.parenthesized) {
+        raise(node.start, 'Malformed arrow function parameter list');
+    }
+}
+
+
 // Destructuring cover-grammar error state
 class CoverErrors {
     constructor() {
@@ -310,12 +318,12 @@ function checkAccessorParams(kind, method) {
 }
 
 
-// Raise an error for a cover grammar error (object literal syntax only valid in patterns)
-function checkCoverErrors(coverErrors) {
-    if (coverErrors.shorthandAssign >= 0) {
+// Raise an error for a cover grammar error (object literal syntax only valid in patterns) at or after a position
+function checkCoverErrors(coverErrors, minPos = 0) {
+    if (coverErrors.shorthandAssign >= minPos) {
         raise(coverErrors.shorthandAssign, 'Shorthand property assignments are valid only in destructuring patterns');
     }
-    if (coverErrors.doubleProto >= 0) {
+    if (coverErrors.doubleProto >= minPos) {
         raise(coverErrors.doubleProto, 'Redefinition of __proto__ property');
     }
 }
@@ -1556,6 +1564,11 @@ class Parser {
         const saved = this.enterFunction(node.async, node.generator, false, isMethod, allowSuperCall);
         this.expect('(');
         node.params = this.parseBindingList(')');
+        if (node.async || node.generator) {
+            for (const param of node.params) {
+                this.checkNoAwaitYield(param);
+            }
+        }
         this.parseFunctionBody(node, false);
         this.exitFunction(saved);
     }
@@ -2110,6 +2123,7 @@ class Parser {
         if (right.type === 'PrivateIdentifier') {
             raise(right.start, 'Private identifier can only be left side of binary expression');
         }
+        checkNotArrow(right);
         const isLogical = operator === '||' || operator === '&amp;&amp;' || operator === '??';
         if (isLogical) {
             const isCoalesce = operator === '??';
@@ -2135,6 +2149,7 @@ class Parser {
             const node = this.startNode();
             this.next();
             node.argument = this.parseMaybeUnary(null);
+            checkNotArrow(node.argument);
             return this.finishNode(node, 'AwaitExpression');
         }
 
@@ -2147,6 +2162,7 @@ class Parser {
             node.prefix = true;
             this.next();
             node.argument = this.parseMaybeUnary(null);
+            checkNotArrow(node.argument);
             if (isUpdate) {
                 checkSimpleTarget(node.argument);
                 return this.finishNode(node, 'UpdateExpression');
@@ -2208,7 +2224,13 @@ class Parser {
         if (expr.type === 'ArrowFunctionExpression' &amp;&amp; !expr.parenthesized) {
             return expr;
         }
-        return this.parseSubscripts(expr, start, forNew);
+
+        // A literal with a subscript is not a pattern (e.g. "[{a = 1}.b] = []")
+        const result = this.parseSubscripts(expr, start, forNew);
+        if (coverErrors !== null &amp;&amp; result !== expr) {
+            checkCoverErrors(coverErrors, start);
+        }
+        return result;
     }
 
     parseSubscripts(base, start, noCalls) {
@@ -2237,6 +2259,9 @@ class Parser {
                 const node = startNodeAt(start);
                 node.object = expr;
                 if (this.type === 'privateName') {
+                    if (expr.type === 'Super') {
+                        raise(this.start, 'Unexpected private field');
+                    }
                     node.property = this.parsePrivateName();
                     this.usePrivateName(node.property);
                 } else {
@@ -2446,10 +2471,10 @@ class Parser {
         const meta = this.parseIdent(true);
         if (this.eat('.')) {
             node.meta = meta;
-            node.property = this.parseIdent(true);
-            if (node.property.name !== 'target') {
-                raise(node.property.start, "The only valid meta property for new is 'new.target'");
+            if (!this.isName('target')) {
+                raise(this.start, "The only valid meta property for new is 'new.target'");
             }
+            node.property = this.parseIdent(true);
             if (!this.allowNewTarget) {
                 raise(node.start, "'new.target' can only be used in functions and class static block");
             }
@@ -2477,10 +2502,10 @@ class Parser {
         const meta = this.parseIdent(true);
         if (this.eat('.')) {
             node.meta = meta;
-            node.property = this.parseIdent(true);
-            if (node.property.name !== 'meta') {
-                raise(node.property.start, "The only valid meta property for import is 'import.meta'");
+            if (!this.isName('meta')) {
+                raise(this.start, "The only valid meta property for import is 'import.meta'");
             }
+            node.property = this.parseIdent(true);
             return this.finishNode(node, 'MetaProperty');
         }
         if (forNew || this.type !== '(') {
@@ -2569,14 +2594,12 @@ class Parser {
                 }
                 names.add(ident.name);
             }
-            if (param.type === 'AssignmentPattern' || param.type === 'ArrayPattern' || param.type === 'ObjectPattern') {
-                this.checkNoAwaitYield(param);
-            }
+            this.checkNoAwaitYield(param);
         }
         return params;
     }
 
-    // Check that an arrow parameter pattern contains no await or yield expressions
+    // Check that a parameter pattern contains no await or yield expressions
     checkNoAwaitYield(node) {
         if (node === null) {
             return;
@@ -2597,6 +2620,12 @@ class Parser {
                 this.checkNoAwaitYield(child);
             }
         }
+    }
+
+
+    // Is there a comma between two positions (other than in comments)? A rest element may not have a trailing comma.
+    hasCommaBetween(start, end) {
+        return this.src.slice(start, end).replace(/\/\*[^]*?\*\/|\/\/.*/g, '').includes(',');
     }
 
 
@@ -2622,7 +2651,8 @@ class Parser {
             node.properties.forEach((prop, ix) => {
                 if (prop.type === 'SpreadElement') {
                     prop.type = 'RestElement';
-                    if (ix !== node.properties.length - 1 || !isSimpleTarget(prop.argument) || (isBinding &amp;&amp; prop.argument.parenthesized)) {
+                    if (ix !== node.properties.length - 1 || !isSimpleTarget(prop.argument) || (isBinding &amp;&amp; prop.argument.parenthesized) ||
+                        this.hasCommaBetween(prop.end, node.end - 1)) {
                         raise(prop.argument.start, 'Invalid rest element');
                     }
                     this.toAssignable(prop.argument, isBinding);
@@ -2646,7 +2676,7 @@ class Parser {
                 if (elem.type === 'SpreadElement') {
                     elem.type = 'RestElement';
                     if (ix !== node.elements.length - 1 || elem.argument.type === 'AssignmentExpression' ||
-                        this.src.slice(elem.end, node.end - 1).replace(/\/\*[^]*?\*\/|\/\/.*/g, '').includes(',')) {
+                        this.hasCommaBetween(elem.end, node.end - 1)) {
                         raise(elem.argument.start, 'Invalid rest element');
                     }
                     elem.argument = this.toAssignable(elem.argument, isBinding);

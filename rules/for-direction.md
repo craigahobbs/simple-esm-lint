@@ -13,6 +13,10 @@ either side. The update must be `i++`, `i--`, `i += n`, or `i -= n`, where `n` i
 value is known, such as a literal (possibly negative) or a `const` variable that is set to one.
 Other updates, such as `i *= 2` or `i += step` where `step` is a parameter, aren't checked.
 
+When both sides of the condition are counters that the update changes, as in
+`lo < hi; lo++, hi--`, the loop is reported if the difference between them doesn't move toward the
+loop's end.
+
 
 ## Incorrect
 
