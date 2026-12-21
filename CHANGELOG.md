@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.1 (2026-12-21)
+
+- [d8d55d1](https://github.com/craigahobbs/simple-esm-lint/commit/d8d55d1) - Remove a scope type test that is never true \(a function is never declared in the global scope\)
+
+- [5336c7e](https://github.com/craigahobbs/simple-esm-lint/commit/5336c7e) - Fix a hang, a crash, and false reports found in a full review; reject more invalid syntax
+
+- [2f04f5f](https://github.com/craigahobbs/simple-esm-lint/commit/2f04f5f) - Regenerate globals.js from globals 17.15 \(adds pushManager\)
+
+- [3a7ffed](https://github.com/craigahobbs/simple-esm-lint/commit/3a7ffed) - globals 17.15; add CLAUDE.md; the README's Responsible Maintenance badge; the README no longer says how the project was started
+
 ## 1.0.0 (2026-12-15)
 
 - [2237710](https://github.com/craigahobbs/simple-esm-lint/commit/2237710) - Rename simple-lint to simple-esm-lint, the npm package's name \(the command is now simple-esm-lint\)
