@@ -188,6 +188,7 @@ test('lint, scope errors', () => {
         ['import {a, a} from "x";', "1:12 null Parsing error: Identifier 'a' has already been declared"],
         ['try {} catch (e) { let e; }', "1:24 null Parsing error: Identifier 'e' has already been declared"],
         ['try {} catch ([e]) { var e; }', "1:26 null Parsing error: Identifier 'e' has already been declared"],
+        ['try {} catch ([e, e]) {}', "1:19 null Parsing error: Identifier 'e' has already been declared"],
         ['switch (a) { case 1: let b; break; case 2: let b; }', "1:48 null Parsing error: Identifier 'b' has already been declared"]
     ];
     for (const [source, expected] of moduleErrors) {
@@ -198,7 +199,9 @@ test('lint, scope errors', () => {
         ['{ var a; let a; }', "1:14 null Parsing error: Identifier 'a' has already been declared"],
         ['function f(a) { let a; }', "1:21 null Parsing error: Identifier 'a' has already been declared"],
         ['function a() {} let a;', "1:21 null Parsing error: Identifier 'a' has already been declared"],
-        ['class a {} var a;', "1:16 null Parsing error: Identifier 'a' has already been declared"]
+        ['class a {} var a;', "1:16 null Parsing error: Identifier 'a' has already been declared"],
+        ['class A { static { let a; function a() {} } }', "1:36 null Parsing error: Identifier 'a' has already been declared"],
+        ['class A { static { { function a() {} function a() {} } } }', "1:47 null Parsing error: Identifier 'a' has already been declared"]
     ];
     for (const [source, expected] of redeclarationErrors) {
         assert.deepEqual(lintMessages(source), [expected], source);
@@ -208,6 +211,7 @@ test('lint, scope errors', () => {
     assert.deepEqual(lintMessages('var Object = 1; try { Object(); } catch (e) { var e; }', {'rules': new Set()}), []);
     assert.deepEqual(lintMessages('try {} catch { var e; }', {'rules': new Set()}), []);
     assert.deepEqual(lintMessages('export default class {}\nexport const f = () => 1;', {'rules': new Set()}), []);
+    assert.deepEqual(lintMessages('class A { static { function a() {} function a() {} var a; } }', {'rules': new Set()}), []);
 });
 
 

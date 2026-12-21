@@ -12,6 +12,10 @@ Each variable in a destructuring declaration is checked separately - in `let {wi
 either variable is reported if it is never reassigned. `for-in` and `for-of` loop variables are
 checked too. A `let` in the initializer of a `for` loop is never reported.
 
+A variable that is assigned by a destructuring assignment isn't reported when that assignment also
+assigns a property or a variable of an outer scope, as in `[first, ...state.rest] = items`, since
+the assignment can't become a declaration.
+
 
 ## Incorrect
 

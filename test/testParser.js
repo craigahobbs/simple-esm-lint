@@ -285,6 +285,13 @@ test('getPatternIdentifiers', () => {
 
 
 const validSources = [
+    '[{a = 1}, b.c] = []',
+    'class A { #a; foo() { super.a = this.#a; } }',
+    'async function f(a = async () => await 1) { await a; }',
+    'function* g(a = function* () { yield; }) {}',
+    'x = a + (b => 1)',
+    'x = !(a => 1)',
+    '({...a /* , */} = {})',
     'a: b: for (;;) { continue a; }',
     'a: { break a; }',
     'x: while (1) { y: { continue x; } }',
@@ -4038,5 +4045,95 @@ const invalidSources = [
         'for (using x of y) label: using z = 1;',
         'Using declaration is not allowed in single-statement positions',
         26
+    ],
+    [
+        'function* g(a = yield) {}',
+        'Yield expression cannot be a default value',
+        16
+    ],
+    [
+        'async function f(a = await 1) {}',
+        'Await expression cannot be a default value',
+        21
+    ],
+    [
+        'async function* g([a = await 1]) {}',
+        'Await expression cannot be a default value',
+        23
+    ],
+    [
+        'x = {async *m({a = yield}) {}}',
+        'Yield expression cannot be a default value',
+        19
+    ],
+    [
+        'async (...[a = await 1]) => 1',
+        'Await expression cannot be a default value',
+        15
+    ],
+    [
+        'function* g() { (...{a = yield}) => 1 }',
+        'Yield expression cannot be a default value',
+        25
+    ],
+    [
+        'class A { foo() { super.#a; } #a; }',
+        'Unexpected private field',
+        24
+    ],
+    [
+        'import.m\\u0065ta',
+        "The only valid meta property for import is 'import.meta'",
+        7
+    ],
+    [
+        'function f() { new.t\\u0061rget; }',
+        "The only valid meta property for new is 'new.target'",
+        19
+    ],
+    [
+        '[{a = 1}].b = 1',
+        'Shorthand property assignments are valid only in destructuring patterns',
+        4
+    ],
+    [
+        '[{a = 1}.b] = []',
+        'Shorthand property assignments are valid only in destructuring patterns',
+        4
+    ],
+    [
+        '[{a = 1}, {__proto__: b, __proto__: c}.d] = []',
+        'Redefinition of __proto__ property',
+        25
+    ],
+    [
+        'x = a + b => 1',
+        'Malformed arrow function parameter list',
+        8
+    ],
+    [
+        'x = a || b => 1',
+        'Malformed arrow function parameter list',
+        9
+    ],
+    [
+        'x = !a => 1',
+        'Malformed arrow function parameter list',
+        5
+    ],
+    [
+        'async function f() { await a => 1 }',
+        'Malformed arrow function parameter list',
+        27
+    ],
+    [
+        '({...a,} = {})',
+        'Invalid rest element',
+        5
+    ],
+    [
+        '({...a, /* , */} = {})',
+        'Invalid rest element',
+        5
     ]
 ];

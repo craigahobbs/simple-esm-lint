@@ -357,6 +357,24 @@ lib/h.js:1:9: 'cMissing' is not exported by './c.js'. (no-unresolved-import)
 });
 
 
+test('main, unresolved imports, export cycle', () => {
+    const files = {
+        'lib/a.js': "export * from './b.js';\nexport const a1 = 1;\n",
+        'lib/b.js': "export * from './a.js';\nexport * from './c.js';\nexport const b1 = 2;\n",
+        'lib/c.js': 'export const c1 = 3;\n',
+        'lib/d.js': "import {a1, b1, c1, d1} from './b.js';\nexport {a1, b1, c1, d1};\n",
+        'lib/e.js': "import {a1, b1, c1, e1} from './a.js';\nexport {a1, b1, c1, e1};\n"
+    };
+    const [code, output] = runMain(files, ['--disable', 'id-length', 'lib']);
+    assert.equal(code, 1);
+    assert.equal(output, `\
+lib/d.js:1:21: 'd1' is not exported by './b.js'. (no-unresolved-import)
+lib/e.js:1:21: 'e1' is not exported by './a.js'. (no-unresolved-import)
+
+2 problems`);
+});
+
+
 test('globToRegExp', () => {
     assert.deepEqual(globToRegExp('lib/*.js'), /^lib\/[^/]*\.js$/);
     assert.deepEqual(globToRegExp('./lib/**/a?.js'), /^lib\/(?:.*\/)?a[^/]\.js$/);

@@ -587,6 +587,13 @@ const ruleTests = [
         []
     ],
     [
+        'array-callback-return',
+        'x.map((a) => // =>\n{ foo(a); });',
+        [
+            '1:11 Array.prototype.map() expects a return value from arrow function.'
+        ]
+    ],
+    [
         'arrow-body-style',
         'const f = () => { return 1; };',
         [
@@ -1537,6 +1544,34 @@ const ruleTests = [
         []
     ],
     [
+        'consistent-return',
+        'export const f = (a) => /* a => b */ { if (a) { return 1; } };',
+        [
+            '1:22 Expected to return a value at the end of arrow function.'
+        ]
+    ],
+    [
+        'consistent-return',
+        'export const f = (/* => */) => { if (g()) { return 1; } };',
+        [
+            '1:29 Expected to return a value at the end of arrow function.'
+        ]
+    ],
+    [
+        'consistent-return',
+        'export const f = (a, b = () => a) => { if (b) { return 1; } };',
+        [
+            '1:35 Expected to return a value at the end of arrow function.'
+        ]
+    ],
+    [
+        'consistent-return',
+        'export class A { constructor() { if (a) { return 1; } return; } }',
+        [
+            '1:55 Constructor expected a return value.'
+        ]
+    ],
+    [
         'constructor-super',
         'export class A extends B { constructor() { } } class B {}',
         [
@@ -2167,6 +2202,159 @@ const ruleTests = [
         []
     ],
     [
+        'constructor-super',
+        'export class A extends B { constructor() { for (const item of items) { if (item.ok) { super(item); return; } } super(null); } }',
+        []
+    ],
+    [
+        'constructor-super',
+        'export class A extends B { constructor() { for (;;) { if (a) { continue; } super(); break; } } }',
+        []
+    ],
+    [
+        'constructor-super',
+        'export class A extends B { constructor() { while (a) { if (b) { super(); return; } } super(); } }',
+        []
+    ],
+    [
+        'constructor-super',
+        'export class A extends B { constructor() { while (true) { if (x) { super(); break; } } this.x = 1; } }',
+        []
+    ],
+    [
+        'constructor-super',
+        'export class A extends B { constructor() { foo: { if (a) { break foo; } super(); } } }',
+        [
+            "1:28 Lacked a call of 'super()' in some code paths."
+        ]
+    ],
+    [
+        'constructor-super',
+        'export class A extends B { constructor() { foo: { if (a) { super(); break foo; } super(); } } }',
+        []
+    ],
+    [
+        'constructor-super',
+        'export class A extends B { constructor() { switch (a) { case 1: if (b) { break; } super(); break; default: super(); } } }',
+        [
+            "1:28 Lacked a call of 'super()' in some code paths."
+        ]
+    ],
+    [
+        'constructor-super',
+        'export class A extends B { constructor() { switch (a) { case 1: super(); break; case 2: default: super(); } } }',
+        []
+    ],
+    [
+        'constructor-super',
+        'export class A extends B { constructor() { switch (a) { case 1: super(); case 2: super(); break; default: super(); } } }',
+        [
+            "1:82 Unexpected duplicate 'super()'."
+        ]
+    ],
+    [
+        'constructor-super',
+        'export class A extends B { constructor() { switch (a) { } super(); } }',
+        []
+    ],
+    [
+        'constructor-super',
+        'export class A extends B { constructor() { for (const a of b) { if (a) { super(); continue; } foo(); } } }',
+        [
+            "1:28 Lacked a call of 'super()' in some code paths.",
+            "1:74 Unexpected duplicate 'super()'."
+        ]
+    ],
+    [
+        'constructor-super',
+        'export class A extends B { constructor() { for (const a of b) { if (a) { super(1); return; } super(2); } } }',
+        [
+            "1:28 Lacked a call of 'super()' in some code paths.",
+            "1:74 Unexpected duplicate 'super()'.",
+            "1:94 Unexpected duplicate 'super()'."
+        ]
+    ],
+    [
+        'constructor-super',
+        'export class A extends B { constructor() { do { if (a) { continue; } super(); break; } while (b); } }',
+        [
+            "1:28 Lacked a call of 'super()' in some code paths."
+        ]
+    ],
+    [
+        'constructor-super',
+        'export class A extends B { constructor() { do { if (a) { break; } super(); } while (b); } }',
+        [
+            "1:28 Lacked a call of 'super()' in some code paths.",
+            "1:67 Unexpected duplicate 'super()'."
+        ]
+    ],
+    [
+        'constructor-super',
+        'export class A extends B { constructor() { do { if (a) { super(); break; } } while (true); } }',
+        []
+    ],
+    [
+        'constructor-super',
+        'export class A extends B { constructor() { for (;;) { foo(); } } }',
+        [
+            "1:28 Expected to call 'super()'."
+        ]
+    ],
+    [
+        'constructor-super',
+        'export class A extends B { constructor() { outer: for (const a of b) { for (const c of d) { if (c) { super(); continue ' +
+            'outer; } } } } }',
+        [
+            "1:28 Lacked a call of 'super()' in some code paths.",
+            "1:102 Unexpected duplicate 'super()'."
+        ]
+    ],
+    [
+        'constructor-super',
+        'export class A extends B { constructor() { outer: for (const a of b) { for (const c of d) { if (c) { super(); break outer; } ' +
+            '} } } }',
+        [
+            "1:28 Lacked a call of 'super()' in some code paths."
+        ]
+    ],
+    [
+        'constructor-super',
+        'export class A extends B { constructor(a = super()) { this.a = a; } }',
+        []
+    ],
+    [
+        'constructor-super',
+        'export class A extends B { constructor() { try { super(); } finally { super(); } } }',
+        [
+            "1:71 Unexpected duplicate 'super()'."
+        ]
+    ],
+    [
+        'constructor-super',
+        'export class A extends B { constructor() { try { foo(); } finally { super(); } } }',
+        []
+    ],
+    [
+        'constructor-super',
+        'export class A extends B { constructor() { try { if (a) { super(); return; } } finally { foo(); } super(); } }',
+        []
+    ],
+    [
+        'constructor-super',
+        'class B {}\nexport class A extends B {\n    constructor() {\n        class C { static [super()] = 1; }\n' +
+            '        this.c = C;\n    }\n}',
+        []
+    ],
+    [
+        'constructor-super',
+        'class B {}\nexport class A extends B {\n    constructor() {\n        function init() {}\n' +
+            '        class C { static [init()] = 1; }\n    }\n}',
+        [
+            "3:5 Expected to call 'super()'."
+        ]
+    ],
+    [
         'curly',
         'if (a) b();',
         [
@@ -2674,6 +2862,20 @@ const ruleTests = [
         ]
     ],
     [
+        'eqeqeq',
+        'a /* == */ == b;',
+        [
+            "1:12 Expected '===' and instead saw '=='."
+        ]
+    ],
+    [
+        'eqeqeq',
+        'a\n/* != */\n!=\nb;',
+        [
+            "3:1 Expected '!==' and instead saw '!='."
+        ]
+    ],
+    [
         'for-direction',
         'for (let i = 0; i < 10; i--) { i; }',
         [
@@ -2989,6 +3191,57 @@ const ruleTests = [
         [
             '1:1 The update clause in this loop moves the variable in the wrong direction.'
         ]
+    ],
+    [
+        'for-direction',
+        'for (let lo = 0, hi = 1; lo < hi; lo += 2, hi++) {}',
+        []
+    ],
+    [
+        'for-direction',
+        'for (let lo = 0, hi = 9; lo < hi; lo++, hi--) {}',
+        []
+    ],
+    [
+        'for-direction',
+        'for (let lo = 0, hi = 9; lo < hi; lo++, hi += 2) {}',
+        [
+            '1:1 The update clause in this loop moves the variable in the wrong direction.'
+        ]
+    ],
+    [
+        'for-direction',
+        'for (let lo = 0, hi = 9; lo < hi; lo++, hi++) {}',
+        [
+            '1:1 The update clause in this loop moves the variable in the wrong direction.'
+        ]
+    ],
+    [
+        'for-direction',
+        'for (let lo = 0, hi = 9; hi > lo; lo--, hi -= 2) {}',
+        []
+    ],
+    [
+        'for-direction',
+        'for (let lo = 0, hi = 9; hi > lo; lo -= 2, hi--) {}',
+        [
+            '1:1 The update clause in this loop moves the variable in the wrong direction.'
+        ]
+    ],
+    [
+        'for-direction',
+        'for (let lo = 0, hi = 9; lo < hi; lo += step, hi++) {}',
+        []
+    ],
+    [
+        'for-direction',
+        'for (let lo = 0, hi = 9; lo < hi; lo++, lo++, hi++) {}',
+        []
+    ],
+    [
+        'for-direction',
+        'for (let i = 0; i < 10; i = i - 1, j++) {}',
+        []
     ],
     [
         'func-name-matching',
@@ -7577,6 +7830,39 @@ const ruleTests = [
         []
     ],
     [
+        'no-dupe-else-if',
+        'if (a === 1) {} else if (a  ===  1) {}',
+        [
+            '1:26 This branch can never execute. Its condition is a duplicate or covered by previous conditions in the if-else-if chain.'
+        ]
+    ],
+    [
+        'no-dupe-else-if',
+        'if (foo(a, b)) {} else if (foo(a,b)) {}',
+        [
+            '1:28 This branch can never execute. Its condition is a duplicate or covered by previous conditions in the if-else-if chain.'
+        ]
+    ],
+    [
+        'no-dupe-else-if',
+        'if (a /* c */ === 1) {} else if ((a) === 1) {}',
+        [
+            '1:34 This branch can never execute. Its condition is a duplicate or covered by previous conditions in the if-else-if chain.'
+        ]
+    ],
+    [
+        'no-dupe-else-if',
+        "if (a === 'x y') {} else if (a === 'xy') {}",
+        []
+    ],
+    [
+        'no-dupe-else-if',
+        'if (x.includes(a) ||\n    x.includes(\n        b\n    )) {} else if (x.includes(b)) {}',
+        [
+            '4:20 This branch can never execute. Its condition is a duplicate or covered by previous conditions in the if-else-if chain.'
+        ]
+    ],
+    [
         'no-dupe-keys',
         'export const a = {a: 1, a: 2};',
         [
@@ -8263,6 +8549,23 @@ const ruleTests = [
         ]
     ],
     [
+        'no-empty',
+        'switch (a) { /* { */ }',
+        []
+    ],
+    [
+        'no-empty',
+        "switch (type) {\n    // case 'a': { foo(); }\n}",
+        []
+    ],
+    [
+        'no-empty',
+        'switch (a /* { */) /* { */ {}',
+        [
+            '1:28 Empty switch statement.'
+        ]
+    ],
+    [
         'no-empty-character-class',
         'export const a = /^abc[]/;',
         [
@@ -8545,6 +8848,18 @@ const ruleTests = [
     [
         'no-empty-static-block',
         'class Registry {\n    static { /* Nothing to register */ }\n    clear() {}\n}',
+        []
+    ],
+    [
+        'no-empty-static-block',
+        'export class A { static /* { */ {} }',
+        [
+            '1:33 Unexpected empty static block.'
+        ]
+    ],
+    [
+        'no-empty-static-block',
+        'export class A { static /* { */ { /* c */ } }',
         []
     ],
     [
@@ -9671,6 +9986,18 @@ const ruleTests = [
             "4:8 Promise returned by async function 'isDone' is always truthy - missing 'await'?",
             "9:10 Promise returned by async function 'isDone' is always truthy - missing 'await'?",
             "10:8 Promise returned by async function 'isDone' is always truthy - missing 'await'?"
+        ]
+    ],
+    [
+        'no-floating-promise',
+        'async function a() {}\nexport async function b() { class C { static { a(); } } return C; }',
+        []
+    ],
+    [
+        'no-floating-promise',
+        'async function a() {}\nexport async function b() { class C { static { (async () => { a(); })(); } } return C; }',
+        [
+            "2:63 Promise returned by async function 'a' is not handled - missing 'await'?"
         ]
     ],
     [
@@ -13885,6 +14212,39 @@ const ruleTests = [
         []
     ],
     [
+        'no-misleading-indentation',
+        'label:\nfor (;;)\n    foo();\n    bar();',
+        [
+            "4:5 Statement is indented as part of the 'for' body, but is outside it."
+        ]
+    ],
+    [
+        'no-misleading-indentation',
+        'for (const a of b)\n    for (const c of d)\n        foo();\n        bar();',
+        [
+            "4:9 Statement is indented as part of the 'for' body, but is outside it."
+        ]
+    ],
+    [
+        'no-misleading-indentation',
+        'if (a)\n    if (b)\n        foo();\n    else\n        bar();\n        baz();',
+        [
+            "6:9 Statement is indented as part of the 'if' body, but is outside it."
+        ]
+    ],
+    [
+        'no-misleading-indentation',
+        'for (const a of b)\n    for (const c of d)\n        foo();\nbar();',
+        []
+    ],
+    [
+        'no-misleading-indentation',
+        'for (const a of b)\n    for (const c of d)\n        foo();\n    bar();',
+        [
+            "4:5 Statement is indented as part of the 'for' body, but is outside it."
+        ]
+    ],
+    [
         'no-multi-assign',
         'a = b = c;',
         [
@@ -16225,6 +16585,13 @@ const ruleTests = [
         ]
     ],
     [
+        'no-sequences',
+        'a /* , */, b;',
+        [
+            '1:10 Unexpected use of comma operator.'
+        ]
+    ],
+    [
         'no-setter-return',
         'export const a = {set x(v) { return v; }};',
         [
@@ -16772,6 +17139,13 @@ const ruleTests = [
         ]
     ],
     [
+        'no-shadow',
+        'const limit = 10;\nexport function g(n = limit) {\n    const limit = n * 2;\n    return limit;\n}',
+        [
+            "3:11 'limit' is already declared in the upper scope on line 1 column 7."
+        ]
+    ],
+    [
         'no-shadow-restricted-names',
         'export function f(undefined) { return 1; }',
         [
@@ -16864,6 +17238,21 @@ const ruleTests = [
         ]
     ],
     [
+        'no-shadow-restricted-names',
+        'const x = class NaN {}; (class Infinity {}); x;',
+        [
+            "1:17 Shadowing of global property 'NaN'.",
+            "1:32 Shadowing of global property 'Infinity'."
+        ]
+    ],
+    [
+        'no-shadow-restricted-names',
+        'export class NaN {}',
+        [
+            "1:14 Shadowing of global property 'NaN'."
+        ]
+    ],
+    [
         'no-sparse-arrays',
         'export const a = [1, , 2];',
         [
@@ -16932,6 +17321,38 @@ const ruleTests = [
             '1:22 Unexpected comma in middle of array.',
             '1:24 Unexpected comma in middle of array.',
             '1:29 Unexpected comma in middle of array.'
+        ]
+    ],
+    [
+        'no-sparse-arrays',
+        'export const f = [1, /* , */ , 2];',
+        [
+            '1:30 Unexpected comma in middle of array.'
+        ]
+    ],
+    [
+        'no-sparse-arrays',
+        'export const h = [a /* , */, , b];',
+        [
+            '1:30 Unexpected comma in middle of array.'
+        ]
+    ],
+    [
+        'no-sparse-arrays',
+        'export const h = [, , a, // ,\n, , b, c, ,];',
+        [
+            '1:19 Unexpected comma in middle of array.',
+            '1:21 Unexpected comma in middle of array.',
+            '2:1 Unexpected comma in middle of array.',
+            '2:3 Unexpected comma in middle of array.',
+            '2:11 Unexpected comma in middle of array.'
+        ]
+    ],
+    [
+        'no-sparse-arrays',
+        'export const h = [(a), , (b)];',
+        [
+            '1:24 Unexpected comma in middle of array.'
         ]
     ],
     [
@@ -17319,6 +17740,16 @@ const ruleTests = [
         []
     ],
     [
+        'no-tdz',
+        'const limit = 10;\nexport function g(n = limit) {\n    const limit = n * 2;\n    return limit;\n}',
+        []
+    ],
+    [
+        'no-tdz',
+        'export function g(n = () => m, m = n) {\n    return [n, m];\n}',
+        []
+    ],
+    [
         'no-template-curly-in-string',
         `export const a = "\${x}";`,
         [
@@ -17626,6 +18057,95 @@ const ruleTests = [
         [
             "1:52 'this' is not allowed before 'super()'."
         ]
+    ],
+    [
+        'no-this-before-super',
+        'export class A extends B { constructor() { while (true) { if (x) { super(); break; } } this.x = 1; } }',
+        []
+    ],
+    [
+        'no-this-before-super',
+        'export class A extends B { constructor() { label: { if (a) { break label; } super(); } this.x = 1; } }',
+        [
+            "1:88 'this' is not allowed before 'super()'."
+        ]
+    ],
+    [
+        'no-this-before-super',
+        'export class A extends B { constructor() { while (true) { if (a) { break; } super(); break; } this.x = 1; } }',
+        [
+            "1:95 'this' is not allowed before 'super()'."
+        ]
+    ],
+    [
+        'no-this-before-super',
+        'export class A extends B { constructor(a = this.b) { super(); this.x = a; } }',
+        [
+            "1:44 'this' is not allowed before 'super()'."
+        ]
+    ],
+    [
+        'no-this-before-super',
+        'export class A extends B { constructor(a = super()) { this.a = a; } }',
+        []
+    ],
+    [
+        'no-this-before-super',
+        'export class A extends B { constructor() { try { super(); } finally { this.x = 1; } } }',
+        [
+            "1:71 'this' is not allowed before 'super()'."
+        ]
+    ],
+    [
+        'no-this-before-super',
+        'export class A extends B { constructor() { super(); try { foo(); } finally { this.x = 1; } } }',
+        []
+    ],
+    [
+        'no-this-before-super',
+        'export class A extends B { constructor() { try { foo(); } finally { super(); } this.x = 1; } }',
+        []
+    ],
+    [
+        'no-this-before-super',
+        'export class A extends B { constructor() { switch (a) { case 1: if (b) { break; } super(); break; default: super(); } this.x ' +
+            '= 1; } }',
+        [
+            "1:119 'this' is not allowed before 'super()'."
+        ]
+    ],
+    [
+        'no-this-before-super',
+        'export class A extends B { constructor() { switch (a) { case 1: super(); break; default: super(); } this.x = 1; } }',
+        []
+    ],
+    [
+        'no-this-before-super',
+        'export class A extends B { constructor() { for (const a of b) { if (a) { continue; } super(); this.x = 1; break; } } }',
+        []
+    ],
+    [
+        'no-this-before-super',
+        'class B {}\nexport class A extends B {\n    constructor() {\n        const C = class { [this.x]() {} };\n        super();\n' +
+            '        this.c = C;\n    }\n}',
+        [
+            "4:28 'this' is not allowed before 'super()'."
+        ]
+    ],
+    [
+        'no-this-before-super',
+        'class B {}\nexport class A extends B {\n    constructor() {\n        class C { static [super.x] = 1; }\n        super();\n' +
+            '        this.c = C;\n    }\n}',
+        [
+            "4:27 'super' is not allowed before 'super()'."
+        ]
+    ],
+    [
+        'no-this-before-super',
+        'class B {}\nexport class A extends B {\n    constructor() {\n' +
+            '        class C extends B { static { this.x = 1; } static y = this.x; z = this; [name]() { return this; } }\n' +
+            '        super();\n        this.c = C;\n    }\n}',
+        []
     ],
     [
         'no-throw-literal',
@@ -18298,6 +18818,19 @@ const ruleTests = [
         ]
     ],
     [
+        'no-undef',
+        'export function g(n = limit, m = () => limit) {\n    const limit = n * 2;\n    return limit + m();\n}',
+        [
+            "1:23 'limit' is not defined.",
+            "1:40 'limit' is not defined."
+        ]
+    ],
+    [
+        'no-undef',
+        'export function g(n = m, m = arguments, k = g) {\n    var n;\n    return [n, m, k];\n}',
+        []
+    ],
+    [
         'no-undef-init',
         'let a = undefined;',
         [
@@ -18773,6 +19306,58 @@ const ruleTests = [
         'no-unexpected-multiline',
         'export const a = x\n/y /gx2;',
         []
+    ],
+    [
+        'no-unexpected-multiline',
+        'export const a = x // c\r(y);\r',
+        [
+            '2:1 Unexpected newline between function and ( of function call.'
+        ]
+    ],
+    [
+        'no-unexpected-multiline',
+        'export const a = x // c\u2028[y];',
+        [
+            '2:1 Unexpected newline between object and [ of property access.'
+        ]
+    ],
+    [
+        'no-unexpected-multiline',
+        'export const a = x // c\r(y);\nz(b);\n',
+        [
+            '2:1 Unexpected newline between function and ( of function call.'
+        ]
+    ],
+    [
+        'no-unexpected-multiline',
+        'export const a = x(y); // c\rz(b); // d',
+        []
+    ],
+    [
+        'no-unexpected-multiline',
+        'export const a = x /* c */\n/y/g;',
+        [
+            '2:1 Unexpected newline between numerator and division operator.'
+        ]
+    ],
+    [
+        'no-unexpected-multiline',
+        'export const a = x // c\n/y/g;',
+        [
+            '2:1 Unexpected newline between numerator and division operator.'
+        ]
+    ],
+    [
+        'no-unexpected-multiline',
+        'export const a = x /* c */ / y / g;',
+        []
+    ],
+    [
+        'no-unexpected-multiline',
+        'export const a = x /* (\n */ (y);',
+        [
+            '2:5 Unexpected newline between function and ( of function call.'
+        ]
     ],
     [
         'no-unmodified-loop-condition',
@@ -19743,6 +20328,27 @@ const ruleTests = [
         []
     ],
     [
+        'no-unreachable',
+        'export function fn(items, cond) {\n    let count = 0;\n    outer: do {\n        for (const item of items) {\n' +
+            '            count += item;\n            continue outer;\n        }\n        return -1;\n    } while (cond());\n' +
+            '    return count;\n}',
+        []
+    ],
+    [
+        'no-unreachable',
+        'export function fn(items) {\n    a: b: do {\n        for (const item of items) {\n            continue a;\n        }\n' +
+            '        return -1;\n    } while (items.pop());\n    return 1;\n}',
+        []
+    ],
+    [
+        'no-unreachable',
+        'export function fn(items) {\n    a: do {\n        b: for (const item of items) {\n            continue b;\n        }\n' +
+            '        return -1;\n    } while (items.pop());\n    return 1;\n}',
+        [
+            '8:5 Unreachable code.'
+        ]
+    ],
+    [
         'no-unreachable-loop',
         'while (x) { break; }',
         [
@@ -19896,6 +20502,23 @@ const ruleTests = [
         'for (const a in x) { break; }',
         [
             '1:1 Invalid loop. Its body allows only one iteration.'
+        ]
+    ],
+    [
+        'no-unreachable-loop',
+        'a: b: for (const x of y) { if (x) { continue a; } break; }',
+        []
+    ],
+    [
+        'no-unreachable-loop',
+        'a: b: for (const x of y) { if (x) { continue b; } break; }',
+        []
+    ],
+    [
+        'no-unreachable-loop',
+        'a: b: for (const x of y) { if (x) { break a; } break; }',
+        [
+            '1:7 Invalid loop. Its body allows only one iteration.'
         ]
     ],
     [
@@ -21127,6 +21750,23 @@ const ruleTests = [
         []
     ],
     [
+        'no-unused-private-class-members',
+        "export class A { #k = 'k'; m(foo) { const {[this.#k]: a} = foo; return a; } }",
+        []
+    ],
+    [
+        'no-unused-private-class-members',
+        "export class A { #k = 'k'; m(foo) { let a = 0; ({[this.#k]: a} = foo); return a; } }",
+        []
+    ],
+    [
+        'no-unused-private-class-members',
+        "export class A { #k = 'k'; m(foo) { ({a: this.#k} = foo); } }",
+        [
+            "1:18 '#k' is defined but never used."
+        ]
+    ],
+    [
         'no-unused-result',
         'a.normalize();',
         []
@@ -21363,6 +22003,43 @@ const ruleTests = [
         'no-unused-result',
         "import Math from 'x';\nMath.round(s);",
         []
+    ],
+    [
+        'no-unused-result',
+        'export class TrimmedList extends List { trim() { super.trim(); this.dirty = true; } }',
+        []
+    ],
+    [
+        'no-unused-result',
+        'export function isValid(str) { try { decodeURIComponent(str); return true; } catch { return false; } }',
+        []
+    ],
+    [
+        'no-unused-result',
+        'try { JSON.stringify(value); } catch { ok = false; }',
+        []
+    ],
+    [
+        'no-unused-result',
+        'try { str.trim(); } catch { ok = false; }',
+        [
+            "1:7 The result of 'trim' is unused - it does not modify its arguments or object."
+        ]
+    ],
+    [
+        'no-unused-result',
+        'try { foo(); } catch { decodeURIComponent(str); } finally { encodeURI(str); }',
+        [
+            "1:24 The result of 'decodeURIComponent' is unused - it does not modify its arguments or object.",
+            "1:61 The result of 'encodeURI' is unused - it does not modify its arguments or object."
+        ]
+    ],
+    [
+        'no-unused-result',
+        'try { if (a) { decodeURI(str); } } catch { ok = false; }',
+        [
+            "1:16 The result of 'decodeURI' is unused - it does not modify its arguments or object."
+        ]
     ],
     [
         'no-unused-vars',
@@ -22386,6 +23063,11 @@ const ruleTests = [
     [
         'no-unused-vars',
         'const {a} = x(() => a);',
+        []
+    ],
+    [
+        'no-unused-vars',
+        'const limit = 10;\nexport function g(n = limit) {\n    const limit = n * 2;\n    return limit;\n}',
         []
     ],
     [
@@ -23431,6 +24113,80 @@ const ruleTests = [
         ]
     ],
     [
+        'no-useless-assignment',
+        'export class A { p = [class B { [B = B]() {} }]; }',
+        [
+            "1:34 The value assigned to 'B' is not used in subsequent statements."
+        ]
+    ],
+    [
+        'no-useless-assignment',
+        'export class A { p = class B { [B = B]() {} }; }',
+        [
+            "1:33 The value assigned to 'B' is not used in subsequent statements."
+        ]
+    ],
+    [
+        'no-useless-assignment',
+        'export class A { p = () => { let a = 1; a = 2; return a; }; }',
+        [
+            "1:34 The value assigned to 'a' is not used in subsequent statements."
+        ]
+    ],
+    [
+        'no-useless-assignment',
+        'export function f() {\n    let result;\n    while (true) {\n        result = null;\n        try {\n' +
+            '            if (step()) {\n                break;\n            }\n        } finally {\n            result = cleanup();\n' +
+            '        }\n    }\n    return result;\n}',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f() { let x = 0; done: { try { if (a()) { break done; } } finally { x = 1; } return 0; } return x; }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f() { let x = 0; for (const item of items) { use(x); try { if (item) { continue; } } finally { x = 1; } ' +
+            'return; } }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f() { let x = 0; for (;;) { try { a(); } catch { break; } finally { x = 1; } x = 2; } return x; }',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f() { let x = 0; for (;;) { try { for (;;) { break; } } finally { x = 1; } x = 2; b(x); } }',
+        [
+            "1:27 The value assigned to 'x' is not used in subsequent statements.",
+            "1:83 The value assigned to 'x' is not used in subsequent statements."
+        ]
+    ],
+    [
+        'no-useless-assignment',
+        'export function f() { let x = 0; for (;;) { try { g(() => { for (;;) { break; } }); } finally { x = 1; } x = 2; b(x); } }',
+        [
+            "1:27 The value assigned to 'x' is not used in subsequent statements.",
+            "1:97 The value assigned to 'x' is not used in subsequent statements."
+        ]
+    ],
+    [
+        'no-useless-assignment',
+        "export function f() {\n    let state = 'init';\n    try {\n        work();\n    } catch (error) {\n" +
+            "        state = 'failed';\n        report(error);\n        state = 'reported';\n    } finally {\n        log(state);\n" +
+            '    }\n}',
+        []
+    ],
+    [
+        'no-useless-assignment',
+        'export function f() { let x = 0; try { a(); } catch { x = 1; b(); x = 2; } c(x); }',
+        [
+            "1:55 The value assigned to 'x' is not used in subsequent statements."
+        ]
+    ],
+    [
         'no-useless-backreference',
         'const re = /\\k<abc>(?<\\u0061bc>x)/;',
         [
@@ -24054,6 +24810,13 @@ const ruleTests = [
         []
     ],
     [
+        'no-useless-call',
+        '(a?.b).c.call(a?.b);',
+        [
+            "1:1 Unnecessary '.call()'."
+        ]
+    ],
+    [
         'no-useless-catch',
         'try { foo(); } catch (e) { throw e; }',
         [
@@ -24389,6 +25152,13 @@ const ruleTests = [
         'const s = "a" /* x */+ "b" + foo;',
         [
             '1:22 Unexpected string concatenation of literals.'
+        ]
+    ],
+    [
+        'no-useless-concat',
+        "export const a = 'a' /* + */ + 'b';",
+        [
+            '1:30 Unexpected string concatenation of literals.'
         ]
     ],
     [
@@ -26827,9 +27597,7 @@ const ruleTests = [
     [
         'prefer-const',
         'let a; [a, ...x.y] = []; export {a};',
-        [
-            "1:9 'a' is never reassigned. Use 'const' instead."
-        ]
+        []
     ],
     [
         'prefer-const',
@@ -27083,6 +27851,44 @@ const ruleTests = [
     [
         'prefer-const',
         'let x; if ((x = foo())) { bar(x); }',
+        []
+    ],
+    [
+        'prefer-const',
+        'let p; export function f() { let a; [a, ...p] = obj; return a; }',
+        []
+    ],
+    [
+        'prefer-const',
+        'let p; export function f() { let a; ({a, ...p} = obj); return a; }',
+        []
+    ],
+    [
+        'prefer-const',
+        'let p; export function f() { let a; [a, [p]] = obj; return a; }',
+        []
+    ],
+    [
+        'prefer-const',
+        'let p; export function f() { let a; ({a, b: {p}} = obj); return a; }',
+        []
+    ],
+    [
+        'prefer-const',
+        'let p; export function f() { let a; ({a, p = 1} = obj); return a; }',
+        []
+    ],
+    [
+        'prefer-const',
+        'export function f() { let a; let b; [a, [b]] = obj; return a + b; }',
+        [
+            "1:38 'a' is never reassigned. Use 'const' instead.",
+            "1:42 'b' is never reassigned. Use 'const' instead."
+        ]
+    ],
+    [
+        'prefer-const',
+        'export function f() { let a; ({a, ...o.p} = obj); return a; }',
         []
     ],
     [
@@ -28782,6 +29588,13 @@ const ruleTests = [
     [
         'prefer-spread',
         'a?.b.c.apply(a?.b, args);',
+        [
+            "1:1 Use the spread operator instead of '.apply()'."
+        ]
+    ],
+    [
+        'prefer-spread',
+        '(a?.b).c.apply(a?.b, args);',
         [
             "1:1 Use the spread operator instead of '.apply()'."
         ]
@@ -30664,6 +31477,13 @@ const ruleRangeTests = [
         ]
     ],
     [
+        'array-callback-return',
+        'x.map((a) => // =>\n{ foo(a); });',
+        [
+            '1:11-1:13'
+        ]
+    ],
+    [
         'arrow-body-style',
         'const f = () => { return 1; };',
         [
@@ -30735,11 +31555,58 @@ const ruleRangeTests = [
         ]
     ],
     [
+        'consistent-return',
+        'export const f = (a) => /* a => b */ { if (a) { return 1; } };',
+        [
+            '1:22-1:24'
+        ]
+    ],
+    [
+        'consistent-return',
+        'export const f = function() { if (a) { return 1; } };',
+        [
+            '1:18-1:26'
+        ]
+    ],
+    [
+        'consistent-return',
+        'export const f = async function() { if (a) { return 1; } };',
+        [
+            '1:18-1:23'
+        ]
+    ],
+    [
+        'consistent-return',
+        'export const o = {g: function*() { if (a) { return 1; } }};',
+        [
+            '1:22-1:30'
+        ]
+    ],
+    [
+        'consistent-return',
+        'export const o = {get h() { if (a) { return 1; } }};',
+        [
+            '1:24-1:25'
+        ]
+    ],
+    [
+        'consistent-return',
+        'export default function() { if (a) { return 1; } }',
+        [
+            '1:16-1:24'
+        ]
+    ],
+    [
         'constructor-super',
         'export class A extends B { constructor() { } } class B {}',
         [
             '1:28-1:39'
         ]
+    ],
+    [
+        'constructor-super',
+        'export class A extends B { constructor() { for (;;) { if (a) { continue; } super(); break; } } }',
+        []
     ],
     [
         'curly',
@@ -30774,6 +31641,13 @@ const ruleRangeTests = [
         'export const a = (x) => x == 1;',
         [
             '1:27-1:29'
+        ]
+    ],
+    [
+        'eqeqeq',
+        'a /* == */ == b;',
+        [
+            '1:12-1:14'
         ]
     ],
     [
@@ -31067,6 +31941,13 @@ const ruleRangeTests = [
         ]
     ],
     [
+        'no-empty',
+        'switch (a /* { */) /* { */ {}',
+        [
+            '1:28-1:30'
+        ]
+    ],
+    [
         'no-empty-character-class',
         'export const a = /^abc[]/;',
         [
@@ -31085,6 +31966,13 @@ const ruleRangeTests = [
         'class A { static {} }',
         [
             '1:18-1:20'
+        ]
+    ],
+    [
+        'no-empty-static-block',
+        'export class A { static /* { */ {} }',
+        [
+            '1:33-1:35'
         ]
     ],
     [
@@ -31448,6 +32336,13 @@ const ruleRangeTests = [
         ]
     ],
     [
+        'no-sequences',
+        'a /* , */, b;',
+        [
+            '1:10-1:11'
+        ]
+    ],
+    [
         'no-setter-return',
         'export const a = {set x(v) { return v; }};',
         [
@@ -31473,6 +32368,13 @@ const ruleRangeTests = [
         'export const a = [1, , 2];',
         [
             '1:22-1:23'
+        ]
+    ],
+    [
+        'no-sparse-arrays',
+        'export const h = [a /* , */, , b];',
+        [
+            '1:30-1:31'
         ]
     ],
     [
@@ -31562,6 +32464,20 @@ const ruleRangeTests = [
     [
         'no-unexpected-multiline',
         'export const a = x\n/y/g.test(z);',
+        [
+            '2:1-2:2'
+        ]
+    ],
+    [
+        'no-unexpected-multiline',
+        'export const a = x // c\r(y);\r',
+        [
+            '2:1-2:2'
+        ]
+    ],
+    [
+        'no-unexpected-multiline',
+        'export const a = x /* c */\n/y/g;',
         [
             '2:1-2:2'
         ]
@@ -31758,6 +32674,13 @@ const ruleRangeTests = [
         ]
     ],
     [
+        'no-useless-concat',
+        "export const a = 'a' /* + */ + 'b';",
+        [
+            '1:30-1:31'
+        ]
+    ],
+    [
         'no-useless-constructor',
         'class A { constructor() {} }',
         [
@@ -31937,6 +32860,13 @@ const ruleRangeTests = [
         'const f = async function() { doSomething(); };',
         [
             '1:11-1:28'
+        ]
+    ],
+    [
+        'require-await',
+        'export const f = async () => /* a => b */ 1;',
+        [
+            '1:27-1:29'
         ]
     ],
     [
